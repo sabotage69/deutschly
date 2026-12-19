@@ -347,6 +347,7 @@
       $all('.choice', body).forEach(btn => {
         btn.onclick = () => {
           if (body.dataset.locked) return;
+          SFX.play('tap');
           body.dataset.locked = '1';
           const ok = btn.dataset.v === item.answer;
           $all('.choice', body).forEach(b => {
@@ -368,6 +369,7 @@
       $all('.choice', body).forEach(btn => {
         btn.onclick = () => {
           if (body.dataset.locked) return;
+          SFX.play('tap');
           body.dataset.locked = '1';
           const ok = btn.dataset.v === item.answer;
           $all('.choice', body).forEach(b => {
@@ -420,6 +422,7 @@
       input.focus();
       $all('.umlaut', body).forEach(b => {
         b.onclick = () => {
+          SFX.play('tap');
           const ch = b.dataset.ch;
           if (ch === '⌫') input.value = input.value.slice(0, -1);
           else input.value += ch;
@@ -486,6 +489,7 @@
       $all('.gender-opt', body).forEach(btn => {
         btn.onclick = () => {
           if (body.dataset.locked) return;
+          SFX.play('tap');
           body.dataset.locked = '1';
           const ok = btn.dataset.v === item.answer;
           $all('.gender-opt', body).forEach(b => {
@@ -514,6 +518,7 @@
       $all('.mcell', body).forEach(cell => {
         cell.onclick = () => {
           if (cell.classList.contains('done')) return;
+          SFX.play('tap');
           if (cell.dataset.side === 'de') {
             if (selDe) selDe.classList.remove('sel');
             selDe = cell; cell.classList.add('sel');
@@ -560,6 +565,7 @@
       $all('#btiles .tile', body).forEach(tile => {
         tile.onclick = () => {
           if (tile.classList.contains('used') || body.dataset.locked) return;
+          SFX.play('tap'); // soft pop as the word is added to the sentence
           tile.classList.add('used');
           tile.classList.remove('tile-hint');
           const t = document.createElement('button');

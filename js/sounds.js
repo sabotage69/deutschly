@@ -80,6 +80,14 @@
       } catch (e) { /* ignore */ }
     },
 
+    // Ultra-soft "tik" pop for taps & selections — quiet on purpose, with a
+    // tiny pitch variation each time so rapid taps feel organic, not robotic.
+    _tap() {
+      const f = 600 + Math.random() * 140;
+      this.tone({ f, t: 0, d: 0.045, type: 'sine', g: 0.07 });
+      this.tone({ f: f * 2, t: 0, d: 0.03, type: 'sine', g: 0.02 }); // faint sparkle overtone
+    },
+
     // Bright, happy two-note "ding-di!" + sparkle.
     _correct() {
       this.tone({ f: 784.0, t: 0.00, d: 0.12, type: 'triangle', g: 0.22 });          // G5

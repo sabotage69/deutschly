@@ -16,7 +16,7 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank, match pairs, der/die/das gender, intro cards |
 | Forgiving grading | ✅ small typos are auto-accepted (and mentioned); a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong |
 | Auto-play audio | ✅ German clips play automatically as each exercise opens (no extra tap) |
-| Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
+| Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
 | German audio | ✅ **Pre-rendered with the native German Voicebox voice "Greta"** (Qwen voice-design engine, local RTX GPU) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
 | Profile & stats | ✅ streak, XP, words learned, accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
