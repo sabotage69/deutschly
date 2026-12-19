@@ -15,11 +15,11 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Daily streak 🔥 | ✅ with best-streak tracking |
 | Leagues / leaderboard | ✅ weekly XP league (opponents simulated & labeled as such) |
 | Spaced repetition review | ✅ SM-2-lite scheduling per language, "Wiederholung / Repaso" shows due words |
-| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank, match pairs, article gender (der/die/das · el/la), intro cards |
+| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank (with 2–3 extra words that don't fit — you decide which tiles belong), match pairs, article gender (der/die/das · el/la), intro cards |
 | Forgiving grading | ✅ small typos are auto-accepted (and mentioned); a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong |
-| Auto-play audio | ✅ clips play automatically as each exercise opens (no extra tap) |
+| Manual audio | ✅ exercises open silently — every clip plays on demand via the 🔊 button (and as feedback after a wrong answer), so nothing starts playing on its own |
 | Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
-| Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"** (Qwen voice design). Spanish: pre-rendered with **"Lucía"** (Kokoro native-Spanish preset voice) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
+| Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"** (Qwen voice design). Spanish: pre-rendered with **"María"** (designed native-Spanish Qwen voice-design voice — same pipeline as Greta) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
 | Profile & stats | ✅ streak, XP, words learned (per language), accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
 | **Ads** | ❌ none, forever |
@@ -75,12 +75,12 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 - haptic feedback on answers (if enabled)
 - progress backup via Telegram Cloud Storage (last-write-wins, so progress follows you across devices)
 
-## Audio pipeline (Voicebox / Greta + Lucía)
+## Audio pipeline (Voicebox / Greta + María)
 
-All speech you hear is pre-rendered locally with two Voicebox profiles running on your GPU:
+All speech you hear is pre-rendered locally with Voicebox profiles running on your GPU:
 
 - **Greta** — designed native-German voice (Qwen voice-design engine) for all German clips and the English feedback clips.
-- **Lucía** — native-Spanish Kokoro preset voice (`ef_dora`) for all Spanish clips — a real Spanish model voice, so no foreign accent.
+- **María** — designed native-Spanish voice (same Qwen voice-design engine as Greta) for all Spanish clips.
 
 ```
 deutschly/

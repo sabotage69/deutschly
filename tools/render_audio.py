@@ -16,12 +16,12 @@ import urllib.request
 
 BASE = 'http://127.0.0.1:8788'
 # Voicebox profile per text language. German + English feedback clips: Greta
-# (designed native-German voice). Spanish: Lucia (Kokoro preset ef_dora —
-# native Spanish model voice, no foreign accent).
+# (designed native-German voice). Spanish: María (designed qwen_voice_design
+# voice, same pipeline as Greta — replaces the robotic Kokoro ef_dora preset).
 PROFILES = {
     'de': 'd1f4e238-2c19-4dde-84b6-a22cf8036de1',  # Greta — Deutschly German
     'en': 'd1f4e238-2c19-4dde-84b6-a22cf8036de1',  # English feedback clips (legacy: Greta)
-    'es': 'd686b0dd-a4a6-463b-990c-de8f80dbb30c',  # Lucia — Kokoro ef_dora, native Spanish
+    'es': '01c97b4f-37aa-4ca7-a722-a28aa92b9cd5',  # María — designed native Spanish
 }
 PROFILE_ID = PROFILES['de']  # default
 HERE = os.path.dirname(os.path.abspath(__file__))

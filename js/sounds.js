@@ -35,7 +35,7 @@
           lp.connect(this.ctx.destination);
         } catch (e) { return null; }
       }
-      if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) { /* ignore */ } }
+      if (this.ctx.state !== 'running') { try { this.ctx.resume(); } catch (e) { /* ignore */ } }
       return this.ctx;
     },
 

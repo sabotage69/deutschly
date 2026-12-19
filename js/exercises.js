@@ -64,8 +64,25 @@
     if (pairs.length < 4) return null;
     return { kind: 'match', prompt: t('qMatch'), sub: t('matchSub'), pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en })), graded: true };
   }
-  function itemBank(s) {
-    const tokens = utils.shuffle(s.de.split(' '));
+  function itemBank(s, pool) {
+    const words = s.de.split(' ');
+    // Add 2-3 words that do NOT belong in the sentence, so the learner has
+    // to think about which tiles actually fit. Distractors come from the
+    // unit's word pool; words already in the sentence are excluded.
+    const seen = new Set(words.map(w => utils.normDe(w)));
+    const cands = [];
+    for (const w of (pool || [])) {
+      // sentence tiles are single space-separated chunks — keep distractors
+      // single words too, so the extra-word hint logic stays one-token precise
+      if (!w || !w.de || /\s/.test(w.de.trim())) continue;
+      const n = utils.normDe(w.de);
+      if (seen.has(n)) continue;
+      seen.add(n);
+      cands.push(w);
+    }
+    const nExtra = Math.min(cands.length, 2 + (Math.random() < 0.5 ? 1 : 0));
+    const extras = utils.shuffle(cands).slice(0, nExtra).map(w => w.de);
+    const tokens = utils.shuffle(words.concat(extras));
     return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
   }
 
@@ -110,7 +127,7 @@
     });
     const m = itemMatch(words.length >= 4 ? words : pool);
     if (m) graded.splice(Math.min(3, graded.length), 0, m);
-    for (const s of sentences) { const b = itemBank(s); if (b) graded.push(b); }
+    for (const s of sentences) { const b = itemBank(s, pool); if (b) graded.push(b); }
 
     const head = items.length ? items : [];
     const tail = head.concat(utils.shuffle(graded));
@@ -252,6 +269,7 @@
     // ----- graders -----
     grade(ok, wordKey, opts) {
       const rt = this.current;
+      if (!rt) return; // session quit while a delayed grade was pending
       const item = rt.session.items[rt.idx];
       rt.answered++;
       if (ok) rt.correct++;
@@ -326,7 +344,8 @@
     wireSpeak(body, item) {
       const b = $('#q-speak', body);
       if (b) b.onclick = () => TTS.speak(item.speak);
-      if (item.autoSpeak) setTimeout(() => TTS.speak(item.speak), 250);
+      // No autoplay: audio only plays when the learner taps 🔊 (or as
+      // feedback after a wrong answer). Opening an exercise stays silent.
     },
 
     renderCard(body, item, next) {
@@ -341,7 +360,6 @@
         '<button class="btn btn-green card-next" style="margin-top:34px">' + esc(t('cardUnderstood')) + '</button>';
       $('#q-speak', body).onclick = () => TTS.speak(wordLabel(w));
       $('.card-next', body).onclick = next;
-      setTimeout(() => TTS.speak(wordLabel(w)), 200);
     },
 
     renderChoice(body, item, next) {
@@ -597,7 +615,10 @@
         if (body.dataset.locked) return;
         const val = chosen.map(t => t.textContent).join(' ');
         if (!val) return;
-        if (chosen.length < item.tokens.length) { SCR.toast(t('bankAllWords')); return; }
+        // The bank contains 2-3 extra words that don't fit, so "all tiles"
+        // is no longer the goal — every word of the SENTENCE must be placed.
+        const ansToks = String(item.answer).split(' ');
+        if (chosen.length < ansToks.length) { SCR.toast(t('bankAllWords')); return; }
         // exact -> correct
         if (utils.normEq(val, item.answer)) {
           body.dataset.locked = '1';
@@ -606,7 +627,24 @@
           return;
         }
         // slight miss (one word missing / extra / misplaced) -> try again + highlight
-        const nm = utils.wordNear(val.split(' '), item.answer.split(' '));
+        let nm = utils.wordNear(val.split(' '), item.answer.split(' '));
+        if (!nm && tries < MAX_HINT_TRIES) {
+          // multiple distractor tiles placed at once: if every answer word is
+          // present, point at the first superfluous tile instead of failing.
+          const uToks = val.split(' '), aToks = ansToks;
+          const cnt = arr => { const o = {}; for (const w of arr) { const k = utils.normDe(w); o[k] = (o[k] || 0) + 1; } return o; };
+          const cu = cnt(uToks), ca = cnt(aToks);
+          let allPresent = true;
+          for (const k in ca) if ((cu[k] || 0) < ca[k]) { allPresent = false; break; }
+          if (allPresent) {
+            const allow = Object.assign({}, ca);
+            for (let i = 0; i < uToks.length; i++) {
+              const n = utils.normDe(uToks[i]);
+              if (allow[n]) allow[n]--;
+              else { nm = { type: 'extra', word: n, raw: uToks[i], at: i }; break; }
+            }
+          }
+        }
         if (nm && tries < MAX_HINT_TRIES) {
           tries++;
           SFX.play('near');

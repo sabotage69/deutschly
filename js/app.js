@@ -36,11 +36,13 @@
         }
       });
 
-      // Unlock the WebAudio context on the first tap (mobile/Telegram
-      // requirement) so result sounds can play immediately.
-      document.addEventListener('pointerdown', function once() {
+      // Unlock the WebAudio context on taps (mobile/Telegram requirement) so
+      // grading sounds can play immediately. NOT one-shot: iOS/Telegram can
+      // interrupt the context later (e.g. after TTS playback); any subsequent
+      // tap resumes it again. ensure() is idempotent and cheap.
+      document.addEventListener('pointerdown', function () {
         if (window.SFX) SFX.ensure();
-      }, { once: true });
+      });
 
       // test/debug hook
       window.__dl = {
