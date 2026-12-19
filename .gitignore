@@ -1,0 +1,5 @@
+bot/config.json
+bot/users.json
+bot/__pycache__/
+*.pyc
+*.log

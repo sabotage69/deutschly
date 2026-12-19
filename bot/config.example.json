@@ -1,0 +1,10 @@
+{
+  "BOT_TOKEN": "PASTE-YOUR…HERE",
+  "WEBAPP_URL": "https://your-app.example.com/",
+  "REMINDER_HOUR": null,
+  "REMINDER_MESSAGES": [
+    "🔥 Deine Deutschly-Serie ist in Gefahr! Eine Lektion rettet sie.",
+    "🦜 5 Minuten Deutsch? Los geht's!",
+    "⏰ Klick dich durch — deine Herzen warten nicht ewig."
+  ]
+}
