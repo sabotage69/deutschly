@@ -44,7 +44,8 @@
           if (entry) this.startLesson(entry);
         },
         startPractice: kind => this.startPractice(kind),
-        show: s => SCR.show(s)
+        show: s => SCR.show(s),
+        preloadStats: () => (window.PRELOAD ? PRELOAD.stats() : null)
       };
     },
 
@@ -124,6 +125,9 @@
     startLesson(entry) {
       const session = buildLessonSession(entry);
       if (!session || !session.items.length) { SCR.toast('Diese Lektion ist leer.'); return; }
+      // Lazy-load every clip this lesson can speak, in play order, so the
+      // first 🔊 tap (and every auto-play) is instant. Non-blocking.
+      if (window.PRELOAD) PRELOAD.preloadSession(session);
       this.mountPlay(session, {
         onGrade: (key, ok) => ST.srsGrade(key, ok),
         onQuit: () => this.confirmQuit(),
@@ -134,6 +138,7 @@
     startPractice(kind) {
       const session = buildPracticeSession(kind);
       if (!session) { SCR.toast('Momentan nichts zu üben — mach zuerst eine Lektion!'); return; }
+      if (window.PRELOAD) PRELOAD.preloadSession(session);
       this.mountPlay(session, {
         onGrade: (key, ok) => ST.srsGrade(key, ok),
         onMatchWrong: () => {},

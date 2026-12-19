@@ -178,8 +178,10 @@
   };
 
   // ---------- TTS ----------
-  // Prefers pre-rendered Voicebox (Hannah) audio from js/audio-map.js;
-  // falls back to the device Web Speech API for anything not pre-rendered.
+  // Prefers pre-rendered Voicebox clips from js/audio-map.js; clips for the
+  // current session are kept ready by js/preload.js (PRELOAD), so playback
+  // starts instantly. Falls back to a direct fetch of the clip, then to the
+  // device Web Speech API for anything not pre-rendered.
   const TTS = {
     voice: null,
     ready: ('speechSynthesis' in window),
@@ -200,21 +202,39 @@
       } catch (e) { /* ignore */ }
       return null;
     },
+    // Play a clip straight from its URL (legacy path / fallback when the
+    // preloaded element isn't available or its play() was rejected).
+    _playUrlText(url) {
+      if (!url) return false;
+      try {
+        if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio = null; }
+        const a = new Audio(url);
+        a.playbackRate = ST.state.settings.rate || 1;
+        this.currentAudio = a;
+        this.lastSource = 'voicebox';
+        const p = a.play();
+        if (p && p.catch) p.catch(() => {});
+        return true;
+      } catch (e) { return false; }
+    },
     speak(text) {
       if (!ST.state.settings.sound || !text) return;
       const url = this.fileUrl(text);
-      if (url) {
+      // Instant path: session-preloaded blob element (js/preload.js).
+      const cached = window.PRELOAD ? PRELOAD.get(text) : null;
+      if (cached) {
         try {
-          if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio = null; }
-          const a = new Audio(url);
-          a.playbackRate = ST.state.settings.rate || 1;
-          this.currentAudio = a;
+          if (this.currentAudio && this.currentAudio !== cached) this.currentAudio.pause();
+          this.currentAudio = cached;
           this.lastSource = 'voicebox';
-          const p = a.play();
-          if (p && p.catch) p.catch(() => {});
+          try { cached.currentTime = 0; } catch (e) { /* not seekable yet */ }
+          cached.playbackRate = ST.state.settings.rate || 1;
+          const p = cached.play();
+          if (p && p.catch) p.catch(() => { this.currentAudio = null; this._playUrlText(url); });
           return;
-        } catch (e) { /* fall through to Web Speech */ }
+        } catch (e) { /* fall through to direct URL */ }
       }
+      if (this._playUrlText(url)) return;
       this.lastSource = 'web';
       if (!this.ready) return;
       try {

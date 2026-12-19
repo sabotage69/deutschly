@@ -94,6 +94,8 @@ To re-render after changing course content:
 
 The in-app speed slider adjusts playback rate of the clips (Web Speech fallback included).
 
+**Instant playback:** when you select a lesson, `js/preload.js` lazily fetches every clip that lesson can speak — in play order — and keeps them ready in memory, so tapping 🔊 (or any auto-play) starts immediately instead of fetching + decoding the MP3 on the spot. Clips stay cached (LRU) across lessons and practice sessions.
+
 ## How the learning model works
 
 - **Lessons** introduce words with an audio card, then drill them with 6 exercise types. A lesson takes ~2–4 minutes.
@@ -150,6 +152,7 @@ deutschly/
 ├── js/
 │   ├── data.js         # course content (units/lessons/words/sentences)
 │   ├── core.js         # state, storage, streaks, hearts, XP, SRS, TTS
+│   ├── preload.js      # lazy audio preloader: lesson clips ready before you tap 🔊
 │   ├── exercises.js    # session builder + 7 exercise types + grading
 │   ├── screens.js      # path, train, league, profile, settings, results
 │   └── app.js          # boot, Telegram glue, cloud sync, session flow
