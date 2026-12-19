@@ -220,9 +220,13 @@
   };
 
   // ---------- TTS ----------
+  // Prefers pre-rendered Voicebox (Hannah) audio from js/audio-map.js;
+  // falls back to the device Web Speech API for anything not pre-rendered.
   const TTS = {
     voice: null,
     ready: ('speechSynthesis' in window),
+    currentAudio: null,
+    lastSource: null, // 'voicebox' | 'web' — for debugging/tests
     init() {
       if (!this.ready) return;
       const pick = () => {
@@ -232,8 +236,29 @@
       pick();
       speechSynthesis.onvoiceschanged = pick;
     },
+    fileUrl(text) {
+      try {
+        if (window.AUDIO_MAP) return window.AUDIO_MAP[utils.normDe(text)] || null;
+      } catch (e) { /* ignore */ }
+      return null;
+    },
     speak(text) {
-      if (!this.ready || !ST.state.settings.sound || !text) return;
+      if (!ST.state.settings.sound || !text) return;
+      const url = this.fileUrl(text);
+      if (url) {
+        try {
+          if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio = null; }
+          const a = new Audio(url);
+          a.playbackRate = ST.state.settings.rate || 1;
+          this.currentAudio = a;
+          this.lastSource = 'voicebox';
+          const p = a.play();
+          if (p && p.catch) p.catch(() => {});
+          return;
+        } catch (e) { /* fall through to Web Speech */ }
+      }
+      this.lastSource = 'web';
+      if (!this.ready) return;
       try {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
@@ -243,7 +268,12 @@
         speechSynthesis.speak(u);
       } catch (e) { /* ignore */ }
     },
-    stop() { if (this.ready) { try { speechSynthesis.cancel(); } catch (e) {} } }
+    stop() {
+      if (this.currentAudio) {
+        try { this.currentAudio.pause(); this.currentAudio = null; } catch (e) { /* ignore */ }
+      }
+      if (this.ready) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+    }
   };
 
   window.$ = $; window.$all = $all;

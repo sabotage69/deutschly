@@ -1,10 +1,10 @@
-// Deutschly course content — A1 German, 6 units.
+// Deutschly course content — A1 & A2 German, 12 units (A2 units continue the unlock chain).
 // Word: {de, en, art?}  (art = der/die/das for nouns)
 // Sentence: {de, en}
 window.DATA = {
   units: [
     {
-      id: 'u1', title: 'Begrüßungen', subtitle: 'Greetings', emoji: '👋', color: '#1cb0f6',
+      id: 'u1', level: 'A1', title: 'Begrüßungen', subtitle: 'Greetings', emoji: '👋', color: '#1cb0f6',
       grammar: {
         title: 'Du oder Sie?',
         text: 'Use "du" with friends, family and young people. Use "Sie" (always capitalized) with strangers, in shops and in formal situations. When in doubt, "Sie" is the safe choice.'
@@ -69,7 +69,7 @@ window.DATA = {
       ]
     },
     {
-      id: 'u2', title: 'Sich vorstellen', subtitle: 'Introductions', emoji: '🙋', color: '#ce82ff',
+      id: 'u2', level: 'A1', title: 'Sich vorstellen', subtitle: 'Introductions', emoji: '🙋', color: '#ce82ff',
       grammar: {
         title: 'heißen & Länder',
         text: '"heißen" (to be called): ich heiße, du heißt, er/sie heißt. Countries: "aus Deutschland" (no article), but feminine countries take "aus der": aus der Schweiz, aus der Türkei.'
@@ -136,7 +136,7 @@ window.DATA = {
       ]
     },
     {
-      id: 'u3', title: 'Essen & Trinken', subtitle: 'Food & Drink', emoji: '🍽️', color: '#ff9600',
+      id: 'u3', level: 'A1', title: 'Essen & Trinken', subtitle: 'Food & Drink', emoji: '🍽️', color: '#ff9600',
       grammar: {
         title: 'der, die, das',
         text: 'Every German noun has a gender: der (masc.), die (fem.), das (neut.). Always learn the noun with its article: der Apfel, die Banane, das Wasser. It will make everything clearer later!'
@@ -204,7 +204,7 @@ window.DATA = {
       ]
     },
     {
-      id: 'u4', title: 'Familie & Zuhause', subtitle: 'Family & Home', emoji: '👪', color: '#00cd9c',
+      id: 'u4', level: 'A1', title: 'Familie & Zuhause', subtitle: 'Family & Home', emoji: '👪', color: '#00cd9c',
       grammar: {
         title: 'haben & mein/meine',
         text: '"haben" (to have): ich habe, du hast, er/sie hat. The possessive follows the gender of the noun: mein Bruder (masc.), meine Schwester (fem.), mein Kind (neut.).'
@@ -269,7 +269,7 @@ window.DATA = {
       ]
     },
     {
-      id: 'u5', title: 'Zahlen, Zeit & Tage', subtitle: 'Numbers & Time', emoji: '🔢', color: '#58cc02',
+      id: 'u5', level: 'A1', title: 'Zahlen, Zeit & Tage', subtitle: 'Numbers & Time', emoji: '🔢', color: '#58cc02',
       grammar: {
         title: 'Zahlen & Uhrzeit',
         text: 'Numbers 21–99 say the ones digit first: 25 = fünfundzwanzig ("five-and-twenty"). Telling time: "halb drei" means half TO three — it is 2:30, not 3:30! "Viertel nach drei" = 3:15, "Viertel vor vier" = 3:45.'
@@ -350,7 +350,7 @@ window.DATA = {
       ]
     },
     {
-      id: 'u6', title: 'Unterwegs', subtitle: 'Getting Around', emoji: '🚇', color: '#ff4b4b',
+      id: 'u6', level: 'A1', title: 'Unterwegs', subtitle: 'Getting Around', emoji: '🚇', color: '#ff4b4b',
       grammar: {
         title: 'Wegbeschreibung',
         text: 'Directions: links (left), rechts (right), geradeaus (straight on). With "nehmen" (to take) the article changes: der Bus → den Bus nehme ich (accusative). Formal commands end in -en Sie: Gehen Sie! Kommen Sie!'
@@ -410,6 +410,408 @@ window.DATA = {
           ]
         },
         { id: 'u6l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u7', level: 'A2', title: 'Alltag & Routine', subtitle: 'Daily Routine', emoji: '⏰', color: '#5c7cfa',
+      grammar: {
+        title: 'Trennbare Verben',
+        text: 'Many German verbs have a separable prefix: aufstehen, einkaufen, anrufen. In a main clause the prefix goes to the END: \"Ich stehe um sieben Uhr auf.\" The verb stays in position 2: \"Zuerst dusche ich.\"'
+      },
+      lessons: [
+        {
+          id: 'u7l1', title: 'Morgenroutine',
+          words: [
+            { de: 'aufstehen', en: 'to get up' },
+            { de: 'duschen', en: 'to shower' },
+            { de: 'anziehen', en: 'to get dressed' },
+            { de: 'Wecker', art: 'der', en: 'alarm clock' },
+            { de: 'früh', en: 'early' },
+            { de: 'spät', en: 'late' },
+            { de: 'oft', en: 'often' },
+            { de: 'manchmal', en: 'sometimes' }
+          ],
+          sentences: [
+            { de: 'Ich stehe um sechs Uhr auf.', en: 'I get up at six o\'clock.' },
+            { de: 'Danach dusche ich und ziehe mich an.', en: 'After that I shower and get dressed.' },
+            { de: 'Mein Wecker klingelt um sieben Uhr.', en: 'My alarm clock rings at seven.' },
+            { de: 'Am Morgen bin ich oft müde.', en: 'In the morning I am often tired.' }
+          ]
+        },
+        {
+          id: 'u7l2', title: 'Am Wochenende',
+          words: [
+            { de: 'kochen', en: 'to cook' },
+            { de: 'schwimmen', en: 'to swim' },
+            { de: 'Rad fahren', en: 'to ride a bike' },
+            { de: 'Freunde', art: 'die', en: 'friends' },
+            { de: 'treffen', en: 'to meet' },
+            { de: 'Hobby', art: 'das', en: 'hobby' },
+            { de: 'Kino', art: 'das', en: 'cinema' },
+            { de: 'Konzert', art: 'das', en: 'concert' }
+          ],
+          sentences: [
+            { de: 'Am Wochenende koche ich oft.', en: 'On the weekend I often cook.' },
+            { de: 'Ich treffe mich mit Freunden.', en: 'I meet up with friends.' },
+            { de: 'Wir gehen am Sonntag ins Kino.', en: 'We are going to the cinema on Sunday.' },
+            { de: 'Mein Hobby ist Schwimmen.', en: 'My hobby is swimming.' }
+          ]
+        },
+        {
+          id: 'u7l3', title: 'Tagesablauf',
+          words: [
+            { de: 'zuerst', en: 'first' },
+            { de: 'dann', en: 'then' },
+            { de: 'danach', en: 'after that' },
+            { de: 'später', en: 'later' },
+            { de: 'Mittag', art: 'der', en: 'noon' },
+            { de: 'Abend', art: 'der', en: 'evening' },
+            { de: 'schlafen', en: 'to sleep' },
+            { de: 'gegen', en: 'around (time)' }
+          ],
+          sentences: [
+            { de: 'Zuerst arbeite ich, dann esse ich zu Mittag.', en: 'First I work, then I eat at noon.' },
+            { de: 'Am Abend lese ich ein Buch.', en: 'In the evening I read a book.' },
+            { de: 'Gegen zehn Uhr gehe ich schlafen.', en: 'Around ten o\'clock I go to sleep.' },
+            { de: 'Später bin ich müde.', en: 'Later I am tired.' }
+          ]
+        },
+        { id: 'u7l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u8', level: 'A2', title: 'Vergangenheit', subtitle: 'Talking About the Past', emoji: '🕰️', color: '#845ef7',
+      grammar: {
+        title: 'Das Perfekt',
+        text: 'To talk about the past use Perfekt: haben or sein + the participle at the END. \"Ich habe gearbeitet.\" With movement or change of state use sein: \"Ich bin gegangen\", \"Wir sind gefahren.\" Regular participle: ge + stem + t (gearbeitet).'
+      },
+      lessons: [
+        {
+          id: 'u8l1', title: 'Schon einmal?',
+          words: [
+            { de: 'früher', en: 'in the past, formerly' },
+            { de: 'damals', en: 'back then' },
+            { de: 'immer', en: 'always' },
+            { de: 'nie', en: 'never' },
+            { de: 'schon', en: 'already' },
+            { de: 'noch', en: 'still, yet' },
+            { de: 'fast', en: 'almost' },
+            { de: 'vielleicht', en: 'maybe' }
+          ],
+          sentences: [
+            { de: 'Früher hatte ich einen Hund.', en: 'In the past I had a dog.' },
+            { de: 'Warst du schon einmal in der Türkei?', en: 'Have you ever been to Turkey?' },
+            { de: 'Ich habe gestern wenig geschlafen.', en: 'I slept little yesterday.' },
+            { de: 'Das habe ich noch nie gemacht!', en: 'I have never done that!' }
+          ]
+        },
+        {
+          id: 'u8l2', title: 'Am Samstag',
+          words: [
+            { de: 'besuchen', en: 'to visit' },
+            { de: 'Spaziergang', art: 'der', en: 'walk' },
+            { de: 'einkaufen', en: 'to go shopping' },
+            { de: 'ausgehen', en: 'to go out' },
+            { de: 'feiern', en: 'to celebrate' },
+            { de: 'anrufen', en: 'to call (phone)' },
+            { de: 'schreiben', en: 'to write' },
+            { de: 'lesen', en: 'to read' }
+          ],
+          sentences: [
+            { de: 'Am Samstag habe ich meine Tante besucht.', en: 'On Saturday I visited my aunt.' },
+            { de: 'Wir sind im Park spazieren gegangen.', en: 'We went for a walk in the park.' },
+            { de: 'Ich habe meine Oma angerufen.', en: 'I called my grandma.' },
+            { de: 'Gestern habe ich einen Brief geschrieben.', en: 'Yesterday I wrote a letter.' }
+          ]
+        },
+        {
+          id: 'u8l3', title: 'Im Urlaub',
+          words: [
+            { de: 'Urlaub', art: 'der', en: 'vacation' },
+            { de: 'Strand', art: 'der', en: 'beach' },
+            { de: 'Berg', art: 'der', en: 'mountain' },
+            { de: 'wandern', en: 'to hike' },
+            { de: 'fotografieren', en: 'to take photos' },
+            { de: 'spazieren', en: 'to stroll' },
+            { de: 'toll', en: 'great' },
+            { de: 'draußen', en: 'outside' }
+          ],
+          sentences: [
+            { de: 'Letzten Sommer waren wir am Strand.', en: 'Last summer we were at the beach.' },
+            { de: 'Wir sind den ganzen Tag gewandert.', en: 'We hiked the whole day.' },
+            { de: 'Ich habe viele Fotos gemacht.', en: 'I took many photos.' },
+            { de: 'Das war ein toller Tag!', en: 'That was a great day!' }
+          ]
+        },
+        { id: 'u8l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u9', level: 'A2', title: 'Kleidung & Einkaufen', subtitle: 'Clothes & Shopping', emoji: '👕', color: '#12b886',
+      grammar: {
+        title: 'Der Akkusativ',
+        text: 'The direct object takes the accusative. Only masculine changes: der → den, ein → einen, mein → meinen. \"Ich kaufe den Mantel.\" Feminine, neuter and plural stay the same: \"Ich suche eine Hose.\"'
+      },
+      lessons: [
+        {
+          id: 'u9l1', title: 'Neue Kleidung',
+          words: [
+            { de: 'Kleidung', art: 'die', en: 'clothing' },
+            { de: 'Hemd', art: 'das', en: 'shirt' },
+            { de: 'Hose', art: 'die', en: 'trousers' },
+            { de: 'Jacke', art: 'die', en: 'jacket' },
+            { de: 'Tasche', art: 'die', en: 'bag' },
+            { de: 'Größe', art: 'die', en: 'size' },
+            { de: 'anprobieren', en: 'to try on' },
+            { de: 'passen', en: 'to fit' }
+          ],
+          sentences: [
+            { de: 'Ich suche eine neue Hose.', en: 'I am looking for new trousers.' },
+            { de: 'Kann ich die Jacke anprobieren?', en: 'Can I try on the jacket?' },
+            { de: 'Die Größe passt mir gut.', en: 'The size fits me well.' },
+            { de: 'Das Hemd ist zu teuer.', en: 'The shirt is too expensive.' }
+          ]
+        },
+        {
+          id: 'u9l2', title: 'Im Geschäft',
+          words: [
+            { de: 'Geschäft', art: 'das', en: 'shop' },
+            { de: 'Verkäufer', art: 'der', en: 'salesman' },
+            { de: 'bezahlen', en: 'to pay' },
+            { de: 'Kreditkarte', art: 'die', en: 'credit card' },
+            { de: 'Quittung', art: 'die', en: 'receipt' },
+            { de: 'umtauschen', en: 'to exchange' },
+            { de: 'kaputt', en: 'broken' },
+            { de: 'Rabatt', art: 'der', en: 'discount' }
+          ],
+          sentences: [
+            { de: 'Ich möchte das T-Shirt umtauschen.', en: 'I would like to exchange the T-shirt.' },
+            { de: 'Kann ich mit Kreditkarte bezahlen?', en: 'Can I pay with credit card?' },
+            { de: 'Die Schuhe sind kaputt.', en: 'The shoes are broken.' },
+            { de: 'Gibt es einen Rabatt?', en: 'Is there a discount?' }
+          ]
+        },
+        {
+          id: 'u9l3', title: 'Termine',
+          words: [
+            { de: 'Termin', art: 'der', en: 'appointment' },
+            { de: 'absagen', en: 'to cancel' },
+            { de: 'pünktlich', en: 'on time' },
+            { de: 'bringen', en: 'to bring' },
+            { de: 'vergessen', en: 'to forget' },
+            { de: 'wichtig', en: 'important' },
+            { de: 'hoffen', en: 'to hope' },
+            { de: 'leider', en: 'unfortunately' }
+          ],
+          sentences: [
+            { de: 'Ich habe heute einen Termin um drei Uhr.', en: 'I have an appointment at three today.' },
+            { de: 'Kann ich den Termin absagen?', en: 'Can I cancel the appointment?' },
+            { de: 'Ich vergesse oft meinen Schlüssel.', en: 'I often forget my key.' },
+            { de: 'Leider habe ich keine Zeit.', en: 'Unfortunately I have no time.' }
+          ]
+        },
+        { id: 'u9l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u10', level: 'A2', title: 'Gesundheit', subtitle: 'Health & at the Doctor', emoji: '🩺', color: '#fa5252',
+      grammar: {
+        title: 'Modalverben',
+        text: 'Modal verbs (können, müssen, wollen, dürfen, sollen, mögen) + Infinitiv at the END: \"Ich muss heute arbeiten.\" \"Kannst du mir helfen?\" Only the 1st/3rd person singular has a vowel change: ich kann, er muss.'
+      },
+      lessons: [
+        {
+          id: 'u10l1', title: 'Beim Arzt',
+          words: [
+            { de: 'Arzt', art: 'der', en: 'doctor' },
+            { de: 'krank', en: 'ill, sick' },
+            { de: 'Kopf', art: 'der', en: 'head' },
+            { de: 'Hals', art: 'der', en: 'throat' },
+            { de: 'Fieber', art: 'das', en: 'fever' },
+            { de: 'Rezept', art: 'das', en: 'prescription' },
+            { de: 'Apotheke', art: 'die', en: 'pharmacy' },
+            { de: 'gesund', en: 'healthy' }
+          ],
+          sentences: [
+            { de: 'Mir tut der Kopf weh.', en: 'My head hurts.' },
+            { de: 'Ich habe Fieber und bin krank.', en: 'I have a fever and am ill.' },
+            { de: 'Der Arzt schreibt mir ein Rezept.', en: 'The doctor writes me a prescription.' },
+            { de: 'Die Apotheke ist nebenan.', en: 'The pharmacy is next door.' }
+          ]
+        },
+        {
+          id: 'u10l2', title: 'Können & Müssen',
+          words: [
+            { de: 'müssen', en: 'to have to' },
+            { de: 'können', en: 'can, to be able' },
+            { de: 'dürfen', en: 'to be allowed' },
+            { de: 'wollen', en: 'to want' },
+            { de: 'sollen', en: 'to shall, to should' },
+            { de: 'mögen', en: 'to like' },
+            { de: 'helfen', en: 'to help' },
+            { de: 'versuchen', en: 'to try' }
+          ],
+          sentences: [
+            { de: 'Ich muss heute lange arbeiten.', en: 'I have to work a long time today.' },
+            { de: 'Kannst du mir bitte helfen?', en: 'Can you please help me?' },
+            { de: 'Die Kinder dürfen hier spielen.', en: 'The children are allowed to play here.' },
+            { de: 'Wir wollen am Wochenende ausgehen.', en: 'We want to go out on the weekend.' }
+          ]
+        },
+        {
+          id: 'u10l3', title: 'Sport & Bewegung',
+          words: [
+            { de: 'Sport', art: 'der', en: 'sport' },
+            { de: 'Fußball', art: 'der', en: 'football' },
+            { de: 'joggen', en: 'to jog' },
+            { de: 'fit', en: 'fit' },
+            { de: 'Training', art: 'das', en: 'training' },
+            { de: 'Pause', art: 'die', en: 'break' },
+            { de: 'verletzen', en: 'to injure' },
+            { de: 'tanzen', en: 'to dance' }
+          ],
+          sentences: [
+            { de: 'Ich mache gern Sport.', en: 'I like doing sport.' },
+            { de: 'Ich spiele gern Fußball.', en: 'I like playing football.' },
+            { de: 'Nach dem Training machen wir eine Pause.', en: 'After the training we take a break.' },
+            { de: 'Vorsicht! Du kannst dich verletzen.', en: 'Careful! You can hurt yourself.' }
+          ]
+        },
+        { id: 'u10l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u11', level: 'A2', title: 'Reisen & Planung', subtitle: 'Travel & Planning', emoji: '🧳', color: '#4dabf7',
+      grammar: {
+        title: 'nach, in, an + Kasus',
+        text: 'Direction (where to?) takes the accusative: \"Ich fliege nach Wien\", \"Ich gehe in die Stadt\", \"Wir fahren an den See.\" Position (where?) takes the dative: \"in der Stadt\", \"am Bahnhof\", \"im Park\".'
+      },
+      lessons: [
+        {
+          id: 'u11l1', title: 'Zug & Bahn',
+          words: [
+            { de: 'abfahren', en: 'to depart' },
+            { de: 'ankommen', en: 'to arrive' },
+            { de: 'umsteigen', en: 'to change (trains)' },
+            { de: 'Verspätung', art: 'die', en: 'delay' },
+            { de: 'Gleis', art: 'das', en: 'platform' },
+            { de: 'Fahrkarte', art: 'die', en: 'ticket' },
+            { de: 'Zug', art: 'der', en: 'train' },
+            { de: 'reservieren', en: 'to reserve' }
+          ],
+          sentences: [
+            { de: 'Der Zug fährt um acht Uhr ab.', en: 'The train departs at eight o\'clock.' },
+            { de: 'Wir steigen in Frankfurt um.', en: 'We change trains in Frankfurt.' },
+            { de: 'Entschuldigung, wo ist Gleis 5?', en: 'Excuse me, where is platform 5?' },
+            { de: 'Die Fahrkarte nach Berlin, bitte.', en: 'The ticket to Berlin, please.' }
+          ]
+        },
+        {
+          id: 'u11l2', title: 'Am Flughafen',
+          words: [
+            { de: 'Flughafen', art: 'der', en: 'airport' },
+            { de: 'Flug', art: 'der', en: 'flight' },
+            { de: 'einchecken', en: 'to check in' },
+            { de: 'Gepäck', art: 'das', en: 'luggage' },
+            { de: 'Koffer', art: 'der', en: 'suitcase' },
+            { de: 'starten', en: 'to take off' },
+            { de: 'mieten', en: 'to rent' },
+            { de: 'übernachten', en: 'to stay overnight' }
+          ],
+          sentences: [
+            { de: 'Ich muss früh am Flughafen sein.', en: 'I have to be at the airport early.' },
+            { de: 'Das Gepäck ist sehr schwer.', en: 'The luggage is very heavy.' },
+            { de: 'Ich habe zwei Koffer.', en: 'I have two suitcases.' },
+            { de: 'Wir übernachten in einem kleinen Hotel.', en: 'We are staying in a small hotel.' }
+          ]
+        },
+        {
+          id: 'u11l3', title: 'Ferien & Ausflüge',
+          words: [
+            { de: 'Ferien', art: 'die', en: 'school holidays' },
+            { de: 'Ausflug', art: 'der', en: 'excursion' },
+            { de: 'besichtigen', en: 'to sightsee, to visit' },
+            { de: 'Führer', art: 'der', en: 'guide' },
+            { de: 'Dauer', art: 'die', en: 'duration' },
+            { de: 'mitten', en: 'in the middle' },
+            { de: 'nah', en: 'near' },
+            { de: 'weit', en: 'far' }
+          ],
+          sentences: [
+            { de: 'Im Sommer machen wir einen Ausflug ans Meer.', en: 'In summer we are taking a trip to the sea.' },
+            { de: 'Wir besichtigen die alte Stadt.', en: 'We are sightseeing the old town.' },
+            { de: 'Der Ausflug dauert zwei Stunden.', en: 'The excursion lasts two hours.' },
+            { de: 'Das Hotel ist nah vom Bahnhof.', en: 'The hotel is near the station.' }
+          ]
+        },
+        { id: 'u11l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u12', level: 'A2', title: 'Wetter & Meinungen', subtitle: 'Weather & Opinions', emoji: '🌦️', color: '#fab005',
+      grammar: {
+        title: 'weil & dass',
+        text: 'In a Nebensatz (subordinate clause) with weil or dass, the conjugated verb goes to the END: \"Ich lerne Deutsch, weil es wichtig ist.\" \"Ich glaube, dass du Recht hast.\" Unlike English, the verb is never in position 2 after weil or dass!'
+      },
+      lessons: [
+        {
+          id: 'u12l1', title: 'Das Wetter',
+          words: [
+            { de: 'Wetter', art: 'das', en: 'weather' },
+            { de: 'regnen', en: 'to rain' },
+            { de: 'schneien', en: 'to snow' },
+            { de: 'sonnig', en: 'sunny' },
+            { de: 'bewölkt', en: 'cloudy' },
+            { de: 'kalt', en: 'cold' },
+            { de: 'warm', en: 'warm' },
+            { de: 'Wind', art: 'der', en: 'wind' }
+          ],
+          sentences: [
+            { de: 'Heute regnet es in Hamburg.', en: 'It is raining in Hamburg today.' },
+            { de: 'Morgen ist es sonnig.', en: 'Tomorrow it will be sunny.' },
+            { de: 'Im Winter schneit es oft.', en: 'In winter it often snows.' },
+            { de: 'Der Wind ist heute sehr stark.', en: 'The wind is very strong today.' }
+          ]
+        },
+        {
+          id: 'u12l2', title: 'Meinung sagen',
+          words: [
+            { de: 'glauben', en: 'to believe, to think' },
+            { de: 'meinen', en: 'to think, to opine' },
+            { de: 'eigentlich', en: 'actually' },
+            { de: 'natürlich', en: 'of course' },
+            { de: 'wahrscheinlich', en: 'probably' },
+            { de: 'interessant', en: 'interesting' },
+            { de: 'langweilig', en: 'boring' },
+            { de: 'schwierig', en: 'difficult' }
+          ],
+          sentences: [
+            { de: 'Ich glaube, dass Deutsch wichtig ist.', en: 'I believe that German is important.' },
+            { de: 'Ich finde das sehr interessant.', en: 'I find that very interesting.' },
+            { de: 'Ich komme natürlich gern mit.', en: 'Of course I like to come along.' },
+            { de: 'Ich finde Mathe schwierig.', en: 'I find math difficult.' }
+          ]
+        },
+        {
+          id: 'u12l3', title: 'Pläne & Träume',
+          words: [
+            { de: 'planen', en: 'to plan' },
+            { de: 'Traum', art: 'der', en: 'dream' },
+            { de: 'Zukunft', art: 'die', en: 'future' },
+            { de: 'werden', en: 'will, to become' },
+            { de: 'lernen', en: 'to learn' },
+            { de: 'schaffen', en: 'to manage, to achieve' },
+            { de: 'zusammen', en: 'together' },
+            { de: 'endlich', en: 'finally' }
+          ],
+          sentences: [
+            { de: 'Im nächsten Jahr lerne ich mehr.', en: 'Next year I will learn more.' },
+            { de: 'Ich plane eine große Reise.', en: 'I am planning a big trip.' },
+            { de: 'Wir werden das schon schaffen!', en: 'We will manage it!' },
+            { de: 'Mein Traum ist ein Haus am Meer.', en: 'My dream is a house by the sea.' }
+          ]
+        },
+        { id: 'u12l4', title: 'Wiederholung', review: true }
       ]
     }
   ]

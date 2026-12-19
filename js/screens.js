@@ -60,7 +60,17 @@
       const pct = st.goal ? Math.min(100, Math.round(100 * ST.xpToday() / st.goal)) : 0;
 
       let unitsHtml = '';
+      let lastLevel = null;
       for (const u of DATA.units) {
+        if (u.level && u.level !== lastLevel) {
+          lastLevel = u.level;
+          const lvl = u.level === 'A2'
+            ? { name: 'Niveau A2', desc: 'Fortgeschritten Anfänger · Perfekt, Modalverben, Nebensätze' }
+            : { name: 'Niveau A1', desc: 'Anfänger · Die Grundlagen' };
+          unitsHtml +=
+            '<div class="level-banner"><div class="lb-name">' + esc(lvl.name) + '</div>' +
+            '<div class="lb-desc">' + esc(lvl.desc) + '</div></div>';
+        }
         const doneCount = u.lessons.filter(l => ST.isDone(l.id)).length;
         const nodes = u.lessons.map((l, i) => {
           const entry = { unit: u, lesson: l };

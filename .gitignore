@@ -3,3 +3,4 @@ bot/users.json
 bot/__pycache__/
 *.pyc
 *.log
+tools/render_state.json

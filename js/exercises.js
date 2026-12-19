@@ -22,13 +22,13 @@
     const ds = distractors(w, pool, 3, 'de');
     if (ds.length < 3) return null;
     const options = utils.shuffle([w.de].concat(ds.map(x => x.de)));
-    return { kind: 'choice', prompt: w.en, sub: 'Wähle die deutsche Übersetzung', answer: w.de, options, speak: w.de, wordKey: w.de, graded: true };
+    return { kind: 'choice', prompt: w.en, sub: 'Wähle die deutsche Übersetzung', answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: w.de, graded: true };
   }
   function itemChoiceDeEn(w, pool) {
     const es = distractors(w, pool, 3, 'en');
     if (es.length < 3) return null;
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
-    return { kind: 'choice', prompt: wordLabel(w), sub: 'Was bedeutet das?', answer: w.en, options, speak: w.de, wordKey: w.de, graded: true };
+    return { kind: 'choice', prompt: wordLabel(w), sub: 'Was bedeutet das?', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, wordKey: w.de, graded: true };
   }
   function itemListen(w, pool, mode) {
     // mode 'en': hear German -> pick English. mode 'de': hear German -> pick German (dictation-like).
@@ -36,23 +36,23 @@
       const ds = distractors(w, pool, 3, 'de');
       if (ds.length < 3) return null;
       const options = utils.shuffle([w.de].concat(ds.map(x => x.de)));
-      return { kind: 'listen', prompt: 'Was hörst du?', sub: 'Hör zu und wähle', answer: w.de, options, speak: w.de, autoSpeak: true, wordKey: w.de, graded: true };
+      return { kind: 'listen', prompt: 'Was hörst du?', sub: 'Hör zu und wähle', answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: w.de, graded: true };
     }
     const es = distractors(w, pool, 3, 'en');
     if (es.length < 3) return null;
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
-    return { kind: 'listen', prompt: 'Hör zu und wähle die Bedeutung', sub: '', answer: w.en, options, speak: w.de, autoSpeak: true, wordKey: w.de, graded: true };
+    return { kind: 'listen', prompt: 'Hör zu und wähle die Bedeutung', sub: '', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: w.de, graded: true };
   }
   function itemHearType(w) {
-    return { kind: 'hearType', prompt: 'Schreib, was du hörst', sub: '', answer: w.de, speak: w.de, autoSpeak: true, wordKey: w.de, graded: true };
+    return { kind: 'hearType', prompt: 'Schreib, was du hörst', sub: '', answer: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: w.de, graded: true };
   }
   function itemType(w) {
-    return { kind: 'type', prompt: w.en, sub: 'Schreib auf Deutsch', answer: w.de, wordKey: w.de, graded: true };
+    return { kind: 'type', prompt: w.en, sub: 'Schreib auf Deutsch', answer: w.de, feedbackSpeak: wordLabel(w), wordKey: w.de, graded: true };
   }
   function itemGender(w) {
     if (!w.art) return null;
     const options = utils.shuffle(['der', 'die', 'das']);
-    return { kind: 'gender', prompt: 'der, die oder das …?', sub: w.de, answer: w.art, options, word: w.de, speak: w.de, wordKey: w.de, graded: true };
+    return { kind: 'gender', prompt: 'der, die oder das …?', sub: w.de, answer: w.art, options, word: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: w.de, graded: true };
   }
   function itemMatch(words) {
     const pairs = utils.shuffle(words).slice(0, 5);
@@ -61,7 +61,7 @@
   }
   function itemBank(s) {
     const tokens = utils.shuffle(s.de.split(' '));
-    return { kind: 'bank', prompt: s.en, sub: 'Setze den Satz', answer: s.de, tokens, speak: s.de, graded: true };
+    return { kind: 'bank', prompt: s.en, sub: 'Setze den Satz', answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
   }
 
   // ---------- session builders ----------
@@ -287,7 +287,8 @@
         if (rt.stopAfterFeedback) { rt.stopAfterFeedback = false; this.finish(true); }
         else rt.next();
       };
-      if (!ok && item.speak) setTimeout(() => TTS.speak(String(item.answer)), 350);
+      const fbSpeak = item.feedbackSpeak || item.answer;
+      if (!ok && fbSpeak) setTimeout(() => TTS.speak(String(fbSpeak)), 350);
     },
 
     finish(outOfHearts) {
@@ -339,9 +340,9 @@
         '<button class="speak-btn card-speak" id="q-speak">🔊</button>' +
         '</div>' +
         '<button class="btn btn-green card-next" style="margin-top:34px">Verstanden</button>';
-      $('#q-speak', body).onclick = () => TTS.speak(w.de);
+      $('#q-speak', body).onclick = () => TTS.speak(wordLabel(w));
       $('.card-next', body).onclick = next;
-      setTimeout(() => TTS.speak(w.de), 200);
+      setTimeout(() => TTS.speak(wordLabel(w)), 200);
     },
 
     renderChoice(body, item, next) {

@@ -7,14 +7,14 @@ Everything runs on your device; progress is stored locally (with optional sync v
 
 | Duolingo | Deutschly |
 |---|---|
-| Lesson path with units & locks | ✅ 6 units, 24 lessons, unlock chain |
+| Lesson path with units & locks | ✅ 12 units, 48 lessons (A1 + A2), unlock chain |
 | Hearts / lives (5, regen over time) | ✅ 1 heart per 30 min, earn back by practicing |
 | XP + daily goal | ✅ configurable goal (10/20/50/100 XP) |
 | Daily streak 🔥 | ✅ with best-streak tracking |
 | Leagues / leaderboard | ✅ weekly XP league (opponents simulated & labeled as such) |
 | Spaced repetition review | ✅ SM-2-lite scheduling, "Wiederholung" shows due words |
 | Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank, match pairs, der/die/das gender, intro cards |
-| German audio | ✅ device text-to-speech (de-DE), adjustable speed |
+| German audio | ✅ **Pre-rendered with your Voicebox cloned voice "Hannah"** (Qwen TTS engine, local RTX GPU) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
 | Profile & stats | ✅ streak, XP, words learned, accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
 | **Ads** | ❌ none, forever |
@@ -70,6 +70,30 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 - haptic feedback on answers (if enabled)
 - progress backup via Telegram Cloud Storage (last-write-wins, so progress follows you across devices)
 
+## Audio pipeline (Voicebox / Hannah)
+
+All speech you hear is pre-rendered with the **Hannah** voice profile from
+[Voicebox](https://voicebox.sh) (cloned voice, Qwen 1.7B engine) running on your local GPU:
+
+```
+deutschly/
+├── audio/               # ~360 MP3 clips (Hannah's voice)
+├── js/audio-map.js      # normalized-text -> audio file mapping (generated)
+└── tools/
+    ├── extract_texts.js # pulls every spoken text out of js/data.js (node)
+    └── render_audio.py  # batch-renders via the local Voicebox server API
+```
+
+To re-render after changing course content:
+
+1. Start Voicebox once (or run its server manually):
+   `"%APPDATA%\sh.voicebox.app\backends\cuda\voicebox-server.exe" --host 127.0.0.1 --port 8788 --data-dir "%APPDATA%\sh.voicebox.app"`
+2. `node tools/extract_texts.js` (sanity check) then `python tools/render_audio.py`
+   — resumable; skips clips already rendered; updates `js/audio-map.js` automatically.
+3. Commit & push.
+
+The in-app speed slider adjusts playback rate of the clips (Web Speech fallback included).
+
 ## How the learning model works
 
 - **Lessons** introduce words with an audio card, then drill them with 6 exercise types. A lesson takes ~2–4 minutes.
@@ -80,7 +104,9 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 
 ## Course content
 
-A1 German, written into `js/data.js`:
+A1 + A2 German (CEFR), written into `js/data.js`. A2 units continue the same unlock chain after the A1 units; the home path shows a **Niveau A1 / Niveau A2** banner.
+
+**Niveau A1 — Anfänger**
 
 1. 👋 Begrüßungen (Greetings) — *du vs. Sie*
 2. 🙋 Sich vorstellen (Introductions) — *heißen, countries*
@@ -89,7 +115,16 @@ A1 German, written into `js/data.js`:
 5. 🔢 Zahlen, Zeit & Tage (Numbers & Time) — *fünfundzwanzig, halb drei*
 6. 🚇 Unterwegs (Getting Around) — *directions, nehmen*
 
-~160 words/sentences with articles, example sentences and a grammar tip per unit.
+**Niveau A2 — Fortgeschrittene Anfänger**
+
+7. ⏰ Alltag & Routine (Daily Routine) — *trennbare Verben (aufstehen → ich stehe … auf)*
+8. 🕰️ Vergangenheit (The Past) — *das Perfekt (ich habe gearbeitet, ich bin gegangen)*
+9. 👕 Kleidung & Einkaufen (Clothes & Shopping) — *der Akkusativ (den, einen, meinen)*
+10. 🩺 Gesundheit (Health) — *Modalverben (können, müssen, dürfen …)*
+11. 🧳 Reisen & Planung (Travel & Planning) — *nach/in/an + Akkusativ/Dativ*
+12. 🌦️ Wetter & Meinungen (Weather & Opinions) — *weil & dass (Nebensätze)*
+
+~320 words with articles, example sentences and a grammar tip per unit.
 
 ### Extending the course
 
@@ -103,8 +138,8 @@ Edit `js/data.js` — add a unit or lesson:
 }
 ```
 
-Units need `id, title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`.
-Everything else (unlocking, SRS, exercises) is generated automatically.
+Units need `id, level ('A1'/'A2'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path — the unlock chain works across all units regardless.
+Everything else (unlocking, SRS, exercises) is generated automatically. After adding content, run `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to give the new texts a Hannah voice; texts without a clip fall back to the device TTS.
 
 ## Project structure
 
