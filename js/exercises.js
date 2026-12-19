@@ -4,6 +4,7 @@
 
   const PRAISE = ['Sehr gut! 🎉', 'Richtig! 👍', 'Exzellent! ✨', 'Genau! 🎯', 'Starke Arbeit! 💪', 'Perfekt! 🌟'];
   const FIX = ['Richtig ist:', 'Fast! Richtig ist:', 'Die Lösung:'];
+  const MAX_HINT_TRIES = 2; // how many "try again" hints a slight miss may get before it counts as wrong
 
   function wordLabel(w) { return (w.art ? w.art + ' ' : '') + w.de; }
 
@@ -28,7 +29,7 @@
     const es = distractors(w, pool, 3, 'en');
     if (es.length < 3) return null;
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
-    return { kind: 'choice', prompt: wordLabel(w), sub: 'Was bedeutet das?', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, wordKey: w.de, graded: true };
+    return { kind: 'choice', prompt: wordLabel(w), sub: 'Was bedeutet das?', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: w.de, graded: true };
   }
   function itemListen(w, pool, mode) {
     // mode 'en': hear German -> pick English. mode 'de': hear German -> pick German (dictation-like).
@@ -243,7 +244,7 @@
     },
 
     // ----- graders -----
-    grade(ok, wordKey) {
+    grade(ok, wordKey, opts) {
       const rt = this.current;
       const item = rt.session.items[rt.idx];
       rt.answered++;
@@ -252,17 +253,25 @@
 
       if (wordKey && rt.handlers.onGrade) rt.handlers.onGrade(wordKey, ok);
 
-      this.showFeedback(ok, item);
+      SFX.play(ok ? 'correct' : 'wrong');
+      this.showFeedback(ok, item, opts || {});
       haptic(ok);
     },
 
-    showFeedback(ok, item) {
+    showFeedback(ok, item, opts) {
+      opts = opts || {};
       const rt = this.current;
       const fb = $('#fb', this.container);
       fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
       let html = '';
       if (ok) {
-        html += '<h3>' + PRAISE[Math.floor(Math.random() * PRAISE.length)] + '</h3>';
+        html += '<h3>' + (opts.retryFixed ? 'Richtig! 👏' : PRAISE[Math.floor(Math.random() * PRAISE.length)]) + '</h3>';
+        if (opts.typo && opts.userText) {
+          // Mention the typo so the learner sees what happened — it still counts.
+          html += '<p class="fb-note">Tippfehler erkannt: „' + esc(opts.userText) + '" → „' + esc(item.answer) + '“ — zählt als richtig ✓</p>';
+        } else if (opts.retryFixed) {
+          html += '<p class="fb-note">Du hast es nach dem Hinweis selbst korrigiert — stark! 💪</p>';
+        }
       } else {
         let ans = item.answer;
         if (item.kind === 'bank') ans = item.answer;
@@ -371,6 +380,30 @@
       });
     },
 
+    // Hint markup for a slight miss: friendly message + preview of the
+    // learner's own words with the problem spot highlighted.
+    nearHintHtml(nm, userTokens) {
+      let text = '';
+      if (nm.type === 'missing') text = 'Fast! ➕ Ein Wort fehlt — tippe „' + esc(nm.raw) + '“ an der markierten Stelle ein.';
+      else if (nm.type === 'extra') text = 'Fast! ➖ „' + esc(nm.raw) + '“ gehört nicht hier — lösche es.';
+      else text = 'Fast! ✋ „' + esc(nm.want) + '“ muss hierhin — tausche es mit „' + esc(nm.got) + '“.';
+      const toks = userTokens.slice();
+      const parts = [];
+      for (let i = 0; i < toks.length; i++) {
+        if (nm.type === 'missing' && i === nm.at) {
+          parts.push('<span class="w-ins">＋ „' + esc(nm.raw) + '“</span>');
+        }
+        let cls = '';
+        if ((nm.type === 'move' || nm.type === 'extra') && i === nm.at) cls = ' class="w-mark"';
+        parts.push('<span' + cls + '>' + esc(toks[i]) + '</span>');
+      }
+      if (nm.type === 'missing' && nm.at >= toks.length) {
+        parts.push('<span class="w-ins">＋ „' + esc(nm.raw) + '“</span>');
+      }
+      return '<div class="retry-hint">' + text + '</div>' +
+        '<div class="ans-preview">' + parts.join(' ') + '</div>';
+    },
+
     renderType(body, item, next) {
       const self = this;
       body.innerHTML = this.promptHtml(item, item.kind === 'hearType') +
@@ -379,9 +412,11 @@
         ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(ch => '<button class="tile umlaut" data-ch="' + ch + '">' + ch + '</button>').join('') +
         '<button class="tile umlaut" data-ch="⌫">⌫</button>' +
         '</div>' +
+        '<div class="retry-box" id="retry" hidden></div>' +
         '<button class="btn btn-green" id="check" style="margin-top:16px">Prüfen</button>';
       this.wireSpeak(body, item);
       const input = $('#ans', body);
+      const retryBox = $('#retry', body);
       input.focus();
       $all('.umlaut', body).forEach(b => {
         b.onclick = () => {
@@ -391,16 +426,52 @@
           input.focus();
         };
       });
+
+      let tries = 0;
+
+      const pass = (v, opts) => {
+        body.dataset.locked = '1';
+        retryBox.hidden = true;
+        input.classList.remove('input-warn');
+        input.classList.add('input-ok');
+        input.disabled = true;
+        if (tries > 0) opts.retryFixed = true;
+        setTimeout(() => self.grade(true, item.wordKey, opts), 300);
+      };
+
+      const fail = () => {
+        body.dataset.locked = '1';
+        retryBox.hidden = true;
+        input.classList.remove('input-warn');
+        input.classList.add('input-bad');
+        input.disabled = true;
+        setTimeout(() => self.grade(false, item.wordKey), 300);
+      };
+
       const check = () => {
         if (body.dataset.locked) return;
         const v = input.value.trim();
         if (!v) return;
-        body.dataset.locked = '1';
-        const ok = utils.normEq(v, item.answer);
-        input.classList.add(ok ? 'input-ok' : 'input-bad');
-        input.disabled = true;
-        setTimeout(() => self.grade(ok, item.wordKey), 300);
+        // 1) exact (case/punctuation/umlaut-spelling insensitive)
+        if (utils.normEq(v, item.answer)) return pass(v, {});
+        // 2) small typo -> auto-accept, but mention it
+        const t = utils.typoInfo(v, item.answer);
+        if (t.typo) return pass(v, { typo: true, userText: v });
+        // 3) slight miss (one word missing / extra / misplaced) -> try again
+        const nm = utils.wordNear(v.split(/\s+/), String(item.answer).split(' '));
+        if (nm && tries < MAX_HINT_TRIES) {
+          tries++;
+          SFX.play('near');
+          input.classList.add('input-warn');
+          retryBox.innerHTML = this.nearHintHtml(nm, v.split(/\s+/));
+          retryBox.hidden = false;
+          input.focus();
+          return;
+        }
+        // 4) real mistake (or hints exhausted)
+        fail();
       };
+
       $('#check', body).onclick = check;
       input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
     },
@@ -466,6 +537,7 @@
               selDe = null;
               self.mistakes++;
               if (self.current && self.current.handlers.onMatchWrong) self.current.handlers.onMatchWrong();
+              SFX.play('near');
               haptic(false);
             }
           }
@@ -476,16 +548,20 @@
     renderBank(body, item, next) {
       const self = this;
       body.innerHTML = this.promptHtml(item, false) +
+        '<div class="retry-box" id="retry" hidden></div>' +
         '<div class="bank-ans" id="bang"></div>' +
         '<div class="bank" id="btiles">' + item.tokens.map((t, i) =>
           '<button class="tile" data-i="' + i + '">' + esc(t) + '</button>').join('') + '</div>' +
         '<button class="btn btn-green" id="check" style="margin-top:16px">Prüfen</button>';
       const bang = $('#bang', body);
+      const retryBox = $('#retry', body);
       const chosen = [];
+      let tries = 0;
       $all('#btiles .tile', body).forEach(tile => {
         tile.onclick = () => {
           if (tile.classList.contains('used') || body.dataset.locked) return;
           tile.classList.add('used');
+          tile.classList.remove('tile-hint');
           const t = document.createElement('button');
           t.className = 'tile placed';
           t.textContent = tile.textContent;
@@ -499,13 +575,63 @@
           chosen.push(t);
         };
       });
+
+      const clearHints = () => {
+        retryBox.hidden = true;
+        $all('.tile', body).forEach(t => t.classList.remove('tile-hint'));
+      };
+
       const check = () => {
         if (body.dataset.locked) return;
         const val = chosen.map(t => t.textContent).join(' ');
         if (!val) return;
+        if (chosen.length < item.tokens.length) { SCR.toast('Setze erst alle Wörter ein. 🧩'); return; }
+        // exact -> correct
+        if (utils.normEq(val, item.answer)) {
+          body.dataset.locked = '1';
+          clearHints();
+          setTimeout(() => self.grade(true, null, tries > 0 ? { retryFixed: true } : {}), 250);
+          return;
+        }
+        // slight miss (one word missing / extra / misplaced) -> try again + highlight
+        const nm = utils.wordNear(val.split(' '), item.answer.split(' '));
+        if (nm && tries < MAX_HINT_TRIES) {
+          tries++;
+          SFX.play('near');
+          clearHints();
+          const placed = $all('#bang .tile', body);
+          let text = '';
+          if (nm.type === 'move') {
+            text = 'Fast! ✋ Falsche Reihenfolge: „' + esc(nm.want) + '“ gehört an die markierte Stelle. Tippe „' + esc(nm.got) + '“ und alle Wörter danach an und lege sie neu an.';
+            if (placed[nm.at]) placed[nm.at].classList.add('tile-hint');
+          } else if (nm.type === 'missing') {
+            if (nm.at >= placed.length) {
+              text = 'Fast! ➕ „' + esc(nm.raw) + '“ fehlt noch — tippe es einfach in der Wortbank an.';
+            } else {
+              text = 'Fast! ➕ „' + esc(nm.raw) + '“ fehlt. Tippe das markierte Wort und alle danach an, dann baue den Satz mit „' + esc(nm.raw) + '“ neu auf.';
+              placed[nm.at].classList.add('tile-hint');
+            }
+          } else { // extra
+            text = 'Fast! ➖ „' + esc(nm.raw) + '“ gehört nicht in den Satz — tippe es an, um es zu entfernen.';
+            let ix = -1;
+            for (let k = 0; k < chosen.length; k++) if (utils.normDe(chosen[k].textContent) === nm.word) { ix = k; break; }
+            if (placed[ix >= 0 ? ix : 0]) placed[ix >= 0 ? ix : 0].classList.add('tile-hint');
+          }
+          // pulse the unused bank tile that holds the word they still need
+          const want = nm.type === 'extra' ? null : (nm.word || nm.want);
+          if (want) {
+            const src = $all('#btiles .tile', body).find(t =>
+              !t.classList.contains('used') && utils.normDe(t.textContent) === utils.normDe(want));
+            if (src) src.classList.add('tile-hint');
+          }
+          retryBox.innerHTML = '<div class="retry-hint">' + text + '</div>';
+          retryBox.hidden = false;
+          return;
+        }
+        // real mistake (or hints exhausted)
         body.dataset.locked = '1';
-        const ok = utils.normEq(val, item.answer);
-        setTimeout(() => self.grade(ok, null), 250);
+        clearHints();
+        setTimeout(() => self.grade(false, null), 250);
       };
       $('#check', body).onclick = check;
     }

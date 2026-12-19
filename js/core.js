@@ -51,6 +51,86 @@
       .replace(/\s+/g, ' ').trim();
   }
   function normEq(a, b) { return normDe(a) === normDe(b); }
+
+  // Optimal String Alignment distance (Damerau-Levenshtein: transpositions
+  // count as one edit). Used to auto-accept small typos.
+  function osaDist(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const d = [];
+    for (let i = 0; i <= m; i++) { d[i] = new Array(n + 1); d[i][0] = i; }
+    for (let j = 0; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        }
+      }
+    }
+    return d[m][n];
+  }
+  // Typo tolerance: near-exact answers count as correct (and get mentioned).
+  function typoInfo(user, answer) {
+    const u = normDe(user), a = normDe(answer);
+    if (!u) return { exact: false, typo: false, dist: Infinity, tol: 0 };
+    if (u === a) return { exact: true, typo: false, dist: 0, tol: 0 };
+    const len = Math.max(u.length, a.length);
+    const tol = len <= 5 ? 1 : len <= 12 ? 2 : 3;
+    const dist = osaDist(u, a);
+    return { exact: false, typo: dist <= tol, dist, tol };
+  }
+
+  // Word-level "slight miss" detection for multi-word answers:
+  // exactly one word missing, one word extra, or the same words in a
+  // different order (misplaced). Returns null when it's a real mistake.
+  function _normToks(toks) { return (toks || []).map(normDe); }
+  function _findRaw(raws, normed) {
+    for (let i = 0; i < raws.length; i++) if (normDe(raws[i]) === normed) return raws[i];
+    return normed;
+  }
+  function _insertPos(u, a, word) {
+    // Greedy prefix alignment: how far do user tokens and answer tokens
+    // agree before the missing word breaks the flow?
+    let i = 0, j = 0;
+    while (j < u.length && i < a.length) {
+      if (u[j] === a[i]) { j++; i++; }
+      else if (a[i] === word) { i++; }
+      else break;
+    }
+    return j;
+  }
+  function wordNear(userTokens, answerTokens) {
+    const u = _normToks(userTokens), a = _normToks(answerTokens);
+    if (!u.length || !a.length || u.join(' ') === a.join(' ')) return null;
+    const cnt = arr => { const o = {}; for (const w of arr) o[w] = (o[w] || 0) + 1; return o; };
+    const cu = cnt(u), ca = cnt(a);
+    const missing = [], extra = [];
+    const keys = Object.keys(ca);
+    for (const k of Object.keys(cu)) if (!(k in ca)) keys.push(k);
+    for (const k of keys) {
+      const d = (ca[k] || 0) - (cu[k] || 0);
+      if (d > 0) for (let i = 0; i < d; i++) missing.push(k);
+      else if (d < 0) for (let i = 0; i < -d; i++) extra.push(k);
+    }
+    let i = 0;
+    while (i < u.length && i < a.length && u[i] === a[i]) i++;
+    if (!missing.length && !extra.length) {
+      // same words, wrong order -> misplaced word(s), point at the first gap
+      if (i >= Math.min(u.length, a.length)) return null;
+      return { type: 'move', at: i, got: userTokens[i], want: answerTokens[i] };
+    }
+    if (missing.length === 1 && !extra.length) {
+      return { type: 'missing', word: missing[0], raw: _findRaw(answerTokens, missing[0]), at: _insertPos(u, a, missing[0]) };
+    }
+    if (extra.length === 1 && !missing.length) {
+      const at = Math.max(0, u.indexOf(extra[0]));
+      return { type: 'extra', word: extra[0], raw: _findRaw(userTokens, extra[0]), at };
+    }
+    return null; // more than one word off -> a real mistake
+  }
   function fmtMin(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -255,7 +335,7 @@
   };
 
   window.$ = $; window.$all = $all;
-  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, normEq, fmtMin };
+  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, normEq, fmtMin, osaDist, typoInfo, wordNear };
   window.ST = ST;
   window.TTS = TTS;
 })();

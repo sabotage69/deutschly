@@ -34,6 +34,12 @@
         }
       });
 
+      // Unlock the WebAudio context on the first tap (mobile/Telegram
+      // requirement) so result sounds can play immediately.
+      document.addEventListener('pointerdown', function once() {
+        if (window.SFX) SFX.ensure();
+      }, { once: true });
+
       // test/debug hook
       window.__dl = {
         state: () => ST.state,
@@ -203,6 +209,8 @@
       app.innerHTML = SCR.resultsHtml(sum, xp);
       SCR.renderTabs('');
       this.syncBackButton('');
+      // Duolingo-style celebration: fanfare for lessons, short chime for practice.
+      setTimeout(() => SFX.play(sum.mode === 'lesson' ? 'fanfare' : 'win'), 250);
       $('#res-ok').onclick = () => SCR.show('learn');
       // streak feedback toast after a beat
       setTimeout(() => {
