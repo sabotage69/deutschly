@@ -1,7 +1,16 @@
-// Deutschly course content — A1 & A2 German, 12 units (A2 units continue the unlock chain).
-// Word: {de, en, art?}  (art = der/die/das for nouns)
+// Deutschly course content — A1 & A2 German, 12 units (A2 units continue the chain).
+// Word: {de, en, art?}  — NOTE: `de` is the TARGET-language field (historical name);
+// in the Spanish course (js/data-es.js) it holds the Spanish word. art = article.
 // Sentence: {de, en}
-window.DATA = {
+window.COURSES = window.COURSES || {};
+window.COURSES.de = {
+  lang: 'de',
+  uiName: 'Deutsch',
+  srsPrefix: '',            // German SRS keys are stored unprefixed (legacy data)
+  speechLang: 'de-DE',      // Web Speech fallback locale
+  articles: ['der', 'die', 'das'],
+  artEmoji: { der: '👦', die: '👧', das: '🧒' },
+  chars: ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'],  // on-screen keyboard for type exercises
   units: [
     {
       id: 'u1', level: 'A1', title: 'Begrüßungen', subtitle: 'Greetings', emoji: '👋', color: '#1cb0f6',
@@ -817,21 +826,40 @@ window.DATA = {
   ]
 };
 
-// Flat lesson order for unlock logic
-window.LESSON_ORDER = (function () {
-  const out = [];
-  for (const u of window.DATA.units) for (const l of u.lessons) out.push({ unit: u, lesson: l });
-  return out;
-})();
-
-// word key -> {unit, lesson}
-window.WORD_INDEX = (function () {
-  const idx = {};
-  for (const u of window.DATA.units) {
-    for (const l of u.lessons) {
-      if (!l.words) continue;
-      for (const w of l.words) if (!idx[w.de]) idx[w.de] = { unit: u, lesson: l };
+// ---------- course switching ----------
+// Make `lang`'s course the active one: window.DATA points at it and the
+// derived indexes (LESSON_ORDER, WORD_INDEX) are rebuilt for it. Called at
+// boot (js/app.js) and whenever the user switches language in the top bar.
+window.applyCourse = function (lang) {
+  const c = (window.COURSES && window.COURSES[lang]) || window.COURSES.de;
+  window.DATA = c;
+  window.LESSON_ORDER = (function () {
+    const out = [];
+    for (const u of c.units) for (const l of u.lessons) out.push({ unit: u, lesson: l });
+    return out;
+  })();
+  // word key -> {unit, lesson}
+  window.WORD_INDEX = (function () {
+    const idx = {};
+    for (const u of c.units) {
+      for (const l of u.lessons) {
+        if (!l.words) continue;
+        for (const w of l.words) if (!idx[w.de]) idx[w.de] = { unit: u, lesson: l };
+      }
     }
+    return idx;
+  })();
+  try { document.documentElement.lang = c.lang; } catch (e) { /* no DOM yet */ }
+};
+
+// Keep only the SRS keys belonging to `lang` (default: active course).
+// German keys are unprefixed legacy data; other courses carry an srsPrefix.
+window.srsKeysForLang = function (keys, lang) {
+  lang = lang || (window.DATA && window.DATA.lang) || 'de';
+  const own = (window.COURSES[lang] && window.COURSES[lang].srsPrefix) || '';
+  const foreign = [];
+  for (const l in window.COURSES) {
+    if (l !== lang && window.COURSES[l].srsPrefix) foreign.push(window.COURSES[l].srsPrefix);
   }
-  return idx;
-})();
+  return keys.filter(k => own ? k.indexOf(own) === 0 : !foreign.some(p => k.indexOf(p) === 0));
+};

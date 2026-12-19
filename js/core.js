@@ -46,8 +46,10 @@
   }
   function normDe(s) {
     return String(s).toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'")
       .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
-      .replace(/[.,!?;:„“"'´`–—]/g, '')
+      .replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u')
+      .replace(/[.,!?;:„“”'´`–—¿¡]/g, '')
       .replace(/\s+/g, ' ').trim();
   }
   function normEq(a, b) { return normDe(a) === normDe(b); }
@@ -141,6 +143,7 @@
     return {
       v: 1,
       name: '',
+      lang: 'de',           // active course: 'de' | 'es'
       createdAt: Date.now(),
       _ts: Date.now(),
       xp: { total: 0, byDate: {} },
@@ -231,13 +234,15 @@
     },
     dueWords() {
       const now = Date.now();
-      return Object.entries(this.state.srs)
+      const keys = Object.entries(this.state.srs)
         .filter(([k, r]) => r.due && r.due <= now && (r.c + r.w) > 0)
         .sort((a, b) => a[1].due - b[1].due)
         .map(([k]) => k);
+      return window.srsKeysForLang ? srsKeysForLang(keys) : keys; // current course only
     },
     learnedWords() {
-      return Object.entries(this.state.srs).filter(([k, r]) => r.c > 0).map(([k]) => k);
+      const keys = Object.entries(this.state.srs).filter(([, r]) => r.c > 0).map(([k]) => k);
+      return window.srsKeysForLang ? srsKeysForLang(keys) : keys; // current course only
     },
     learnedCount() { return this.learnedWords().length; },
     accuracy() {
@@ -270,11 +275,18 @@
     init() {
       if (!this.ready) return;
       const pick = () => {
+        // Web Speech voice matching the ACTIVE course language (de / es)
+        const lang = ((window.DATA && window.DATA.lang) || ST.state.lang || 'de').toLowerCase();
         const vs = speechSynthesis.getVoices();
-        this.voice = vs.find(v => v.lang && v.lang.toLowerCase().startsWith('de')) || null;
+        this.voice = vs.find(v => v.lang && v.lang.toLowerCase().startsWith(lang)) || null;
       };
       pick();
       speechSynthesis.onvoiceschanged = pick;
+    },
+    // Re-pick the fallback voice after a course/language switch.
+    setLang() {
+      this.stop();
+      this.init();
     },
     fileUrl(text) {
       try {
@@ -320,7 +332,7 @@
       try {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'de-DE';
+        u.lang = (window.DATA && window.DATA.speechLang) || 'de-DE';
         if (this.voice) u.voice = this.voice;
         u.rate = ST.state.settings.rate || 1;
         speechSynthesis.speak(u);

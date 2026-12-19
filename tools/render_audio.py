@@ -15,7 +15,15 @@ import time
 import urllib.request
 
 BASE = 'http://127.0.0.1:8788'
-PROFILE_ID = 'd1f4e238-2c19-4dde-84b6-a22cf8036de1'  # Greta — native German (Voicebox designed voice)
+# Voicebox profile per text language. German + English feedback clips: Greta
+# (designed native-German voice). Spanish: Lucia (Kokoro preset ef_dora —
+# native Spanish model voice, no foreign accent).
+PROFILES = {
+    'de': 'd1f4e238-2c19-4dde-84b6-a22cf8036de1',  # Greta — Deutschly German
+    'en': 'd1f4e238-2c19-4dde-84b6-a22cf8036de1',  # English feedback clips (legacy: Greta)
+    'es': 'd686b0dd-a4a6-463b-990c-de8f80dbb30c',  # Lucia — Kokoro ef_dora, native Spanish
+}
+PROFILE_ID = PROFILES['de']  # default
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
 DATA_DIR = os.path.expandvars(r'%APPDATA%\sh.voicebox.app')
@@ -106,8 +114,9 @@ def main():
         gid = None
         for attempt in (1, 2):
             try:
-                gen = post('/generate', {'profile_id': PROFILE_ID, 'text': t['text'],
-                                         'language': t.get('lang', 'de'), 'model_size': '1.7B'})
+                lang = t.get('lang', 'de')
+                gen = post('/generate', {'profile_id': PROFILES.get(lang, PROFILE_ID), 'text': t['text'],
+                                         'language': lang, 'model_size': '1.7B'})
                 gid = gen.get('id')
                 if gid:
                     gen_ids.append(gid)

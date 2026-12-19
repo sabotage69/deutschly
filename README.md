@@ -1,24 +1,26 @@
-# 🦜 Deutschly — Deutsch lernen (Telegram Mini App)
+# 🦜 Deutschly — Deutsch & Español lernen (Telegram Mini App)
 
-A Duolingo-style app for learning German — **same core mechanics, zero ads, zero popups, zero account.**
+A Duolingo-style app for learning **German or Spanish** — same core mechanics, zero ads, zero popups, zero account.
+Pick your language with the 🇩🇪/🇪🇸 switch at the top of the home screen; each course keeps its own progress.
 Everything runs on your device; progress is stored locally (with optional sync via Telegram Cloud Storage).
 
 ## Features
 
 | Duolingo | Deutschly |
 |---|---|
-| Lesson path with units & locks | ✅ 12 units, 48 lessons (A1 + A2) — **all units open, no locks** |
+| Course / language picker | ✅ 🇩🇪 Deutsch + 🇪🇸 Español — switch at the top, separate progress per language |
+| Lesson path with units & locks | ✅ 12 units × 2 languages, 96 lessons (A1 + A2 each) — **all units open, no locks** |
 | Hearts / lives (5, regen over time) | ❌ none — unlimited practice, learn as much as you want |
 | XP + daily goal | ✅ configurable goal (10/20/50/100 XP) |
 | Daily streak 🔥 | ✅ with best-streak tracking |
 | Leagues / leaderboard | ✅ weekly XP league (opponents simulated & labeled as such) |
-| Spaced repetition review | ✅ SM-2-lite scheduling, "Wiederholung" shows due words |
-| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank, match pairs, der/die/das gender, intro cards |
+| Spaced repetition review | ✅ SM-2-lite scheduling per language, "Wiederholung / Repaso" shows due words |
+| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank, match pairs, article gender (der/die/das · el/la), intro cards |
 | Forgiving grading | ✅ small typos are auto-accepted (and mentioned); a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong |
-| Auto-play audio | ✅ German clips play automatically as each exercise opens (no extra tap) |
+| Auto-play audio | ✅ clips play automatically as each exercise opens (no extra tap) |
 | Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
-| German audio | ✅ **Pre-rendered with the native German Voicebox voice "Greta"** (Qwen voice-design engine, local RTX GPU) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
-| Profile & stats | ✅ streak, XP, words learned, accuracy, league rank |
+| Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"** (Qwen voice design). Spanish: pre-rendered with **"Lucía"** (Kokoro native-Spanish preset voice) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
+| Profile & stats | ✅ streak, XP, words learned (per language), accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
 | **Ads** | ❌ none, forever |
 | **Annoying popups / nag screens** | ❌ none — the only confirmation is when *you* choose to quit a lesson |
@@ -73,18 +75,20 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 - haptic feedback on answers (if enabled)
 - progress backup via Telegram Cloud Storage (last-write-wins, so progress follows you across devices)
 
-## Audio pipeline (Voicebox / Greta)
+## Audio pipeline (Voicebox / Greta + Lucía)
 
-All speech you hear is pre-rendered with the **Greta (German)** voice profile from
-[Voicebox](https://voicebox.sh) (designed native-German voice, Qwen voice-design engine) running on your local GPU:
+All speech you hear is pre-rendered locally with two Voicebox profiles running on your GPU:
+
+- **Greta** — designed native-German voice (Qwen voice-design engine) for all German clips and the English feedback clips.
+- **Lucía** — native-Spanish Kokoro preset voice (`ef_dora`) for all Spanish clips — a real Spanish model voice, so no foreign accent.
 
 ```
 deutschly/
-├── audio/               # ~720 MP3 clips (Greta's German voice)
+├── audio/               # MP3 clips (~1170 for both courses)
 ├── js/audio-map.js      # normalized-text -> audio file mapping (generated)
 └── tools/
-    ├── extract_texts.js # pulls every spoken text out of js/data.js (node)
-    └── render_audio.py  # batch-renders via the local Voicebox server API
+    ├── extract_texts.js # pulls every spoken text out of js/data.js + js/data-es.js (node)
+    └── render_audio.py  # batch-renders via the local Voicebox server API (voice per language)
 ```
 
 To re-render after changing course content:
@@ -109,31 +113,29 @@ The in-app speed slider adjusts playback rate of the clips (Web Speech fallback 
 
 ## Course content
 
-A1 + A2 German (CEFR), written into `js/data.js`. All units are open from the start; the home path shows a **Niveau A1 / Niveau A2** banner.
+Two parallel A1 + A2 courses (CEFR) covering the same topics unit by unit:
+German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the start; the home path shows a **Niveau/Nivel A1 / A2** banner. The UI language follows the selected course (`js/i18n.js`).
 
-**Niveau A1 — Anfänger**
+| # | 🇩🇪 Deutsch | 🇪🇸 Español | Grammar focus |
+|---|---|---|---|
+| 1 | 👋 Begrüßungen | Saludos | du vs. Sie · tú vs. usted |
+| 2 | 🙋 Sich vorstellen | Presentarse | heißen · llamarse, countries |
+| 3 | 🍽️ Essen & Trinken | Comer y beber | der/die/das · el/la |
+| 4 | 👪 Familie & Zuhause | Familia y casa | haben · tener, possessives |
+| 5 | 🔢 Zahlen, Zeit & Tage | Números y tiempo | numbers & clock |
+| 6 | 🚇 Unterwegs | Por la ciudad | directions, formal commands |
+| 7 | ⏰ Alltag & Routine | La rutina | separable verbs · reflexive verbs |
+| 8 | 🕰️ Vergangenheit | El pasado | Perfekt · pretérito |
+| 9 | 👕 Kleidung & Einkaufen | Ropa y compras | accusative · adjectives & demonstratives |
+| 10 | 🩺 Gesundheit | Salud y médico | modal verbs (können… · poder/querer/deber) |
+| 11 | 🧳 Reisen & Planung | Viajes y planes | cases with prepositions · a/en/de |
+| 12 | 🌦️ Wetter & Meinungen | Clima y opiniones | weil/dass · porque/que |
 
-1. 👋 Begrüßungen (Greetings) — *du vs. Sie*
-2. 🙋 Sich vorstellen (Introductions) — *heißen, countries*
-3. 🍽️ Essen & Trinken (Food & Drink) — *der/die/das*
-4. 👪 Familie & Zuhause (Family & Home) — *haben, possessives*
-5. 🔢 Zahlen, Zeit & Tage (Numbers & Time) — *fünfundzwanzig, halb drei*
-6. 🚇 Unterwegs (Getting Around) — *directions, nehmen*
-
-**Niveau A2 — Fortgeschrittene Anfänger**
-
-7. ⏰ Alltag & Routine (Daily Routine) — *trennbare Verben (aufstehen → ich stehe … auf)*
-8. 🕰️ Vergangenheit (The Past) — *das Perfekt (ich habe gearbeitet, ich bin gegangen)*
-9. 👕 Kleidung & Einkaufen (Clothes & Shopping) — *der Akkusativ (den, einen, meinen)*
-10. 🩺 Gesundheit (Health) — *Modalverben (können, müssen, dürfen …)*
-11. 🧳 Reisen & Planung (Travel & Planning) — *nach/in/an + Akkusativ/Dativ*
-12. 🌦️ Wetter & Meinungen (Weather & Opinions) — *weil & dass (Nebensätze)*
-
-~320 words with articles, example sentences and a grammar tip per unit.
+~300 words + example sentences per language, plus a grammar tip per unit.
 
 ### Extending the course
 
-Edit `js/data.js` — add a unit or lesson:
+Edit `js/data.js` (German) or `js/data-es.js` (Spanish) — add a unit or lesson:
 
 ```js
 {
@@ -143,8 +145,10 @@ Edit `js/data.js` — add a unit or lesson:
 }
 ```
 
-Units need `id, level ('A1'/'A2'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path — the unlock chain works across all units regardless.
-Everything else (unlocking, SRS, exercises) is generated automatically. After adding content, run `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to give the new texts a Hannah voice; texts without a clip fall back to the device TTS.
+(`de` is the target-language field — in the Spanish course it holds the Spanish word; lesson ids must be globally unique, the Spanish course prefixes them with `es`.)
+
+Units need `id, level ('A1'/'A2'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path.
+Everything else (navigation, SRS, exercises) is generated automatically. After adding content, run `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to render the new texts with the right voice per language; texts without a clip fall back to the device TTS.
 
 ## Project structure
 
@@ -153,12 +157,14 @@ deutschly/
 ├── index.html          # app shell (loads Telegram WebApp SDK)
 ├── css/style.css       # Duolingo-style theme, light + dark
 ├── js/
-│   ├── data.js         # course content (units/lessons/words/sentences)
-│   ├── core.js         # state, storage, streaks, hearts, XP, SRS, TTS
+│   ├── data.js         # German course content + course registry (applyCourse)
+│   ├── data-es.js      # Spanish course content (mirrors the German units)
+│   ├── i18n.js         # UI strings (de/es) — t(key, params)
+│   ├── core.js         # state, storage, streaks, XP, SRS, TTS (language-aware)
 │   ├── preload.js      # lazy audio preloader: lesson clips ready before you tap 🔊
 │   ├── exercises.js    # session builder + 7 exercise types + grading
-│   ├── screens.js      # path, train, league, profile, settings, results
-│   └── app.js          # boot, Telegram glue, cloud sync, session flow
+│   ├── screens.js      # path (+ language switch), train, league, profile, settings, results
+│   └── app.js          # boot, Telegram glue, cloud sync, session flow, setLang
 └── bot/
     ├── bot.py          # zero-dependency Telegram bot (launcher + nudges)
     └── config.example.json
@@ -170,4 +176,4 @@ No servers of ours, no analytics, no tracking, no account. Progress lives in you
 localStorage and (only inside Telegram, only if you use the bot's app) your personal Telegram
 Cloud Storage. Reset anytime: Profil → Einstellungen → Fortschritt zurücksetzen.
 
-Viel Erfolg! 🦜🇩🇪
+Viel Erfolg! ¡Mucha suerte! 🦜🇩🇪🇪🇸

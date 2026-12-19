@@ -2,11 +2,14 @@
 (function () {
   'use strict';
 
-  const PRAISE = ['Sehr gut! 🎉', 'Richtig! 👍', 'Exzellent! ✨', 'Genau! 🎯', 'Starke Arbeit! 💪', 'Perfekt! 🌟'];
-  const FIX = ['Richtig ist:', 'Fast! Richtig ist:', 'Die Lösung:'];
   const MAX_HINT_TRIES = 2; // how many "try again" hints a slight miss may get before it counts as wrong
 
+  function praise() { const a = t('PRAISE'); return a[Math.floor(Math.random() * a.length)]; }
+  function fixLabel() { const a = t('FIX'); return a[Math.floor(Math.random() * a.length)]; }
+
   function wordLabel(w) { return (w.art ? w.art + ' ' : '') + w.de; }
+  // SRS keys are namespaced per course language (German = legacy unprefixed).
+  function srsKey(word) { return ((window.DATA && DATA.srsPrefix) || '') + word; }
 
   function distractors(word, pool, n, field) {
     const out = [];
@@ -23,46 +26,47 @@
     const ds = distractors(w, pool, 3, 'de');
     if (ds.length < 3) return null;
     const options = utils.shuffle([w.de].concat(ds.map(x => x.de)));
-    return { kind: 'choice', prompt: w.en, sub: 'Wähle die deutsche Übersetzung', answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: w.de, graded: true };
+    return { kind: 'choice', prompt: w.en, sub: t('subChoiceEnDe'), answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemChoiceDeEn(w, pool) {
     const es = distractors(w, pool, 3, 'en');
     if (es.length < 3) return null;
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
-    return { kind: 'choice', prompt: wordLabel(w), sub: 'Was bedeutet das?', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: w.de, graded: true };
+    return { kind: 'choice', prompt: wordLabel(w), sub: t('subWhatMeans'), answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
   function itemListen(w, pool, mode) {
-    // mode 'en': hear German -> pick English. mode 'de': hear German -> pick German (dictation-like).
+    // mode 'en': hear target -> pick English. mode 'de': hear target -> pick target (dictation-like).
     if (mode === 'de') {
       const ds = distractors(w, pool, 3, 'de');
       if (ds.length < 3) return null;
       const options = utils.shuffle([w.de].concat(ds.map(x => x.de)));
-      return { kind: 'listen', prompt: 'Was hörst du?', sub: 'Hör zu und wähle', answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: w.de, graded: true };
+      return { kind: 'listen', prompt: t('qWhatYouHear'), sub: t('listenSub'), answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
     }
     const es = distractors(w, pool, 3, 'en');
     if (es.length < 3) return null;
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
-    return { kind: 'listen', prompt: 'Hör zu und wähle die Bedeutung', sub: '', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: w.de, graded: true };
+    return { kind: 'listen', prompt: t('listenPickMeaning'), sub: '', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
   function itemHearType(w) {
-    return { kind: 'hearType', prompt: 'Schreib, was du hörst', sub: '', answer: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: w.de, graded: true };
+    return { kind: 'hearType', prompt: t('qWriteWhatYouHear'), sub: '', answer: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
   function itemType(w) {
-    return { kind: 'type', prompt: w.en, sub: 'Schreib auf Deutsch', answer: w.de, feedbackSpeak: wordLabel(w), wordKey: w.de, graded: true };
+    return { kind: 'type', prompt: w.en, sub: t('subWriteInLang'), answer: w.de, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemGender(w) {
-    if (!w.art) return null;
-    const options = utils.shuffle(['der', 'die', 'das']);
-    return { kind: 'gender', prompt: 'der, die oder das …?', sub: w.de, answer: w.art, options, word: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: w.de, graded: true };
+    const arts = (window.DATA && DATA.articles) || ['der', 'die', 'das'];
+    if (!w.art || arts.indexOf(w.art) < 0) return null; // e.g. plural 'los/las' — not a gender drill
+    const options = utils.shuffle(arts.slice());
+    return { kind: 'gender', prompt: t('qGender'), sub: w.de, answer: w.art, options, word: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemMatch(words) {
     const pairs = utils.shuffle(words).slice(0, 5);
     if (pairs.length < 4) return null;
-    return { kind: 'match', prompt: 'Paire die Wörter', sub: 'Tippe erst Deutsch, dann Englisch', pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en })), graded: true };
+    return { kind: 'match', prompt: t('qMatch'), sub: t('matchSub'), pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en })), graded: true };
   }
   function itemBank(s) {
     const tokens = utils.shuffle(s.de.split(' '));
-    return { kind: 'bank', prompt: s.en, sub: 'Setze den Satz', answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
+    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
   }
 
   // ---------- session builders ----------
@@ -76,8 +80,8 @@
     if (lesson.review) {
       // review: mix of unit words, prioritize SRS-due ones
       const due = new Set(ST.dueWords());
-      const dueInUnit = unitWords.filter(w => due.has(w.de));
-      const rest = unitWords.filter(w => !due.has(w.de));
+      const dueInUnit = unitWords.filter(w => due.has(srsKey(w.de)));
+      const rest = unitWords.filter(w => !due.has(srsKey(w.de)));
       words = utils.shuffle(dueInUnit.concat(utils.shuffle(rest))).slice(0, 12);
       sentences = [];
       for (const l of unit.lessons) if (l.sentences) sentences.push(...l.sentences);
@@ -111,17 +115,19 @@
     const head = items.length ? items : [];
     const tail = head.concat(utils.shuffle(graded));
     return {
-      mode: 'lesson', entry, label: (lesson.review ? 'Wiederholung: ' : '') + lesson.title,
+      mode: 'lesson', entry, label: (lesson.review ? t('labelReview') + ': ' : '') + lesson.title,
       unitId: unit.id, lessonId: lesson.id, words: words, items: tail
     };
   }
 
   function wordsByKey(keys) {
+    const p = (window.DATA && DATA.srsPrefix) || '';
     const out = [];
     for (const k of keys) {
-      const ref = window.WORD_INDEX[k];
+      const kk = (p && k.indexOf(p) === 0) ? k.slice(p.length) : k;
+      const ref = window.WORD_INDEX[kk];
       if (!ref) continue;
-      const w = ref.lesson.words.find(x => x.de === k);
+      const w = ref.lesson.words.find(x => x.de === kk);
       if (w) out.push(w);
     }
     return out;
@@ -133,13 +139,13 @@
     let label = '';
     if (kind === 'due') {
       words = wordsByKey(ST.dueWords().slice(0, 16));
-      label = 'Wiederholung (' + words.length + ' fällig)';
+      label = t('practiceDueLabel', { n: words.length });
     } else if (kind === 'listen') {
       words = utils.shuffle(wordsByKey(ST.learnedWords())).slice(0, 12);
-      label = 'Hören & verstehen';
+      label = t('practiceListenLabel');
     } else {
       words = utils.shuffle(wordsByKey(ST.learnedWords())).slice(0, 14);
-      label = 'Alles gemischt';
+      label = t('practiceMixedLabel');
     }
     const pool = words.length ? words : Object.values(window.WORD_INDEX).map(x => x.lesson.words[0]);
     const items = [];
@@ -265,20 +271,20 @@
       fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
       let html = '';
       if (ok) {
-        html += '<h3>' + (opts.retryFixed ? 'Richtig! 👏' : PRAISE[Math.floor(Math.random() * PRAISE.length)]) + '</h3>';
+        html += '<h3>' + praise() + '</h3>';
         if (opts.typo && opts.userText) {
           // Mention the typo so the learner sees what happened — it still counts.
-          html += '<p class="fb-note">Tippfehler erkannt: „' + esc(opts.userText) + '" → „' + esc(item.answer) + '“ — zählt als richtig ✓</p>';
+          html += '<p class="fb-note">' + esc(t('fbTypo', { u: opts.userText, a: item.answer })) + '</p>';
         } else if (opts.retryFixed) {
-          html += '<p class="fb-note">Du hast es nach dem Hinweis selbst korrigiert — stark! 💪</p>';
+          html += '<p class="fb-note">' + esc(t('fbRetryFixed')) + '</p>';
         }
       } else {
         let ans = item.answer;
         if (item.kind === 'bank') ans = item.answer;
         if (item.kind === 'gender') ans = item.answer + ' ' + item.word;
-        html += '<h3>' + FIX[Math.floor(Math.random() * FIX.length)] + '</h3><p>' + esc(ans) + '</p>';
+        html += '<h3>' + esc(fixLabel()) + '</h3><p>' + esc(ans) + '</p>';
       }
-      html += '<button class="btn ' + (ok ? 'btn-green' : 'btn-red') + ' fb-continue">Weiter</button>';
+      html += '<button class="btn ' + (ok ? 'btn-green' : 'btn-red') + ' fb-continue">' + esc(t('btnContinue')) + '</button>';
       fb.innerHTML = html;
       const btn = $('.fb-continue', fb);
       btn.onclick = () => {
@@ -332,7 +338,7 @@
         '<div class="card-en">' + esc(w.en) + '</div>' +
         '<button class="speak-btn card-speak" id="q-speak">🔊</button>' +
         '</div>' +
-        '<button class="btn btn-green card-next" style="margin-top:34px">Verstanden</button>';
+        '<button class="btn btn-green card-next" style="margin-top:34px">' + esc(t('cardUnderstood')) + '</button>';
       $('#q-speak', body).onclick = () => TTS.speak(wordLabel(w));
       $('.card-next', body).onclick = next;
       setTimeout(() => TTS.speak(wordLabel(w)), 200);
@@ -386,9 +392,9 @@
     // learner's own words with the problem spot highlighted.
     nearHintHtml(nm, userTokens) {
       let text = '';
-      if (nm.type === 'missing') text = 'Fast! ➕ Ein Wort fehlt — tippe „' + esc(nm.raw) + '“ an der markierten Stelle ein.';
-      else if (nm.type === 'extra') text = 'Fast! ➖ „' + esc(nm.raw) + '“ gehört nicht hier — lösche es.';
-      else text = 'Fast! ✋ „' + esc(nm.want) + '“ muss hierhin — tausche es mit „' + esc(nm.got) + '“.';
+      if (nm.type === 'missing') text = t('hintMissing', { w: esc(nm.raw) });
+      else if (nm.type === 'extra') text = t('hintExtra', { w: esc(nm.raw) });
+      else text = t('hintMove', { want: esc(nm.want), got: esc(nm.got) });
       const toks = userTokens.slice();
       const parts = [];
       for (let i = 0; i < toks.length; i++) {
@@ -409,13 +415,13 @@
     renderType(body, item, next) {
       const self = this;
       body.innerHTML = this.promptHtml(item, item.kind === 'hearType') +
-        '<input class="ainput" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tippe auf Deutsch…">' +
+        '<input class="ainput" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite')) + '">' +
         '<div class="umlauts">' +
-        ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map(ch => '<button class="tile umlaut" data-ch="' + ch + '">' + ch + '</button>').join('') +
+        ((window.DATA && DATA.chars) || ['ä', 'ö', 'ü', 'ß']).map(ch => '<button class="tile umlaut" data-ch="' + ch + '">' + ch + '</button>').join('') +
         '<button class="tile umlaut" data-ch="⌫">⌫</button>' +
         '</div>' +
         '<div class="retry-box" id="retry" hidden></div>' +
-        '<button class="btn btn-green" id="check" style="margin-top:16px">Prüfen</button>';
+        '<button class="btn btn-green" id="check" style="margin-top:16px">' + esc(t('btnCheck')) + '</button>';
       this.wireSpeak(body, item);
       const input = $('#ans', body);
       const retryBox = $('#retry', body);
@@ -557,7 +563,7 @@
         '<div class="bank-ans" id="bang"></div>' +
         '<div class="bank" id="btiles">' + item.tokens.map((t, i) =>
           '<button class="tile" data-i="' + i + '">' + esc(t) + '</button>').join('') + '</div>' +
-        '<button class="btn btn-green" id="check" style="margin-top:16px">Prüfen</button>';
+        '<button class="btn btn-green" id="check" style="margin-top:16px">' + esc(t('btnCheck')) + '</button>';
       const bang = $('#bang', body);
       const retryBox = $('#retry', body);
       const chosen = [];
@@ -591,7 +597,7 @@
         if (body.dataset.locked) return;
         const val = chosen.map(t => t.textContent).join(' ');
         if (!val) return;
-        if (chosen.length < item.tokens.length) { SCR.toast('Setze erst alle Wörter ein. 🧩'); return; }
+        if (chosen.length < item.tokens.length) { SCR.toast(t('bankAllWords')); return; }
         // exact -> correct
         if (utils.normEq(val, item.answer)) {
           body.dataset.locked = '1';
@@ -608,17 +614,17 @@
           const placed = $all('#bang .tile', body);
           let text = '';
           if (nm.type === 'move') {
-            text = 'Fast! ✋ Falsche Reihenfolge: „' + esc(nm.want) + '“ gehört an die markierte Stelle. Tippe „' + esc(nm.got) + '“ und alle Wörter danach an und lege sie neu an.';
+            text = t('bankHintMove', { want: esc(nm.want), got: esc(nm.got) });
             if (placed[nm.at]) placed[nm.at].classList.add('tile-hint');
           } else if (nm.type === 'missing') {
             if (nm.at >= placed.length) {
-              text = 'Fast! ➕ „' + esc(nm.raw) + '“ fehlt noch — tippe es einfach in der Wortbank an.';
+              text = t('bankHintMissingEnd', { w: esc(nm.raw) });
             } else {
-              text = 'Fast! ➕ „' + esc(nm.raw) + '“ fehlt. Tippe das markierte Wort und alle danach an, dann baue den Satz mit „' + esc(nm.raw) + '“ neu auf.';
+              text = t('bankHintMissing', { w: esc(nm.raw) });
               placed[nm.at].classList.add('tile-hint');
             }
           } else { // extra
-            text = 'Fast! ➖ „' + esc(nm.raw) + '“ gehört nicht in den Satz — tippe es an, um es zu entfernen.';
+            text = t('bankHintExtra', { w: esc(nm.raw) });
             let ix = -1;
             for (let k = 0; k < chosen.length; k++) if (utils.normDe(chosen[k].textContent) === nm.word) { ix = k; break; }
             if (placed[ix >= 0 ? ix : 0]) placed[ix >= 0 ? ix : 0].classList.add('tile-hint');
@@ -644,7 +650,8 @@
   };
 
   function articleEmoji(art) {
-    return art === 'der' ? '👦' : art === 'die' ? '👧' : '🧒';
+    const m = (window.DATA && DATA.artEmoji) || {};
+    return m[art] || '💬';
   }
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

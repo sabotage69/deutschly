@@ -51,6 +51,17 @@ body {
 }
 .brand { font-size: 18px; display: flex; align-items: center; gap: 6px; }
 .brand b { font-weight: 800; letter-spacing: -.2px; }
+.langsel {
+  display: flex; gap: 3px; align-items: center;
+  background: var(--line); border-radius: 999px; padding: 3px;
+}
+.langbtn {
+  border: none; background: none; cursor: pointer;
+  font-size: 15px; line-height: 1; padding: 4px 7px; border-radius: 999px;
+  opacity: .45; filter: grayscale(1); transition: opacity .15s, filter .15s, background .15s;
+}
+.langbtn.on { opacity: 1; filter: none; background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.langbtn:active { transform: scale(.94); }
 .topstats { display: flex; align-items: center; gap: 12px; }
 .stat { font-weight: 700; font-size: 14px; color: var(--sub); display: inline-flex; align-items: center; gap: 3px; }
 .stat.streak { color: #ff9600; }

@@ -14,6 +14,7 @@
 
     boot() {
       ST.load();
+      applyCourse(ST.state.lang || 'de'); // activate saved course before first render
       TTS.init();
       this.initTelegram();
 
@@ -29,8 +30,9 @@
       this.cloudLoad().then(adopted => {
         if (adopted) {
           ST.load(); // reload merged state from localStorage (cloudLoad wrote it)
+          applyCourse(ST.state.lang || 'de');
           SCR.show(SCR.tab);
-          SCR.toast('Fortschritt von einem anderen Gerät geladen ✓');
+          SCR.toast(t('toastCloudLoaded'));
         }
       });
 
@@ -51,8 +53,24 @@
         },
         startPractice: kind => this.startPractice(kind),
         show: s => SCR.show(s),
+        setLang: lang => this.setLang(lang),
         preloadStats: () => (window.PRELOAD ? PRELOAD.stats() : null)
       };
+    },
+
+    // ---------- course language ----------
+    // Switch the active course (German <-> Spanish): rebuild DATA + indexes,
+    // re-pick the TTS voice, persist, and re-render the home screen.
+    setLang(lang) {
+      if (!window.COURSES || !COURSES[lang]) return;
+      if ((ST.state.lang || 'de') === lang) return;
+      if (EX.current) return; // never switch mid-lesson
+      ST.state.lang = lang;
+      ST.save();
+      applyCourse(lang);
+      TTS.setLang();
+      SCR.show('learn');
+      SCR.toast(t('langSwitched'));
     },
 
     // ---------- Telegram ----------
@@ -130,7 +148,7 @@
     // ---------- sessions ----------
     startLesson(entry) {
       const session = buildLessonSession(entry);
-      if (!session || !session.items.length) { SCR.toast('Diese Lektion ist leer.'); return; }
+      if (!session || !session.items.length) { SCR.toast(t('lessonEmpty')); return; }
       // Lazy-load every clip this lesson can speak, in play order, so the
       // first 🔊 tap (and every auto-play) is instant. Non-blocking.
       if (window.PRELOAD) PRELOAD.preloadSession(session);
@@ -143,7 +161,7 @@
 
     startPractice(kind) {
       const session = buildPracticeSession(kind);
-      if (!session) { SCR.toast('Momentan nichts zu üben — mach zuerst eine Lektion!'); return; }
+      if (!session) { SCR.toast(t('nothingToPractice')); return; }
       if (window.PRELOAD) PRELOAD.preloadSession(session);
       this.mountPlay(session, {
         onGrade: (key, ok) => ST.srsGrade(key, ok),
@@ -170,10 +188,10 @@
       sheet.className = 'sheet'; sheet.id = 'sheet';
       sheet.innerHTML =
         '<div class="sheet-grip"></div>' +
-        '<h2>Wirklich beenden?</h2>' +
-        '<p class="sheet-sub">Dein Fortschritt in dieser Übung geht verloren.</p>' +
-        '<button class="btn btn-red" id="quit-yes">Beenden</button>' +
-        '<button class="btn btn-white" id="quit-no" style="margin-top:10px">Weiter üben</button>';
+        '<h2>' + t('quitTitle') + '</h2>' +
+        '<p class="sheet-sub">' + t('quitSub') + '</p>' +
+        '<button class="btn btn-red" id="quit-yes">' + t('quitYes') + '</button>' +
+        '<button class="btn btn-white" id="quit-no" style="margin-top:10px">' + t('quitNo') + '</button>';
       document.body.appendChild(back);
       document.body.appendChild(sheet);
       $('#quit-yes').onclick = () => {
@@ -214,7 +232,7 @@
       $('#res-ok').onclick = () => SCR.show('learn');
       // streak feedback toast after a beat
       setTimeout(() => {
-        if (ST.state.streak.count > 0) SCR.toast('🔥 ' + ST.state.streak.count + ' Tage-Serie!');
+        if (ST.state.streak.count > 0) SCR.toast(t('toastStreak', { n: ST.state.streak.count }));
       }, 600);
     },
 
