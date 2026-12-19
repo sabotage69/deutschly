@@ -16,7 +16,6 @@
       ST.load();
       TTS.init();
       this.initTelegram();
-      ST.tickHearts();
 
       // default name from Telegram
       if (!ST.state.name) {
@@ -25,7 +24,6 @@
       }
 
       SCR.show('learn');
-      this.startClock();
 
       // cloud load (async) -> if newer, adopt and re-render
       this.cloudLoad().then(adopted => {
@@ -128,11 +126,6 @@
       if (!session || !session.items.length) { SCR.toast('Diese Lektion ist leer.'); return; }
       this.mountPlay(session, {
         onGrade: (key, ok) => ST.srsGrade(key, ok),
-        onWrong: () => {
-          const alive = ST.loseHeart();
-          if (!alive) return 'stop';
-          return undefined;
-        },
         onQuit: () => this.confirmQuit(),
         onFinish: sum => this.finishLesson(sum, entry)
       });
@@ -141,23 +134,11 @@
     startPractice(kind) {
       const session = buildPracticeSession(kind);
       if (!session) { SCR.toast('Momentan nichts zu üben — mach zuerst eine Lektion!'); return; }
-      let earnedHearts = 0, correctRun = 0;
       this.mountPlay(session, {
         onGrade: (key, ok) => ST.srsGrade(key, ok),
-        onWrong: () => undefined, // practice costs no hearts
         onMatchWrong: () => {},
-        onPracticeCorrect: () => {
-          correctRun++;
-          if (correctRun % 5 === 0 && ST.gainHeart()) {
-            earnedHearts++;
-            SCR.toast('❤️ +1 Herz zurückerlangt!');
-          }
-        },
         onQuit: () => this.confirmQuit(),
-        onFinish: sum => {
-          sum.earnedHearts = earnedHearts;
-          this.finishPractice(sum);
-        }
+        onFinish: sum => this.finishPractice(sum)
       });
     },
 
@@ -193,10 +174,6 @@
     },
 
     finishLesson(sum, entry) {
-      if (sum.outOfHearts) {
-        this.showOutOfHearts();
-        return;
-      }
       const xp = 10 + (sum.mistakes === 0 ? 5 : 0);
       ST.addXp(xp);
       ST.touchStreak();
@@ -228,31 +205,6 @@
       }, 600);
     },
 
-    showOutOfHearts() {
-      const app = $('#app');
-      app.innerHTML = SCR.outOfHeartsHtml();
-      SCR.renderTabs('');
-      this.syncBackButton('');
-      const timer = $('#ooh-timer');
-      const iv = setInterval(() => {
-        if (!document.body.contains(timer)) { clearInterval(iv); return; }
-        timer.textContent = utils.fmtMin(ST.nextHeartIn());
-        ST.tickHearts();
-        if (ST.state.hearts.n >= ST.MAX_HEARTS) { clearInterval(iv); }
-      }, 1000);
-      $('#ooh-practice').onclick = () => { clearInterval(iv); this.startPractice('due'); if (!EX.current) this.startPractice('all'); };
-      $('#ooh-home').onclick = () => { clearInterval(iv); SCR.show('learn'); };
-    },
-
-    // ---------- clocks ----------
-    startClock() {
-      setInterval(() => {
-        if (ST.tickHearts()) {
-          const el = $('#top-hearts');
-          if (el) el.innerHTML = heartsHtml(ST.state.hearts.n);
-        }
-      }, 30000);
-    }
   };
 
   window.App = App;

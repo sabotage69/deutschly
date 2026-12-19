@@ -29,14 +29,14 @@ USERS_PATH = os.path.join(BASE_DIR, "users.json")
 WELCOME = (
     "🦜 <b>Deutschly</b> — Deutsch lernen!\n\n"
     "6 Einheiten, 24 Lektionen, Wortschatz mit Aussprache, "
-    "Herzen, XP, Serien und wöchentliche Liga.\n\n"
+    "XP, Serien und wöchentliche Liga — ohne Limits.\n\n"
     "<b>Keine Ads. Keine Popups. Kein Konto.</b>\n\n"
     "Tippe auf die Taste unten, um zu starten 👇"
 )
 HELP = (
     "🦜 Deutschly\n\n"
     "Öffne die App mit der Taste unten oder mit /start.\n\n"
-    "Täglich üben = 🔥 Serie erhöhen. Practice-Modus gibt Herzen zurück."
+    "Täglich üben = 🔥 Serie erhöhen. Alle Einheiten sind sofort offen."
 )
 
 

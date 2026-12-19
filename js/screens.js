@@ -99,7 +99,6 @@
         '<div class="topstats">' +
         '<span class="stat" title="Tagesziel">🎯 ' + ST.xpToday() + '/' + st.goal + '</span>' +
         '<span class="stat streak" title="Serie">🔥 ' + (st.streak.count || 0) + '</span>' +
-        '<span class="stat hearts-stat" id="top-hearts" title="Herzen">' + heartsHtml(st.hearts.n) + '</span>' +
         '</div></div>' +
         '<div class="wrap">' + unitsHtml +
         '<p class="foot-note">Keine Ads. Keine Popups. Kein Konto. Nur Deutsch. 🎉</p>' +
@@ -112,7 +111,6 @@
           const id = n.dataset.lesson;
           const entry = window.LESSON_ORDER.find(e => e.lesson.id === id);
           if (!entry) return;
-          if (!ST.isUnlocked(entry)) { this.toast('Mache zuerst die vorherige Lektion! 🔒'); return; }
           this.openSheet(entry);
         };
       });
@@ -156,7 +154,7 @@
       return '' +
         '<div class="topbar"><div class="brand">🔁 <b>Üben</b></div></div>' +
         '<div class="wrap">' +
-        '<p class="lead">Trainiere ohne Herzen verloren zu gehen. Für jede 5 richtige Antworten gibt es ein ❤️ zurück.</p>' +
+        '<p class="lead">Unbegrenztes Training — übe so viel und so oft du willst.</p>' +
         '<div class="train-card" id="t-due"><div class="train-ic" style="background:#ff4b4b">⏰</div>' +
         '<div class="train-tx"><b>Wiederholung</b><p>' + (due ? due + ' Wörter sind fällig' : 'Nichts fällig — stark!') + '</p></div>' +
         '<button class="btn btn-small ' + (due ? 'btn-green' : 'btn-white') + '" ' + (due ? '' : 'disabled') + '>Start</button></div>' +
@@ -295,7 +293,6 @@
 
     // ---------- RESULTS ----------
     resultsHtml(sum, xpEarned) {
-      const heartsLeft = ST.state.hearts.n;
       return '' +
         '<div class="res">' +
         '<div class="res-mascot">🦜</div>' +
@@ -304,20 +301,9 @@
         '<div class="statrow">' +
         '<div class="statbox"><b>' + sum.acc + '%</b><span>Genauigkeit</span></div>' +
         '<div class="statbox"><b>' + utils.fmtMin(sum.durS * 1000) + '</b><span>Zeit</span></div>' +
-        '<div class="statbox"><b>' + heartsHtml(heartsLeft) + '</b><span>Herzen</span></div>' +
+        '<div class="statbox"><b>🔥 ' + (ST.state.streak.count || 0) + '</b><span>Serie</span></div>' +
         '</div>' +
         '<button class="btn btn-green" id="res-ok">Weiter</button>' +
-        '</div>';
-    },
-
-    outOfHeartsHtml() {
-      return '' +
-        '<div class="res">' +
-        '<div class="res-mascot">💔</div>' +
-        '<h1>Keine Herzen mehr!</h1>' +
-        '<p class="lead" style="text-align:center">Nächstes Herz in <b id="ooh-timer">' + utils.fmtMin(ST.nextHeartIn()) + '</b>.<br>Oder übe jetzt, um Herzen zu verdienen.</p>' +
-        '<button class="btn btn-green" id="ooh-practice">🔁 Für Herzen üben</button>' +
-        '<button class="btn btn-white" id="ooh-home" style="margin-top:10px">Zurück zur Übersicht</button>' +
         '</div>';
     },
 

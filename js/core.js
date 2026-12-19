@@ -1,10 +1,8 @@
-// Deutschly core: state, storage, streaks, hearts, XP, SRS, TTS, utils.
+// Deutschly core: state, storage, streaks, XP, SRS, TTS, utils.
 (function () {
   'use strict';
 
   const KEY = '***';
-  const REGEN_MS = 30 * 60 * 1000; // 1 heart per 30 min
-  const MAX_HEARTS = 5;
 
   // ---------- utils ----------
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -67,7 +65,6 @@
       _ts: Date.now(),
       xp: { total: 0, byDate: {} },
       streak: { count: 0, last: null, best: 0 },
-      hearts: { n: MAX_HEARTS, regenAt: 0 },
       goal: 20,
       lessons: {},
       srs: {},
@@ -77,7 +74,6 @@
 
   const ST = {
     state: defaultState(),
-    MAX_HEARTS,
 
     load() {
       try {
@@ -88,7 +84,6 @@
           this.state.settings = Object.assign(defaultState().settings, parsed.settings || {});
           this.state.xp = Object.assign({ total: 0, byDate: {} }, parsed.xp || {});
           this.state.streak = Object.assign({ count: 0, last: null, best: 0 }, parsed.streak || {});
-          this.state.hearts = Object.assign({ n: MAX_HEARTS, regenAt: 0 }, parsed.hearts || {});
         }
       } catch (e) { console.warn('state load failed', e); this.state = defaultState(); }
       return this.state;
@@ -99,40 +94,6 @@
       if (window.App && App.scheduleCloudSave) App.scheduleCloudSave();
     },
     reset() { this.state = defaultState(); this.save(); },
-
-    // hearts
-    tickHearts() {
-      const h = this.state.hearts; const now = Date.now();
-      let changed = false;
-      if (h.n < MAX_HEARTS) {
-        if (!h.regenAt || h.regenAt <= now) {
-          if (!h.regenAt) h.regenAt = now + REGEN_MS;
-          while (h.n < MAX_HEARTS && now >= h.regenAt) { h.n++; h.regenAt += REGEN_MS; changed = true; }
-          if (h.n >= MAX_HEARTS) h.regenAt = 0;
-        }
-      } else h.regenAt = 0;
-      if (changed) this.save();
-      return changed;
-    },
-    nextHeartIn() {
-      const h = this.state.hearts;
-      if (h.n >= MAX_HEARTS) return 0;
-      if (!h.regenAt) return REGEN_MS;
-      return Math.max(0, h.regenAt - Date.now());
-    },
-    loseHeart() {
-      const h = this.state.hearts;
-      if (h.n <= 0) return false;
-      h.n--;
-      if (!h.regenAt) h.regenAt = Date.now() + REGEN_MS;
-      this.save();
-      return h.n > 0; // false => out of hearts
-    },
-    gainHeart() {
-      const h = this.state.hearts;
-      if (h.n < MAX_HEARTS) { h.n++; if (h.n >= MAX_HEARTS) h.regenAt = 0; this.save(); return true; }
-      return false;
-    },
 
     // xp & streak
     addXp(n) {
@@ -165,10 +126,7 @@
       return null;
     },
     isUnlocked(entry) {
-      const order = window.LESSON_ORDER;
-      const i = order.findIndex(e => e.lesson.id === entry.lesson.id);
-      if (i <= 0) return true;
-      return this.isDone(order[i - 1].lesson.id);
+      return true; // no lockouts: every unit and lesson is open at all times
     },
 
     // SRS (SM-2 lite)

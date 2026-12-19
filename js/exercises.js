@@ -178,7 +178,7 @@
       this.stopSpeaking();
       const rt = {
         session, handlers, idx: 0, correct: 0, mistakes: 0, answered: 0,
-        startTs: Date.now(), stopAfterFeedback: false, heartEarned: 0, finished: false
+        startTs: Date.now(), stopAfterFeedback: false, finished: false
       };
       this.current = rt;
       this.container = $('#play');
@@ -209,7 +209,7 @@
         '<button class="icon-btn" id="play-quit" aria-label="Beenden">✕</button>' +
         '<div class="prog"><i style="width:' + this.progress() + '%"></i></div>' +
         (s.mode === 'lesson'
-          ? '<div class="hearts-mini">' + heartsHtml(ST.state.hearts.n) + '</div>'
+          ? '<div class="hearts-mini">📖</div>'
           : '<div class="hearts-mini">🔁</div>');
       c.appendChild(head);
       $('#play-quit', c).onclick = () => { if (rt.handlers.onQuit) rt.handlers.onQuit(); };
@@ -252,16 +252,6 @@
 
       if (wordKey && rt.handlers.onGrade) rt.handlers.onGrade(wordKey, ok);
 
-      if (!ok) {
-        if (rt.handlers.onWrong) {
-          const res = rt.handlers.onWrong();
-          if (res === 'stop') rt.stopAfterFeedback = true;
-        }
-        if (rt.session.mode === 'lesson') this.updateHeartMini();
-      }
-      if (rt.session.mode === 'practice' && ok && rt.handlers.onPracticeCorrect) {
-        rt.handlers.onPracticeCorrect();
-      }
       this.showFeedback(ok, item);
       haptic(ok);
     },
@@ -284,14 +274,14 @@
       const btn = $('.fb-continue', fb);
       btn.onclick = () => {
         fb.className = 'fb';
-        if (rt.stopAfterFeedback) { rt.stopAfterFeedback = false; this.finish(true); }
+        if (rt.stopAfterFeedback) { rt.stopAfterFeedback = false; this.finish(); }
         else rt.next();
       };
       const fbSpeak = item.feedbackSpeak || item.answer;
       if (!ok && fbSpeak) setTimeout(() => TTS.speak(String(fbSpeak)), 350);
     },
 
-    finish(outOfHearts) {
+    finish() {
       const rt = this.current;
       if (!rt || rt.finished) return;
       rt.finished = true;
@@ -300,18 +290,12 @@
         mode: rt.session.mode, kind: rt.session.kind, lessonId: rt.session.lessonId,
         correct: rt.correct, mistakes: rt.mistakes, answered: gradedTotal,
         acc: gradedTotal ? Math.round(100 * rt.correct / gradedTotal) : 100,
-        durS: Math.round((Date.now() - rt.startTs) / 1000),
-        outOfHearts: !!outOfHearts
+        durS: Math.round((Date.now() - rt.startTs) / 1000)
       };
       this.current = null;
       window.__dlCurrent = null;
       this.stopSpeaking();
       if (rt.handlers.onFinish) rt.handlers.onFinish(summary);
-    },
-
-    updateHeartMini() {
-      const el = $('.hearts-mini', this.container);
-      if (el) el.innerHTML = heartsHtml(ST.state.hearts.n);
     },
 
     // ----- renderers -----
@@ -527,11 +511,6 @@
     }
   };
 
-  function heartsHtml(n) {
-    let h = '';
-    for (let i = 0; i < ST.MAX_HEARTS; i++) h += '<span class="' + (i < n ? 'hp full' : 'hp empty') + '">♥</span>';
-    return h;
-  }
   function articleEmoji(art) {
     return art === 'der' ? '👦' : art === 'die' ? '👧' : '🧒';
   }
@@ -549,5 +528,4 @@
   window.EX = EX;
   window.buildLessonSession = buildLessonSession;
   window.buildPracticeSession = buildPracticeSession;
-  window.heartsHtml = heartsHtml;
 })();

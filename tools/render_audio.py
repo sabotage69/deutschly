@@ -15,7 +15,7 @@ import time
 import urllib.request
 
 BASE = 'http://127.0.0.1:8788'
-PROFILE_ID = 'd27fa615-4459-41e5-9ce9-67acba514922'  # Hannah (Voicebox profile id)
+PROFILE_ID = 'd1f4e238-2c19-4dde-84b6-a22cf8036de1'  # Greta — native German (Voicebox designed voice)
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
 DATA_DIR = os.path.expandvars(r'%APPDATA%\sh.voicebox.app')

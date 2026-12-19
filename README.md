@@ -7,14 +7,14 @@ Everything runs on your device; progress is stored locally (with optional sync v
 
 | Duolingo | Deutschly |
 |---|---|
-| Lesson path with units & locks | ✅ 12 units, 48 lessons (A1 + A2), unlock chain |
-| Hearts / lives (5, regen over time) | ✅ 1 heart per 30 min, earn back by practicing |
+| Lesson path with units & locks | ✅ 12 units, 48 lessons (A1 + A2) — **all units open, no locks** |
+| Hearts / lives (5, regen over time) | ❌ none — unlimited practice, learn as much as you want |
 | XP + daily goal | ✅ configurable goal (10/20/50/100 XP) |
 | Daily streak 🔥 | ✅ with best-streak tracking |
 | Leagues / leaderboard | ✅ weekly XP league (opponents simulated & labeled as such) |
 | Spaced repetition review | ✅ SM-2-lite scheduling, "Wiederholung" shows due words |
 | Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank, match pairs, der/die/das gender, intro cards |
-| German audio | ✅ **Pre-rendered with your Voicebox cloned voice "Hannah"** (Qwen TTS engine, local RTX GPU) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
+| German audio | ✅ **Pre-rendered with the native German Voicebox voice "Greta"** (Qwen voice-design engine, local RTX GPU) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
 | Profile & stats | ✅ streak, XP, words learned, accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
 | **Ads** | ❌ none, forever |
@@ -70,14 +70,14 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 - haptic feedback on answers (if enabled)
 - progress backup via Telegram Cloud Storage (last-write-wins, so progress follows you across devices)
 
-## Audio pipeline (Voicebox / Hannah)
+## Audio pipeline (Voicebox / Greta)
 
-All speech you hear is pre-rendered with the **Hannah** voice profile from
-[Voicebox](https://voicebox.sh) (cloned voice, Qwen 1.7B engine) running on your local GPU:
+All speech you hear is pre-rendered with the **Greta (German)** voice profile from
+[Voicebox](https://voicebox.sh) (designed native-German voice, Qwen voice-design engine) running on your local GPU:
 
 ```
 deutschly/
-├── audio/               # ~360 MP3 clips (Hannah's voice)
+├── audio/               # ~720 MP3 clips (Greta's German voice)
 ├── js/audio-map.js      # normalized-text -> audio file mapping (generated)
 └── tools/
     ├── extract_texts.js # pulls every spoken text out of js/data.js (node)
@@ -97,14 +97,14 @@ The in-app speed slider adjusts playback rate of the clips (Web Speech fallback 
 ## How the learning model works
 
 - **Lessons** introduce words with an audio card, then drill them with 6 exercise types. A lesson takes ~2–4 minutes.
-- **Hearts**: wrong answers cost a heart in lessons. At 0 hearts you can't start/finish lessons until one regenerates (30 min) — or you practice: every 5 correct practice answers earn a heart back. No paywall, ever.
+- **No lives, no locks**: every unit and lesson is open from the start and wrong answers never block you — learn as much as you want, whenever you want.
 - **Spaced repetition**: every graded word is tracked (SM-2-lite: ease factor, intervals). The **Üben → Wiederholung** tab shows exactly the words that are due today; missed words come back after 20 minutes.
 - **Streak**: any lesson or practice session with XP keeps the daily streak alive.
 - **League**: weekly XP vs. simulated opponents (transparently labeled — it's motivation, not fake social pressure).
 
 ## Course content
 
-A1 + A2 German (CEFR), written into `js/data.js`. A2 units continue the same unlock chain after the A1 units; the home path shows a **Niveau A1 / Niveau A2** banner.
+A1 + A2 German (CEFR), written into `js/data.js`. All units are open from the start; the home path shows a **Niveau A1 / Niveau A2** banner.
 
 **Niveau A1 — Anfänger**
 
