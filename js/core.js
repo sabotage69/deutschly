@@ -311,12 +311,13 @@
     // preloaded element isn't available or its play() was rejected).
     // onFail runs if the browser refuses playback (autoplay policy) so the
     // caller can fall through to Web Speech instead of going silent.
-    _playUrlText(url, onFail) {
+    // `rate` optionally overrides the user's default speed (slow-playback button).
+    _playUrlText(url, onFail, rate) {
       if (!url) return false;
       try {
         if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio = null; }
         const a = new Audio(url);
-        a.playbackRate = ST.state.settings.rate || 1;
+        a.playbackRate = rate || ST.state.settings.rate || 1;
         this.currentAudio = a;
         this.lastSource = 'voicebox';
         const p = a.play();
@@ -326,7 +327,8 @@
     },
     // Web Speech fallback. `lang` optionally overrides the course language
     // (English prompt clips read with an English voice, not the German one).
-    _speakWeb(text, lang) {
+    // `rate` optionally overrides the user's default speed (slow playback).
+    _speakWeb(text, lang, rate) {
       this.lastSource = 'web';
       if (!this.ready) return;
       try {
@@ -339,14 +341,18 @@
           const match = vs.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase()));
           if (match) u.voice = match;
         } else if (this.voice) u.voice = this.voice;
-        u.rate = ST.state.settings.rate || 1;
+        u.rate = rate || ST.state.settings.rate || 1;
         speechSynthesis.speak(u);
       } catch (e) { /* ignore */ }
     },
-    speak(text, lang) {
+    // `rate` (optional) overrides the configured speed — used by the 🐢
+    // slow-playback button. Slow = 65% of the normal rate, never above it.
+    speak(text, lang, rate) {
       if (!ST.state.settings.sound || !text) return;
+      const base = ST.state.settings.rate || 1;
+      const eff = rate ? Math.min(base, rate * base) : base;
       const url = this.fileUrl(text);
-      const webFallback = () => this._speakWeb(text, lang);
+      const webFallback = () => this._speakWeb(text, lang, eff);
       // Instant path: session-preloaded blob element (js/preload.js).
       const cached = window.PRELOAD ? PRELOAD.get(text) : null;
       if (cached) {
@@ -355,18 +361,18 @@
           this.currentAudio = cached;
           this.lastSource = 'voicebox';
           try { cached.currentTime = 0; } catch (e) { /* not seekable yet */ }
-          cached.playbackRate = ST.state.settings.rate || 1;
+          cached.playbackRate = eff;
           const p = cached.play();
           if (p && p.catch) p.catch(() => {
             // Preloaded element refused (e.g. autoplay policy): retry the
             // direct URL, then Web Speech — never end in silence.
             this.currentAudio = null;
-            if (url) this._playUrlText(url, webFallback); else webFallback();
+            if (url) this._playUrlText(url, webFallback, eff); else webFallback();
           });
           return;
         } catch (e) { /* fall through to direct URL */ }
       }
-      if (this._playUrlText(url, webFallback)) return;
+      if (this._playUrlText(url, webFallback, eff)) return;
       webFallback();
     },
     stop() {

@@ -91,6 +91,56 @@
   function articleExpect(w) {
     return ((window.DATA && DATA.lang) === 'de' && w.art) ? { art: w.art, bare: w.de } : null;
   }
+  // ---------- number words (speech recognition fix) ----------
+  // Web Speech recognition often transcribes spoken numbers as DIGITS ("25"
+  // instead of "fünfundzwanzig") or vice versa, so spoken answers get graded
+  // wrong. expandDigits() rewrites every standalone digit token into its word
+  // form (course language); grading compares both raw and expanded variants.
+  const DE_ONES = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+  const DE_TEENS = ['zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
+  const DE_TENS = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
+  function deNum(n) {
+    if (n < 13) return DE_ONES[n];
+    if (n < 20) return DE_TEENS[n - 10];
+    const t = Math.floor(n / 10), o = n % 10;
+    if (!o) return DE_TENS[t];
+    return (o === 1 ? 'ein' : DE_ONES[o]) + 'und' + DE_TENS[t];
+    // note: "einund"/"zweiund..." — recognized forms may vary in spelling;
+    // the relaxed typo tolerance below covers small deviations.
+  }
+  function deFull(n) {
+    if (n < 100) return deNum(n);
+    if (n < 1000) {
+      const h = Math.floor(n / 100), r = n % 100;
+      return (h === 1 ? 'einhundert' : DE_ONES[h] + 'hundert') + (r ? deNum(r) : '');
+    }
+    return String(n);
+  }
+  const ES_ONES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince'];
+  const ES_TENS = ['', '', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+  const ES_H = ['', '', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+  function esNum(n) {
+    if (n <= 15) return ES_ONES[n];
+    if (n < 20) return ['dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'][n - 16];
+    if (n < 30) { const o = n - 20; return o ? 'veinti' + ES_ONES[o] : 'veinte'; }
+    const t = Math.floor(n / 10), o = n % 10;
+    return ES_TENS[t] + (o ? ' y ' + ES_ONES[o] : '');
+  }
+  function esFull(n) {
+    if (n < 100) return esNum(n);
+    if (n === 100) return 'cien';
+    if (n < 200) { const r = n - 100; return 'ciento' + (r ? ' ' + esNum(r) : ''); }
+    if (n < 1000) { const h = Math.floor(n / 100), r = n % 100; return ES_H[h] + (r ? ' ' + esNum(r) : ''); }
+    return String(n);
+  }
+  function expandDigits(text, lang) {
+    return String(text).replace(/\d+/g, m => {
+      const n = parseInt(m, 10);
+      if (n > 999) return m;
+      return lang === 'es' ? esFull(n) : deFull(n);
+    });
+  }
+
   const ART_WORDS = ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'kein', 'keine'];
   function stripLeadingArticle(s) {
     const toks = String(s).trim().split(/\s+/);
@@ -425,7 +475,11 @@
       let h = '<div class="q">' + esc(item.prompt) + '</div>';
       if (item.sub) h += '<div class="q-sub">' + esc(item.sub) + '</div>';
       if (withSpeak && item.speak) {
-        h += '<button class="speak-btn" id="q-speak" aria-label="Abspielen">🔊</button>';
+        // 🔊 replays the stimulus, 🐢 plays it back slower (65% rate).
+        h += '<div class="speak-row">' +
+          '<button class="speak-btn" id="q-speak" aria-label="Abspielen">🔊</button>' +
+          '<button class="speak-btn speak-slow" id="q-slow" aria-label="Langsam abspielen">🐢</button>' +
+          '</div>';
       }
       return h;
     },
@@ -433,8 +487,10 @@
     wireSpeak(body, item) {
       const b = $('#q-speak', body);
       if (b) b.onclick = () => TTS.speak(item.speak);
+      const s = $('#q-slow', body);
+      if (s) s.onclick = () => TTS.speak(item.speak, null, 0.65);
       // Autoplay is handled centrally in render() for cards + autoSpeak items;
-      // this only wires the manual 🔊 replay button.
+      // this only wires the manual replay buttons.
     },
 
     renderCard(body, item, next) {
@@ -522,7 +578,9 @@
     renderType(body, item, next) {
       const self = this;
       const isTrans = item.kind === 'listenTrans';
-      body.innerHTML = this.promptHtml(item, item.kind === 'hearType') +
+      // hearType AND listenTrans both get the 🔊/🐢 replay row — for
+      // listenTrans the German stimulus never spoils the English answer.
+      body.innerHTML = this.promptHtml(item, item.kind === 'hearType' || isTrans) +
         '<input class="ainput" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(isTrans ? t('phTranslate') : t('phWrite')) + '">' +
         (isTrans ? '' :
         '<div class="umlauts">' +
@@ -643,7 +701,10 @@
         h += '<div class="q">' + esc(item.prompt) + '</div>' +
           '<div class="q-sub">' + esc(item.sub || '') + '</div>' +
           '<div class="speak-target">' + esc(item.answer) + '</div>' +
-          '<button class="speak-btn" id="q-speak" aria-label="Abspielen">🔊</button>';
+          '<div class="speak-row">' +
+          '<button class="speak-btn" id="q-speak" aria-label="Abspielen">🔊</button>' +
+          '<button class="speak-btn speak-slow" id="q-slow" aria-label="Langsam abspielen">🐢</button>' +
+          '</div>';
       } else {
         h += this.promptHtml(item, false); // no 🔊 here: the clip would give away the answer
       }
@@ -658,7 +719,10 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const micBtn = $('#mic', body), statusEl = $('#micStatus', body),
         heardEl = $('#micHeard', body), retryBox = $('#retry', body);
-      if (repeat) { const b = $('#q-speak', body); if (b) b.onclick = () => TTS.speak(item.speak); }
+      if (repeat) {
+        const b = $('#q-speak', body); if (b) b.onclick = () => TTS.speak(item.speak);
+        const sb = $('#q-slow', body); if (sb) sb.onclick = () => TTS.speak(item.speak, null, 0.65);
+      }
 
       let finished = false, tries = 0, noCatch = 0, rec = null;
 
@@ -689,18 +753,39 @@
 
       const gradeSpoken = txt => {
         if (finished) return;
+        const nlang = (window.DATA && DATA.lang) || 'de';
         const target = String(item.answer);
+        const targetX = expandDigits(target, nlang); // digits <-> words both ways
         const trimmed = txt.trim();
         const stripped = stripLeadingArticle(trimmed); // "der Apfel" ~ "Apfel"
-        const variants = stripped !== trimmed ? [stripped, trimmed] : [trimmed];
+        const heard = [stripped, trimmed];
+        // Recognition may render spoken numbers as digits ("25") or words
+        // ("fünfundzwanzig") — compare every heard variant against both the
+        // raw and the digit-expanded target.
+        const variants = [];
+        for (const c of heard) {
+          if (variants.indexOf(c) < 0) variants.push(c);
+          const x = expandDigits(c, nlang);
+          if (x !== c && variants.indexOf(x) < 0) variants.push(x);
+        }
         heardEl.classList.add('heard-ok');
-        for (const c of variants) if (utils.normEq(c, target)) return finishOk({});
         for (const c of variants) {
-          if (utils.stripAccents(c) === utils.stripAccents(target)) return finishOk({ spelling: true, userText: trimmed });
+          if (utils.normEq(c, target) || utils.normEq(c, targetX)) return finishOk({});
+        }
+        for (const c of variants) {
+          if (utils.stripAccents(c) === utils.stripAccents(target) ||
+              utils.stripAccents(c) === utils.stripAccents(targetX)) {
+            return finishOk({ spelling: true, userText: trimmed });
+          }
         }
         // relaxed typo tolerance — recognition adds noise on top of typos
         let best = null;
-        for (const c of variants) { const ti = utils.typoInfo(c, target); if (!best || ti.dist < best.dist) best = ti; }
+        for (const c of variants) {
+          const ti = utils.typoInfo(c, target);
+          if (!best || ti.dist < best.dist) best = ti;
+          const tx = utils.typoInfo(c, targetX);
+          if (tx.dist < best.dist) best = tx;
+        }
         if (best && best.dist <= best.tol + 1) return finishOk({ typo: true, userText: trimmed });
         // misheard? give the mic another go (up to MAX_HINT_TRIES), then fail
         if (tries < MAX_HINT_TRIES) {
@@ -846,6 +931,75 @@
       const retryBox = $('#retry', body);
       const chosen = [];
       let tries = 0;
+
+      // Placed tiles: TAP removes them, DRAG repositions them inside the
+      // answer row (so a wrong order can be fixed without rebuilding the
+      // whole sentence). Pointer-event based → works with mouse + touch.
+      const wirePlaced = (t, srcTile) => {
+        let startXY = null, dragging = false, rect0 = null, offX = 0, offY = 0;
+        t.addEventListener('pointerdown', e => {
+          if (body.dataset.locked) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          startXY = [e.clientX, e.clientY];
+          dragging = false;
+          rect0 = t.getBoundingClientRect();
+          offX = startXY[0] - rect0.left;
+          offY = startXY[1] - rect0.top;
+          try { t.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        });
+        t.addEventListener('pointermove', e => {
+          if (!startXY) return;
+          const dx = e.clientX - startXY[0], dy = e.clientY - startXY[1];
+          if (!dragging) {
+            if (Math.abs(dx) + Math.abs(dy) < 10) return; // below threshold = tap
+            dragging = true;
+            SFX.play('tap');
+            t.classList.add('dragging');
+            t.style.width = rect0.width + 'px';
+            t.style.position = 'fixed';
+            t.style.margin = '0';
+            t.style.zIndex = '60';
+          }
+          t.style.left = (e.clientX - offX) + 'px';
+          t.style.top = (e.clientY - offY) + 'px';
+          // Live-reorder: count sibling tiles whose center comes before the
+          // pointer in reading order (row-major, tolerance = tile height).
+          const sibs = Array.from(bang.children).filter(x => x !== t);
+          const h = rect0.height || 44, tol = h * 0.6;
+          let idx = sibs.length;
+          for (let i = 0; i < sibs.length; i++) {
+            const r = sibs[i].getBoundingClientRect();
+            const cy = r.top + r.height / 2, cx = r.left + r.width / 2;
+            const before = cy < e.clientY - tol ||
+              (Math.abs(cy - e.clientY) <= tol && cx < e.clientX);
+            if (before) idx = i + 1; else break;
+          }
+          bang.insertBefore(t, sibs[idx] || null);
+        });
+        const up = () => {
+          if (!startXY) return;
+          const wasDragging = dragging;
+          startXY = null; dragging = false;
+          t.classList.remove('dragging');
+          t.style.position = ''; t.style.left = ''; t.style.top = '';
+          t.style.width = ''; t.style.zIndex = ''; t.style.margin = '';
+          if (!wasDragging) {
+            // tap = remove from the sentence (original behavior)
+            srcTile.classList.remove('used');
+            srcTile.classList.remove('tile-hint');
+            t.remove();
+            const ix = chosen.indexOf(t); if (ix >= 0) chosen.splice(ix, 1);
+            return;
+          }
+          // keep `chosen` in sync with the (possibly reordered) DOM
+          chosen.length = 0;
+          Array.from(bang.children).forEach(x => chosen.push(x));
+        };
+        t.addEventListener('pointerup', up);
+        t.addEventListener('pointercancel', up);
+      };
+
       $all('#btiles .tile', body).forEach(tile => {
         tile.onclick = () => {
           if (tile.classList.contains('used') || body.dataset.locked) return;
@@ -856,12 +1010,7 @@
           const t = document.createElement('button');
           t.className = 'tile placed';
           t.textContent = tile.textContent;
-          t.onclick = () => {
-            if (body.dataset.locked) return;
-            tile.classList.remove('used');
-            t.remove();
-            const ix = chosen.indexOf(t); if (ix >= 0) chosen.splice(ix, 1);
-          };
+          wirePlaced(t, tile);
           bang.appendChild(t);
           chosen.push(t);
         };

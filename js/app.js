@@ -212,8 +212,15 @@
       const xp = 10 + (sum.mistakes === 0 ? 5 : 0);
       ST.addXp(xp);
       ST.touchStreak();
-      if (entry && entry.lesson && !entry.lesson.review) ST.completeLesson(entry.lesson.id);
-      else if (entry) ST.completeLesson(entry.lesson.id); // review lessons also count as done
+      if (entry && entry.lesson) {
+        if (entry.lesson.review && entry.unit) {
+          // A completed repetition/review lesson fully solves the unit:
+          // every lesson inside it counts as done.
+          for (const l of entry.unit.lessons) ST.completeLesson(l.id);
+        } else {
+          ST.completeLesson(entry.lesson.id);
+        }
+      }
       ST.save();
       this.showResults(sum, xp);
     },

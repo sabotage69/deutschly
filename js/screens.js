@@ -130,6 +130,17 @@
           this.openSheet(entry);
         };
       });
+      // Always open the path scrolled to the current progress spot: the first
+      // unfinished lesson (right after the last completed one). Everything
+      // done → scroll to the end.
+      const open = ST.firstOpenLesson();
+      requestAnimationFrame(() => {
+        const target = open
+          ? document.querySelector('.node[data-lesson="' + open.lesson.id + '"]')
+          : null;
+        if (target) target.scrollIntoView({ block: 'center' });
+        else window.scrollTo(0, document.body.scrollHeight);
+      });
     },
 
     openSheet(entry) {

@@ -233,6 +233,10 @@ body {
   margin: 14px 0;
 }
 .speak-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--blue-d); }
+/* 🔊 replay + 🐢 slow-playback row */
+.speak-row { display: flex; gap: 14px; justify-content: center; align-items: center; }
+.speak-slow { background: var(--purple); box-shadow: 0 4px 0 #a95cd6; font-size: 24px; }
+.speak-slow:active { box-shadow: 0 1px 0 #a95cd6; }
 
 .choices { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .choice {
@@ -284,7 +288,12 @@ body {
 }
 .tile:active { transform: translateY(2px); }
 .tile.used { opacity: .35; }
-.tile.placed { background: rgba(28,176,246,.12); border-color: var(--blue); }
+.tile.placed { background: rgba(28,176,246,.12); border-color: var(--blue); touch-action: none; cursor: grab; }
+.tile.placed.dragging {
+  opacity: .9; cursor: grabbing; z-index: 60;
+  box-shadow: 0 8px 20px var(--shadow);
+  transform: scale(1.06);
+}
 
 .bank-ans {
   min-height: 56px;

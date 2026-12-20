@@ -23,7 +23,7 @@
       hintArticle: 'Don\u2019t forget the article! Write: \u201E{a}\u201C — try again with the correct article.',
       hintWrongArt: 'Not that article! The correct form is \u201E{a}\u201C — write it again.',
       bankAllWords: 'Place all the words of the sentence first. 🧩',
-      bankHintMove: 'Almost! ✋ Wrong order: \u201E{want}\u201C belongs at the marked spot. Tap \u201E{got}\u201C and every word after it, then place them again.',
+      bankHintMove: 'Almost! ✋ Wrong order: \u201E{want}\u201C belongs at the marked spot. Drag the tiles to reorder them, or tap \u201E{got}\u201C and every word after it, then place them again.',
       bankHintMissingEnd: 'Almost! ➕ \u201E{w}\u201C is still missing — just tap it in the word bank.',
       bankHintMissing: 'Almost! ➕ \u201E{w}\u201C is missing. Tap the marked word and every word after it, then rebuild the sentence with \u201E{w}\u201C.',
       bankHintExtra: 'Almost! ➖ \u201E{w}\u201C doesn\u2019t belong in the sentence — tap it to remove it.',
