@@ -37,6 +37,7 @@
       footNote: 'Keine Ads. Keine Popups. Kein Konto. Nur Deutsch. 🎉',
       lvlA1Name: 'Niveau A1', lvlA1Desc: 'Anfänger · Die Grundlagen',
       lvlA2Name: 'Niveau A2', lvlA2Desc: 'Fortgeschritten Anfänger · Perfekt, Modalverben, Nebensätze',
+      lvlB1Name: 'Niveau B1', lvlB1Desc: 'Mittelstufe · Relativsätze, Passiv, Komparativ',
       langSwitched: 'Kurs: Deutsch 🇩🇪',
 
       // lesson sheet
@@ -109,6 +110,7 @@
       footNote: 'Sin anuncios. Sin popups. Sin cuenta. Solo español. 🎉',
       lvlA1Name: 'Nivel A1', lvlA1Desc: 'Principiante · Lo básico',
       lvlA2Name: 'Nivel A2', lvlA2Desc: 'Principiante avanzado · Pretérito, modales, subordinales',
+      lvlB1Name: 'Nivel B1', lvlB1Desc: 'Intermedio · Relativas, pasiva con se, comparativos',
       langSwitched: 'Curso: Español 🇪🇸',
 
       sheetReview: '· repasa lo aprendido',

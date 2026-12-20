@@ -1,4 +1,4 @@
-// Deutschly Spanish course — mirrors the German A1 & A2 course unit by unit.
+// Deutschly Spanish course — mirrors the German A1, A2 & B1 course unit by unit.
 // Word: {de, en, art?}  — `de` is the TARGET-language field (historical name);
 // here it holds the Spanish word. art = el/la (los/las allowed, skipped in gender drills).
 // Sentence: {de, en}   — lesson ids are prefixed 'es' so they never collide with German state.
@@ -819,6 +819,274 @@ window.COURSES.es = {
           ]
         },
         { id: 'esu12l4', title: 'Repaso', review: true }
+      ]
+    },
+    {
+      id: 'esu13', level: 'B1', title: 'Trabajo y oficina', subtitle: 'Work & Office', emoji: '💼', color: '#20c997',
+      grammar: {
+        title: 'oraciones de relativo',
+        text: 'Relative clauses with "que": el compañero que trabaja aquí (the colleague who works here), la oferta que rechacé (the offer that I refused). "Que" joins the two parts and the verb of the relative clause goes at the end.'
+      },
+      lessons: [
+        {
+          id: 'esu13l1', title: 'El puesto de trabajo',
+          words: [
+            { de: 'currículum', art: 'el', en: 'CV, résumé' },
+            { de: 'entrevista', art: 'la', en: 'job interview' },
+            { de: 'jefe', art: 'el', en: 'boss' },
+            { de: 'compañero', art: 'el', en: 'colleague (masc.)' },
+            { de: 'compañera', art: 'la', en: 'colleague (fem.)' },
+            { de: 'sueldo', art: 'el', en: 'salary' },
+            { de: 'experiencia', art: 'la', en: 'experience' },
+            { de: 'habilidad', art: 'la', en: 'skill' }
+          ],
+          sentences: [
+            { de: 'Escribo mi currículum hoy.', en: 'I am writing my CV today.' },
+            { de: 'La entrevista fue ayer.', en: 'The interview was yesterday.' },
+            { de: 'El jefe habla con los compañeros.', en: 'The boss talks with the colleagues.' },
+            { de: 'Tengo tres años de experiencia.', en: 'I have three years of experience.' }
+          ]
+        },
+        {
+          id: 'esu13l2', title: 'En la oficina',
+          words: [
+            { de: 'reunión', art: 'la', en: 'meeting' },
+            { de: 'tarea', art: 'la', en: 'task' },
+            { de: 'plazo', art: 'el', en: 'deadline' },
+            { de: 'conseguir', en: 'to get, to achieve' },
+            { de: 'mejorar', en: 'to improve' },
+            { de: 'colaborar', en: 'to collaborate' },
+            { de: 'asumir', en: 'to take on, to assume' },
+            { de: 'oficina', art: 'la', en: 'office' }
+          ],
+          sentences: [
+            { de: 'Tenemos una reunión a las diez.', en: 'We have a meeting at ten.' },
+            { de: 'La tarea no es muy difícil.', en: 'The task is not very difficult.' },
+            { de: 'Colaboro con un compañero.', en: 'I collaborate with a colleague.' },
+            { de: 'Debemos cumplir el plazo.', en: 'We have to meet the deadline.' }
+          ]
+        },
+        {
+          id: 'esu13l3', title: 'Negociar',
+          words: [
+            { de: 'contrato', art: 'el', en: 'contract' },
+            { de: 'renunciar', en: 'to resign' },
+            { de: 'ascenso', art: 'el', en: 'promotion' },
+            { de: 'negociar', en: 'to negotiate' },
+            { de: 'rechazar', en: 'to refuse' },
+            { de: 'oferta', art: 'la', en: 'offer' },
+            { de: 'negociación', art: 'la', en: 'negotiation' },
+            { de: 'empleado', art: 'el', en: 'employee' }
+          ],
+          sentences: [
+            { de: 'El jefe negocia con el nuevo empleado.', en: 'The boss is negotiating with the new employee.' },
+            { de: 'Ella quiere un ascenso.', en: 'She wants a promotion.' },
+            { de: 'Él firmó el contrato ayer.', en: 'He signed the contract yesterday.' },
+            { de: 'Rechazé la oferta.', en: 'I refused the offer.' }
+          ]
+        },
+        { id: 'esu13l4', title: 'Repaso', review: true }
+      ]
+    },
+    {
+      id: 'esu14', level: 'B1', title: 'Vivienda y mudanza', subtitle: 'Housing & Moving', emoji: '🏠', color: '#f76707',
+      grammar: {
+        title: 'por o para',
+        text: '"Por" for cause or exchange: "Gracias por la ayuda", "Pago por tarjeta". "Para" for purpose or destination: "Estudio para aprender", "Es para ti". But: "por la mañana" (in the morning) vs. "para mañana" (by tomorrow).'
+      },
+      lessons: [
+        {
+          id: 'esu14l1', title: 'El apartamento',
+          words: [
+            { de: 'alquiler', art: 'el', en: 'rent' },
+            { de: 'propietario', art: 'el', en: 'landlord, owner' },
+            { de: 'mudanza', art: 'la', en: 'move, relocation' },
+            { de: 'mueble', art: 'el', en: 'piece of furniture' },
+            { de: 'balcón', art: 'el', en: 'balcony' },
+            { de: 'sótano', art: 'el', en: 'basement' },
+            { de: 'mudarse', en: 'to move (house)' },
+            { de: 'amueblar', en: 'to furnish' }
+          ],
+          sentences: [
+            { de: 'El alquiler es demasiado caro.', en: 'The rent is too expensive.' },
+            { de: 'El propietario vive en el primer piso.', en: 'The owner lives on the first floor.' },
+            { de: 'Nos mudamos el mes que viene.', en: 'We are moving next month.' },
+            { de: 'El apartamento tiene un balcón.', en: 'The apartment has a balcony.' }
+          ]
+        },
+        {
+          id: 'esu14l2', title: 'El barrio',
+          words: [
+            { de: 'barrio', art: 'el', en: 'neighbourhood' },
+            { de: 'zona', art: 'la', en: 'area, zone' },
+            { de: 'centro', art: 'el', en: 'centre' },
+            { de: 'agencia', art: 'la', en: 'agency' },
+            { de: 'caja', art: 'la', en: 'box' },
+            { de: 'visita', art: 'la', en: 'visit, viewing' },
+            { de: 'tranquilo', en: 'quiet' },
+            { de: 'encantar', en: 'to like very much' }
+          ],
+          sentences: [
+            { de: 'La zona es muy tranquila.', en: 'The area is very quiet.' },
+            { de: 'Hoy tenemos una visita del apartamento.', en: 'Today we have an apartment viewing.' },
+            { de: 'La agencia nos enseña tres pisos.', en: 'The agency shows us three apartments.' },
+            { de: 'Me encanta el barrio.', en: 'I love the neighbourhood.' }
+          ]
+        },
+        {
+          id: 'esu14l3', title: 'Muebles y habitaciones',
+          words: [
+            { de: 'estante', art: 'el', en: 'shelf' },
+            { de: 'armario', art: 'el', en: 'wardrobe, cupboard' },
+            { de: 'sillón', art: 'el', en: 'armchair' },
+            { de: 'lámpara', art: 'la', en: 'lamp' },
+            { de: 'alfombra', art: 'la', en: 'carpet, rug' },
+            { de: 'ordenar', en: 'to tidy up' },
+            { de: 'ordenado', en: 'tidy, orderly' },
+            { de: 'acogedor', en: 'cosy' }
+          ],
+          sentences: [
+            { de: 'El estante está contra la pared.', en: 'The shelf is against the wall.' },
+            { de: 'El sillón está junto a la mesa.', en: 'The armchair is next to the table.' },
+            { de: 'La lámpara está encima del sofá.', en: 'The lamp is above the sofa.' },
+            { de: 'Ordeno mi cuarto cada sábado.', en: 'I tidy my room every Saturday.' }
+          ]
+        },
+        { id: 'esu14l4', title: 'Repaso', review: true }
+      ]
+    },
+    {
+      id: 'esu15', level: 'B1', title: 'Medio ambiente y naturaleza', subtitle: 'Environment & Nature', emoji: '🌱', color: '#37b24d',
+      grammar: {
+        title: 'comparativos y superlativos',
+        text: 'Comparatives: más ... que (more than), menos ... que (less than), tan ... como (as ... as). Superlatives: el más ..., la más ... The irregulars: mejor (better), peor (worse), mayor, menor.'
+      },
+      lessons: [
+        {
+          id: 'esu15l1', title: 'La naturaleza',
+          words: [
+            { de: 'medio ambiente', en: 'environment' },
+            { de: 'bosque', art: 'el', en: 'forest' },
+            { de: 'mar', art: 'el', en: 'sea' },
+            { de: 'aire', art: 'el', en: 'air' },
+            { de: 'naturaleza', art: 'la', en: 'nature' },
+            { de: 'contaminar', en: 'to pollute' },
+            { de: 'proteger', en: 'to protect' },
+            { de: 'reciclar', en: 'to recycle' }
+          ],
+          sentences: [
+            { de: 'El aire de la ciudad está contaminado.', en: 'The air of the city is polluted.' },
+            { de: 'Debemos proteger la naturaleza.', en: 'We must protect nature.' },
+            { de: 'Reciclo el plástico y el vidrio.', en: 'I recycle plastic and glass.' },
+            { de: 'El mar ya no está tan limpio.', en: 'The sea is not as clean as before.' }
+          ]
+        },
+        {
+          id: 'esu15l2', title: 'Energía limpia',
+          words: [
+            { de: 'temperatura', art: 'la', en: 'temperature' },
+            { de: 'cambio climático', art: 'el', en: 'climate change' },
+            { de: 'subir', en: 'to rise, to go up' },
+            { de: 'bajar', en: 'to fall, to go down' },
+            { de: 'energía', art: 'la', en: 'energy' },
+            { de: 'panel solar', art: 'el', en: 'solar panel' },
+            { de: 'electricidad', art: 'la', en: 'electricity' },
+            { de: 'ahorrar', en: 'to save' }
+          ],
+          sentences: [
+            { de: 'La temperatura sube cada verano.', en: 'The temperature rises every summer.' },
+            { de: 'El cambio climático es un gran problema.', en: 'Climate change is a big problem.' },
+            { de: 'Usamos cada vez más paneles solares.', en: 'We use more and more solar panels.' },
+            { de: 'La electricidad del sol es limpia.', en: 'Electricity from the sun is clean.' }
+          ]
+        },
+        {
+          id: 'esu15l3', title: 'Ideas verdes',
+          words: [
+            { de: 'bicicleta', art: 'la', en: 'bicycle' },
+            { de: 'coche', art: 'el', en: 'car' },
+            { de: 'basura', art: 'la', en: 'trash' },
+            { de: 'menos', en: 'less, fewer' },
+            { de: 'más', en: 'more' },
+            { de: 'decisión', art: 'la', en: 'decision' },
+            { de: 'transformar', en: 'to change, to transform' },
+            { de: 'transporte público', art: 'el', en: 'public transport' }
+          ],
+          sentences: [
+            { de: 'Voy en bicicleta más a menudo.', en: 'I go by bike more often.' },
+            { de: 'Queremos producir menos basura.', en: 'We want to produce less trash.' },
+            { de: 'Cada decisión es importante.', en: 'Every decision is important.' },
+            { de: 'El transporte público es mejor que el coche.', en: 'Public transport is better than the car.' }
+          ]
+        },
+        { id: 'esu15l4', title: 'Repaso', review: true }
+      ]
+    },
+    {
+      id: 'esu16', level: 'B1', title: 'Noticias y medios', subtitle: 'News & Media', emoji: '📰', color: '#e8590c',
+      grammar: {
+        title: 'la pasiva con se',
+        text: 'Impersonal "se": "Se habla español aquí" (Spanish is spoken here). With a thing as the subject, "se" agrees with it: "Se venden casas" (houses are sold), "Se alquilan habitaciones". Very common in news and signs.'
+      },
+      lessons: [
+        {
+          id: 'esu16l1', title: 'En las noticias',
+          words: [
+            { de: 'noticia', art: 'la', en: 'news item, message' },
+            { de: 'periódico', art: 'el', en: 'newspaper' },
+            { de: 'radio', art: 'la', en: 'radio' },
+            { de: 'televisión', art: 'la', en: 'television' },
+            { de: 'informar', en: 'to report, to inform' },
+            { de: 'actual', en: 'current, latest' },
+            { de: 'medio', art: 'el', en: 'medium' },
+            { de: 'programa', art: 'el', en: 'programme, show' }
+          ],
+          sentences: [
+            { de: 'En las noticias hablan de política.', en: 'In the news they talk about politics.' },
+            { de: 'El periódico llega cada mañana.', en: 'The newspaper arrives every morning.' },
+            { de: 'Ese es un tema muy actual.', en: 'That is a very current topic.' },
+            { de: 'El programa empieza a las ocho.', en: 'The programme starts at eight.' }
+          ]
+        },
+        {
+          id: 'esu16l2', title: 'En línea',
+          words: [
+            { de: 'internet', art: 'el', en: 'internet' },
+            { de: 'página web', en: 'website' },
+            { de: 'mensaje', art: 'el', en: 'message' },
+            { de: 'chatear', en: 'to chat' },
+            { de: 'descargar', en: 'to download' },
+            { de: 'compartir', en: 'to share' },
+            { de: 'seguir', en: 'to follow' },
+            { de: 'usuario', art: 'el', en: 'user, account' }
+          ],
+          sentences: [
+            { de: 'Leo las noticias siempre en línea.', en: 'I always read the news online.' },
+            { de: 'Ella chatea con sus amigos.', en: 'She chats with her friends.' },
+            { de: 'Sigo a muchos usuarios.', en: 'I follow many users.' },
+            { de: 'Él comparte el vídeo con nosotros.', en: 'He shares the video with us.' }
+          ]
+        },
+        {
+          id: 'esu16l3', title: 'Opinión y crítica',
+          words: [
+            { de: 'opinión', art: 'la', en: 'opinion' },
+            { de: 'discutir', en: 'to discuss' },
+            { de: 'afirmar', en: 'to claim, to assert' },
+            { de: 'contradecir', en: 'to contradict' },
+            { de: 'prueba', art: 'la', en: 'proof, test' },
+            { de: 'fuente', art: 'la', en: 'source' },
+            { de: 'fiable', en: 'reliable' },
+            { de: 'dudar', en: 'to doubt' }
+          ],
+          sentences: [
+            { de: 'Discutimos mucho sobre las noticias.', en: 'We discuss the news a lot.' },
+            { de: 'Estoy de acuerdo contigo.', en: 'I agree with you.' },
+            { de: 'La fuente no es fiable.', en: 'The source is not reliable.' },
+            { de: '¿Por qué afirmas eso?', en: 'Why do you claim that?' }
+          ]
+        },
+        { id: 'esu16l4', title: 'Repaso', review: true }
       ]
     }
   ]

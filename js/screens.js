@@ -64,9 +64,11 @@
       for (const u of DATA.units) {
         if (u.level && u.level !== lastLevel) {
           lastLevel = u.level;
-          const lvl = u.level === 'A2'
-            ? { name: t('lvlA2Name'), desc: t('lvlA2Desc') }
-            : { name: t('lvlA1Name'), desc: t('lvlA1Desc') };
+          const lvl = u.level === 'B1'
+            ? { name: t('lvlB1Name'), desc: t('lvlB1Desc') }
+            : u.level === 'A2'
+              ? { name: t('lvlA2Name'), desc: t('lvlA2Desc') }
+              : { name: t('lvlA1Name'), desc: t('lvlA1Desc') };
           unitsHtml +=
             '<div class="level-banner"><div class="lb-name">' + esc(lvl.name) + '</div>' +
             '<div class="lb-desc">' + esc(lvl.desc) + '</div></div>';

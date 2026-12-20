@@ -1,4 +1,4 @@
-// Deutschly course content — A1 & A2 German, 12 units (A2 units continue the chain).
+// Deutschly course content — A1, A2 & B1 German, 16 units (B1 units continue the chain).
 // Word: {de, en, art?}  — NOTE: `de` is the TARGET-language field (historical name);
 // in the Spanish course (js/data-es.js) it holds the Spanish word. art = article.
 // Sentence: {de, en}
@@ -821,6 +821,274 @@ window.COURSES.de = {
           ]
         },
         { id: 'u12l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u13', level: 'B1', title: 'Arbeit & Büro', subtitle: 'Work & Office', emoji: '💼', color: '#20c997',
+      grammar: {
+        title: 'Relativsätze',
+        text: 'Relative clauses describe a noun: der Mann, der dort arbeitet (masc.), die Frau, die dort arbeitet (fem.), das Kind, das dort spielt (neut.). The relative article keeps the gender of the noun, but its case depends on the role inside the clause: der Kollege, dem ich schreibe (dative inside).'
+      },
+      lessons: [
+        {
+          id: 'u13l1', title: 'Der Arbeitsplatz',
+          words: [
+            { de: 'Bewerbung', art: 'die', en: 'application' },
+            { de: 'Lebenslauf', art: 'der', en: 'CV, résumé' },
+            { de: 'Vorstellungsgespräch', art: 'das', en: 'job interview' },
+            { de: 'Chef', art: 'der', en: 'boss' },
+            { de: 'Kollegin', art: 'die', en: 'colleague (fem.)' },
+            { de: 'Gehalt', art: 'das', en: 'salary' },
+            { de: 'Erfahrung', art: 'die', en: 'experience' },
+            { de: 'Fähigkeit', art: 'die', en: 'skill' }
+          ],
+          sentences: [
+            { de: 'Ich schreibe eine Bewerbung als Entwickler.', en: 'I am writing an application as a developer.' },
+            { de: 'Der Lebenslauf ist nur eine Seite lang.', en: 'The CV is only one page long.' },
+            { de: 'Das Vorstellungsgespräch war gestern.', en: 'The job interview was yesterday.' },
+            { de: 'Ich habe drei Jahre Erfahrung.', en: 'I have three years of experience.' }
+          ]
+        },
+        {
+          id: 'u13l2', title: 'Im Büro',
+          words: [
+            { de: 'Besprechung', art: 'die', en: 'meeting' },
+            { de: 'Aufgabe', art: 'die', en: 'task' },
+            { de: 'Kollege', art: 'der', en: 'colleague (masc.)' },
+            { de: 'Frist', art: 'die', en: 'deadline' },
+            { de: 'erreichen', en: 'to reach, to achieve' },
+            { de: 'verbessern', en: 'to improve' },
+            { de: 'zusammenarbeiten', en: 'to collaborate' },
+            { de: 'übernehmen', en: 'to take over' }
+          ],
+          sentences: [
+            { de: 'Wir haben eine Besprechung um zehn Uhr.', en: 'We have a meeting at ten.' },
+            { de: 'Die Aufgabe ist nicht zu schwer.', en: 'The task is not too difficult.' },
+            { de: 'Ich arbeite mit einem Kollegen zusammen.', en: 'I collaborate with a colleague.' },
+            { de: 'Wir müssen die Frist erreichen.', en: 'We have to meet the deadline.' }
+          ]
+        },
+        {
+          id: 'u13l3', title: 'Verhandeln',
+          words: [
+            { de: 'verhandeln', en: 'to negotiate' },
+            { de: 'Vertrag', art: 'der', en: 'contract' },
+            { de: 'kündigen', en: 'to resign, to fire' },
+            { de: 'Beförderung', art: 'die', en: 'promotion' },
+            { de: 'Karriere', art: 'die', en: 'career' },
+            { de: 'ablehnen', en: 'to refuse' },
+            { de: 'Verhandlung', art: 'die', en: 'negotiation' },
+            { de: 'Mitarbeiter', art: 'der', en: 'employee' }
+          ],
+          sentences: [
+            { de: 'Der Chef verhandelt mit dem neuen Mitarbeiter.', en: 'The boss is negotiating with the new employee.' },
+            { de: 'Sie möchte eine Beförderung.', en: 'She would like a promotion.' },
+            { de: 'Er hat den Vertrag unterschrieben.', en: 'He signed the contract.' },
+            { de: 'Sie lehnt das Angebot ab.', en: 'She refuses the offer.' }
+          ]
+        },
+        { id: 'u13l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u14', level: 'B1', title: 'Wohnen & Umzug', subtitle: 'Housing & Moving', emoji: '🏠', color: '#f76707',
+      grammar: {
+        title: 'Präpositionen mit zwei Fällen',
+        text: 'Two-way prepositions (in, an, auf, über, unter, vor, hinter, neben, zwischen) take the DATIVE for position (wo?) and the ACCUSATIVE for direction (wohin?). "Ich bin in der Küche" (dative, where) vs. "Ich gehe in die Küche" (accusative, where to).'
+      },
+      lessons: [
+        {
+          id: 'u14l1', title: 'Die Wohnung',
+          words: [
+            { de: 'Miete', art: 'die', en: 'rent' },
+            { de: 'Vermieter', art: 'der', en: 'landlord' },
+            { de: 'Umzug', art: 'der', en: 'move, relocation' },
+            { de: 'Möbelstück', art: 'das', en: 'piece of furniture' },
+            { de: 'Balkon', art: 'der', en: 'balcony' },
+            { de: 'Keller', art: 'der', en: 'basement' },
+            { de: 'einziehen', en: 'to move in' },
+            { de: 'ausziehen', en: 'to move out' }
+          ],
+          sentences: [
+            { de: 'Die Miete ist zurzeit zu hoch.', en: 'The rent is too high at the moment.' },
+            { de: 'Der Vermieter wohnt im ersten Stock.', en: 'The landlord lives on the first floor.' },
+            { de: 'Wir ziehen nächsten Monat um.', en: 'We are moving next month.' },
+            { de: 'Die Wohnung hat einen großen Balkon.', en: 'The apartment has a large balcony.' }
+          ]
+        },
+        {
+          id: 'u14l2', title: 'Die neue Gegend',
+          words: [
+            { de: 'Nachbarschaft', art: 'die', en: 'neighbourhood' },
+            { de: 'Gegend', art: 'die', en: 'area, region' },
+            { de: 'Stadtmitte', art: 'die', en: 'city centre' },
+            { de: 'Umgebung', art: 'die', en: 'surroundings' },
+            { de: 'Makler', art: 'der', en: 'estate agent' },
+            { de: 'Karton', art: 'der', en: 'box, cardboard' },
+            { de: 'umziehen', en: 'to move (house)' },
+            { de: 'ruhig', en: 'quiet' }
+          ],
+          sentences: [
+            { de: 'Die Gegend ist sehr ruhig.', en: 'The area is very quiet.' },
+            { de: 'Wir besichtigen drei Wohnungen am Samstag.', en: 'We are viewing three apartments on Saturday.' },
+            { de: 'Der Makler zeigt uns die Stadtmitte.', en: 'The agent shows us the city centre.' },
+            { de: 'Die Umgebung ist sehr grün.', en: 'The surroundings are very green.' }
+          ]
+        },
+        {
+          id: 'u14l3', title: 'Möbel & Räume',
+          words: [
+            { de: 'Regal', art: 'das', en: 'shelf, bookcase' },
+            { de: 'Schrank', art: 'der', en: 'cupboard, wardrobe' },
+            { de: 'Sessel', art: 'der', en: 'armchair' },
+            { de: 'Lampe', art: 'die', en: 'lamp' },
+            { de: 'Teppich', art: 'der', en: 'carpet, rug' },
+            { de: 'aufräumen', en: 'to tidy up' },
+            { de: 'ordentlich', en: 'tidy, orderly' },
+            { de: 'gemütlich', en: 'cosy' }
+          ],
+          sentences: [
+            { de: 'Das Regal steht an der Wand.', en: 'The shelf stands against the wall.' },
+            { de: 'Der Sessel steht neben dem Tisch.', en: 'The armchair is next to the table.' },
+            { de: 'Die Lampe hängt über dem Sofa.', en: 'The lamp hangs above the sofa.' },
+            { de: 'Ich räume mein Zimmer jeden Samstag auf.', en: 'I tidy my room every Saturday.' }
+          ]
+        },
+        { id: 'u14l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u15', level: 'B1', title: 'Umwelt & Natur', subtitle: 'Environment & Nature', emoji: '🌱', color: '#37b24d',
+      grammar: {
+        title: 'Komparativ & Superlativ',
+        text: 'Comparative: adjective + -er + als (than): "schöner als", "kälter als". Superlative: am + adjective + -sten: "am schönsten", "am kältesten". Irregular: gut, besser, am besten; viel, mehr, am meisten.'
+      },
+      lessons: [
+        {
+          id: 'u15l1', title: 'Die Natur',
+          words: [
+            { de: 'Umwelt', art: 'die', en: 'environment' },
+            { de: 'Wald', art: 'der', en: 'forest' },
+            { de: 'Meer', art: 'das', en: 'sea' },
+            { de: 'Luft', art: 'die', en: 'air' },
+            { de: 'Natur', art: 'die', en: 'nature' },
+            { de: 'verschmutzen', en: 'to pollute' },
+            { de: 'schützen', en: 'to protect' },
+            { de: 'recyceln', en: 'to recycle' }
+          ],
+          sentences: [
+            { de: 'Die Luft in der Stadt ist oft verschmutzt.', en: 'The air in the city is often polluted.' },
+            { de: 'Wir müssen die Natur schützen.', en: 'We have to protect nature.' },
+            { de: 'Ich recycle Plastik und Glas.', en: 'I recycle plastic and glass.' },
+            { de: 'Das Meer ist nicht mehr so sauber.', en: 'The sea is not as clean as before.' }
+          ]
+        },
+        {
+          id: 'u15l2', title: 'Klima & Energie',
+          words: [
+            { de: 'Klima', art: 'das', en: 'climate' },
+            { de: 'Klimawandel', art: 'der', en: 'climate change' },
+            { de: 'steigen', en: 'to rise' },
+            { de: 'sinken', en: 'to fall, to sink' },
+            { de: 'Temperatur', art: 'die', en: 'temperature' },
+            { de: 'Energie', art: 'die', en: 'energy' },
+            { de: 'Sonnenenergie', art: 'die', en: 'solar energy' },
+            { de: 'Strom', art: 'der', en: 'electricity' }
+          ],
+          sentences: [
+            { de: 'Die Temperatur steigt jeden Sommer.', en: 'The temperature rises every summer.' },
+            { de: 'Der Klimawandel ist ein großes Problem.', en: 'Climate change is a big problem.' },
+            { de: 'Wir nutzen immer mehr Sonnenenergie.', en: 'We use more and more solar energy.' },
+            { de: 'Strom aus der Sonne ist sauber.', en: 'Electricity from the sun is clean.' }
+          ]
+        },
+        {
+          id: 'u15l3', title: 'Grüne Ideen',
+          words: [
+            { de: 'Fahrrad', art: 'das', en: 'bicycle' },
+            { de: 'Auto', art: 'das', en: 'car' },
+            { de: 'zu Fuß', en: 'on foot' },
+            { de: 'sparen', en: 'to save' },
+            { de: 'weniger', en: 'less, fewer' },
+            { de: 'mehr', en: 'more' },
+            { de: 'Entscheidung', art: 'die', en: 'decision' },
+            { de: 'verändern', en: 'to change' }
+          ],
+          sentences: [
+            { de: 'Ich fahre öfter mit dem Fahrrad.', en: 'I ride my bike more often.' },
+            { de: 'Wir produzieren weniger Müll.', en: 'We produce less trash.' },
+            { de: 'Zu Fuß zur Arbeit ist gesund.', en: 'Going to work on foot is healthy.' },
+            { de: 'Jede Entscheidung ist wichtig.', en: 'Every decision is important.' }
+          ]
+        },
+        { id: 'u15l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u16', level: 'B1', title: 'Nachrichten & Medien', subtitle: 'News & Media', emoji: '📰', color: '#e8590c',
+      grammar: {
+        title: 'Passiv',
+        text: 'Passive voice: werden + participle II. "Das Auto wird repariert" (the car is being repaired). Past: "Das Auto wurde repariert". Perfect: "Es ist repariert worden". The agent takes von (a person) or durch (a means).'
+      },
+      lessons: [
+        {
+          id: 'u16l1', title: 'In den Nachrichten',
+          words: [
+            { de: 'Nachricht', art: 'die', en: 'news, message' },
+            { de: 'Zeitung', art: 'die', en: 'newspaper' },
+            { de: 'Radio', art: 'das', en: 'radio' },
+            { de: 'Fernseher', art: 'der', en: 'television' },
+            { de: 'berichten', en: 'to report' },
+            { de: 'aktuell', en: 'current, latest' },
+            { de: 'Medium', art: 'das', en: 'medium' },
+            { de: 'Sendung', art: 'die', en: 'programme, broadcast' }
+          ],
+          sentences: [
+            { de: 'In den Nachrichten sprechen sie über Politik.', en: 'In the news they talk about politics.' },
+            { de: 'Die Zeitung kommt jeden Morgen.', en: 'The newspaper arrives every morning.' },
+            { de: 'Das ist ein sehr aktuelles Thema.', en: 'That is a very current topic.' },
+            { de: 'Die Sendung fängt um acht Uhr an.', en: 'The programme starts at eight.' }
+          ]
+        },
+        {
+          id: 'u16l2', title: 'Online',
+          words: [
+            { de: 'Internet', art: 'das', en: 'internet' },
+            { de: 'Website', art: 'die', en: 'website' },
+            { de: 'E-Mail', art: 'die', en: 'email' },
+            { de: 'chatten', en: 'to chat' },
+            { de: 'downloaden', en: 'to download' },
+            { de: 'teilen', en: 'to share' },
+            { de: 'folgen', en: 'to follow' },
+            { de: 'Account', art: 'der', en: 'account' }
+          ],
+          sentences: [
+            { de: 'Ich lese die Nachrichten immer online.', en: 'I always read the news online.' },
+            { de: 'Sie chattet gern mit ihren Freunden.', en: 'She likes chatting with her friends.' },
+            { de: 'Ich folge vielen Accounts.', en: 'I follow many accounts.' },
+            { de: 'Er teilt das Video mit uns.', en: 'He shares the video with us.' }
+          ]
+        },
+        {
+          id: 'u16l3', title: 'Meinung & Kritik',
+          words: [
+            { de: 'Meinung', art: 'die', en: 'opinion' },
+            { de: 'diskutieren', en: 'to discuss' },
+            { de: 'behaupten', en: 'to claim, to assert' },
+            { de: 'widersprechen', en: 'to contradict' },
+            { de: 'Beweis', art: 'der', en: 'proof' },
+            { de: 'Quelle', art: 'die', en: 'source' },
+            { de: 'zuverlässig', en: 'reliable' },
+            { de: 'bezweifeln', en: 'to doubt' }
+          ],
+          sentences: [
+            { de: 'Wir diskutieren oft über die Nachrichten.', en: 'We often discuss the news.' },
+            { de: 'Ich stimme deiner Meinung zu.', en: 'I agree with your opinion.' },
+            { de: 'Die Quelle ist zuverlässig.', en: 'The source is reliable.' },
+            { de: 'Ich bezweifle den Beweis.', en: 'I doubt the proof.' }
+          ]
+        },
+        { id: 'u16l4', title: 'Wiederholung', review: true }
       ]
     }
   ]

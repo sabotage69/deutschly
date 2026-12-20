@@ -9,7 +9,7 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Duolingo | Deutschly |
 |---|---|
 | Course / language picker | ✅ 🇩🇪 Deutsch + 🇪🇸 Español — switch at the top, separate progress per language |
-| Lesson path with units & locks | ✅ 12 units × 2 languages, 96 lessons (A1 + A2 each) — **all units open, no locks** |
+| Lesson path with units & locks | ✅ 16 units × 2 languages, 128 lessons (A1 + A2 + B1 each) — **all units open, no locks** |
 | Hearts / lives (5, regen over time) | ❌ none — unlimited practice, learn as much as you want |
 | XP + daily goal | ✅ configurable goal (10/20/50/100 XP) |
 | Daily streak 🔥 | ✅ with best-streak tracking |
@@ -84,7 +84,7 @@ All speech you hear is pre-rendered locally with Voicebox profiles running on yo
 
 ```
 deutschly/
-├── audio/               # MP3 clips (~1170 for both courses)
+├── audio/               # MP3 clips (~1578 for both courses)
 ├── js/audio-map.js      # normalized-text -> audio file mapping (generated)
 └── tools/
     ├── extract_texts.js # pulls every spoken text out of js/data.js + js/data-es.js (node)
@@ -113,8 +113,8 @@ The in-app speed slider adjusts playback rate of the clips (Web Speech fallback 
 
 ## Course content
 
-Two parallel A1 + A2 courses (CEFR) covering the same topics unit by unit:
-German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the start; the home path shows a **Niveau/Nivel A1 / A2** banner. The UI language follows the selected course (`js/i18n.js`).
+Two parallel A1 + A2 + B1 courses (CEFR) covering the same topics unit by unit:
+German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the start; the home path shows a **Niveau/Nivel A1 / A2 / B1** banner. The UI language follows the selected course (`js/i18n.js`).
 
 | # | 🇩🇪 Deutsch | 🇪🇸 Español | Grammar focus |
 |---|---|---|---|
@@ -130,8 +130,12 @@ German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the 
 | 10 | 🩺 Gesundheit | Salud y médico | modal verbs (können… · poder/querer/deber) |
 | 11 | 🧳 Reisen & Planung | Viajes y planes | cases with prepositions · a/en/de |
 | 12 | 🌦️ Wetter & Meinungen | Clima y opiniones | weil/dass · porque/que |
+| 13 | 💼 Arbeit & Büro | Trabajo y oficina | Relativsätze · oraciones de relativo |
+| 14 | 🏠 Wohnen & Umzug | Vivienda y mudanza | Wechselpräpositionen · por/para |
+| 15 | 🌱 Umwelt & Natur | Medio ambiente y naturaleza | Komparativ/Superlativ · comparativos |
+| 16 | 📰 Nachrichten & Medien | Noticias y medios | Passiv · pasiva con se |
 
-~300 words + example sentences per language, plus a grammar tip per unit.
+~400 words + example sentences per language, plus a grammar tip per unit.
 
 ### Extending the course
 
@@ -147,7 +151,7 @@ Edit `js/data.js` (German) or `js/data-es.js` (Spanish) — add a unit or lesson
 
 (`de` is the target-language field — in the Spanish course it holds the Spanish word; lesson ids must be globally unique, the Spanish course prefixes them with `es`.)
 
-Units need `id, level ('A1'/'A2'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path.
+Units need `id, level ('A1'/'A2'/'B1'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path.
 Everything else (navigation, SRS, exercises) is generated automatically. After adding content, run `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to render the new texts with the right voice per language; texts without a clip fall back to the device TTS.
 
 ## Project structure
