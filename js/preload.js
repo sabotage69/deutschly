@@ -32,6 +32,7 @@
           add((item.word.art ? item.word.art + ' ' : '') + item.word.de);
         }
         add(item.speak);
+        add(item.autoPrompt);
         add(item.feedbackSpeak);
       }
       return out;

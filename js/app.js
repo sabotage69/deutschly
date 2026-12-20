@@ -39,9 +39,13 @@
       // Unlock the WebAudio context on taps (mobile/Telegram requirement) so
       // grading sounds can play immediately. NOT one-shot: iOS/Telegram can
       // interrupt the context later (e.g. after TTS playback); any subsequent
-      // tap resumes it again. ensure() is idempotent and cheap.
+      // tap resumes it again. ensure() is idempotent and cheap. Also unlock
+      // HTMLAudio (muted silent clip) so auto-played clips are never refused
+      // by the webview autoplay policy — that was the "sometimes I need to
+      // click for it to play" symptom.
       document.addEventListener('pointerdown', function () {
         if (window.SFX) SFX.ensure();
+        if (window.TTS) TTS.unlock();
       });
 
       // test/debug hook

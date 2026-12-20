@@ -309,7 +309,9 @@
     },
     // Play a clip straight from its URL (legacy path / fallback when the
     // preloaded element isn't available or its play() was rejected).
-    _playUrlText(url) {
+    // onFail runs if the browser refuses playback (autoplay policy) so the
+    // caller can fall through to Web Speech instead of going silent.
+    _playUrlText(url, onFail) {
       if (!url) return false;
       try {
         if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio = null; }
@@ -318,13 +320,33 @@
         this.currentAudio = a;
         this.lastSource = 'voicebox';
         const p = a.play();
-        if (p && p.catch) p.catch(() => {});
+        if (p && p.catch) p.catch(() => { this.currentAudio = null; if (onFail) onFail(); });
         return true;
-      } catch (e) { return false; }
+      } catch (e) { if (onFail) onFail(); return false; }
     },
-    speak(text) {
+    // Web Speech fallback. `lang` optionally overrides the course language
+    // (English prompt clips read with an English voice, not the German one).
+    _speakWeb(text, lang) {
+      this.lastSource = 'web';
+      if (!this.ready) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const code = (lang || (window.DATA && window.DATA.speechLang) || 'de-DE');
+        u.lang = code;
+        if (lang) {
+          const vs = speechSynthesis.getVoices();
+          const match = vs.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+          if (match) u.voice = match;
+        } else if (this.voice) u.voice = this.voice;
+        u.rate = ST.state.settings.rate || 1;
+        speechSynthesis.speak(u);
+      } catch (e) { /* ignore */ }
+    },
+    speak(text, lang) {
       if (!ST.state.settings.sound || !text) return;
       const url = this.fileUrl(text);
+      const webFallback = () => this._speakWeb(text, lang);
       // Instant path: session-preloaded blob element (js/preload.js).
       const cached = window.PRELOAD ? PRELOAD.get(text) : null;
       if (cached) {
@@ -335,27 +357,37 @@
           try { cached.currentTime = 0; } catch (e) { /* not seekable yet */ }
           cached.playbackRate = ST.state.settings.rate || 1;
           const p = cached.play();
-          if (p && p.catch) p.catch(() => { this.currentAudio = null; this._playUrlText(url); });
+          if (p && p.catch) p.catch(() => {
+            // Preloaded element refused (e.g. autoplay policy): retry the
+            // direct URL, then Web Speech — never end in silence.
+            this.currentAudio = null;
+            if (url) this._playUrlText(url, webFallback); else webFallback();
+          });
           return;
         } catch (e) { /* fall through to direct URL */ }
       }
-      if (this._playUrlText(url)) return;
-      this.lastSource = 'web';
-      if (!this.ready) return;
-      try {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = (window.DATA && window.DATA.speechLang) || 'de-DE';
-        if (this.voice) u.voice = this.voice;
-        u.rate = ST.state.settings.rate || 1;
-        speechSynthesis.speak(u);
-      } catch (e) { /* ignore */ }
+      if (this._playUrlText(url, webFallback)) return;
+      webFallback();
     },
     stop() {
       if (this.currentAudio) {
         try { this.currentAudio.pause(); this.currentAudio = null; } catch (e) { /* ignore */ }
       }
       if (this.ready) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+    },
+    // Unlock HTMLAudio playback on iOS/Telegram webviews: the FIRST gesture-
+    // initiated play() (even a muted silent clip) lifts the autoplay policy
+    // for later programmatic plays. Called from the app's pointerdown hook.
+    _unlockEl: null,
+    unlock() {
+      try {
+        if (!this._unlockEl) {
+          this._unlockEl = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
+          this._unlockEl.muted = true;
+        }
+        const p = this._unlockEl.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* ignore */ }
     }
   };
 

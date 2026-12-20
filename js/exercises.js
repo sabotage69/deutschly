@@ -26,7 +26,7 @@
     const ds = distractors(w, pool, 3, 'de');
     if (ds.length < 3) return null;
     const options = utils.shuffle([w.de].concat(ds.map(x => x.de)));
-    return { kind: 'choice', prompt: w.en, sub: t('subChoiceEnDe'), answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+    return { kind: 'choice', prompt: w.en, sub: t('subChoiceEnDe'), answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoPrompt: w.en, autoLang: 'en', wordKey: srsKey(w.de), graded: true };
   }
   function itemChoiceDeEn(w, pool) {
     const es = distractors(w, pool, 3, 'en');
@@ -63,7 +63,7 @@
   //  mode 'word'   — prompt is the English meaning, learner SAYS the target word.
   //  mode 'repeat' — the target sentence is shown + played, learner repeats it.
   function itemSpeakWord(w) {
-    return { kind: 'speak', mode: 'word', prompt: w.en, sub: t('speakSubWord'), answer: w.de, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+    return { kind: 'speak', mode: 'word', prompt: w.en, sub: t('speakSubWord'), answer: w.de, autoPrompt: w.en, autoLang: 'en', feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemSpeakSent(s) {
     return { kind: 'speak', mode: 'repeat', prompt: t('qSpeak'), sub: t('speakRepeatSub'), answer: s.de, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
@@ -85,7 +85,7 @@
     // German nouns are expected WITH their article (der/die/das …): writing
     // just the noun gets a hint showing the article and asks for a rewrite.
     const ax = articleExpect(w);
-    return { kind: 'type', prompt: w.en, sub: t('subWriteInLang'), answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+    return { kind: 'type', prompt: w.en, sub: t('subWriteInLang'), answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, autoPrompt: w.en, autoLang: 'en', feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   // German-only: type exercises expect the article for nouns that have one.
   function articleExpect(w) {
@@ -101,7 +101,7 @@
     const arts = (window.DATA && DATA.articles) || ['der', 'die', 'das'];
     if (!w.art || arts.indexOf(w.art) < 0) return null; // e.g. plural 'los/las' — not a gender drill
     const options = utils.shuffle(arts.slice());
-    return { kind: 'gender', prompt: t('qGender'), sub: w.de, answer: w.art, options, word: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+    return { kind: 'gender', prompt: t('qGender'), sub: w.de, answer: w.art, options, word: w.de, speak: wordLabel(w), autoPrompt: w.de, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemMatch(words) {
     const pairs = utils.shuffle(words).slice(0, 5);
@@ -127,7 +127,7 @@
     const nExtra = Math.min(cands.length, 2 + (Math.random() < 0.5 ? 1 : 0));
     const extras = utils.shuffle(cands).slice(0, nExtra).map(w => w.de);
     const tokens = utils.shuffle(words.concat(extras));
-    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
+    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, autoPrompt: s.en, autoLang: 'en', graded: true };
   }
 
   // ---------- session builders ----------
@@ -328,18 +328,19 @@
       else if (item.kind === 'bank') this.renderBank(body, item, next);
       else if (item.kind === 'speak') this.renderSpeak(body, item, next);
 
-      // Autoplay: whenever a new question opens, its audio plays by itself —
-      // intro cards speak the word, and every item flagged autoSpeak (the
-      // stimulus clips: listening exercises, dictation, sentence repeats).
-      // Items whose clip would SPOIL the answer (choice EN→DE, type, bank,
-      // gender, speak-word) stay silent until 🔊 / grading.
+      // Autoplay: EVERY new question plays audio by itself — intro cards and
+      // autoSpeak items play the target-language stimulus, and items whose
+      // German clip would SPOIL the answer (choice EN→DE, type, gender, bank,
+      // speak-word) auto-play their prompt clip instead (autoPrompt), so no
+      // task ever opens in silence without giving the answer away.
       let autoText = null;
       if (item.kind === 'card' && item.word) autoText = wordLabel(item.word);
       else if (item.autoSpeak && item.speak) autoText = item.speak;
+      else if (item.autoPrompt) autoText = item.autoPrompt;
       if (autoText) {
         setTimeout(() => {
           const rt2 = self.current;
-          if (rt2 && rt2.session === s && s.items[rt2.idx] === item) TTS.speak(autoText);
+          if (rt2 && rt2.session === s && s.items[rt2.idx] === item) TTS.speak(autoText, item.autoLang);
         }, 300);
       }
     },
@@ -849,6 +850,7 @@
         tile.onclick = () => {
           if (tile.classList.contains('used') || body.dataset.locked) return;
           SFX.play('tap'); // soft pop as the word is added to the sentence
+          TTS.speak(tile.textContent); // reinforce: hear every selected word
           tile.classList.add('used');
           tile.classList.remove('tile-hint');
           const t = document.createElement('button');
