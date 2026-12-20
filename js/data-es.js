@@ -6,6 +6,7 @@ window.COURSES = window.COURSES || {};
 window.COURSES.es = {
   lang: 'es',
   uiName: 'Español',
+  uiNameEn: 'Spanish',       // English name used in task instructions ("Write in Spanish")
   srsPrefix: 'es|',           // SRS keys stored per language; German keys stay unprefixed (legacy)
   speechLang: 'es-ES',        // Web Speech fallback locale
   articles: ['el', 'la'],

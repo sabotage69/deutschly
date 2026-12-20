@@ -8,6 +8,10 @@
   function fixLabel() { const a = t('FIX'); return a[Math.floor(Math.random() * a.length)]; }
 
   function wordLabel(w) { return (w.art ? w.art + ' ' : '') + w.de; }
+  // English name of the active target language, for task instructions
+  // ("Write in German", "Say the word in Spanish", …). Instructions are
+  // ALWAYS English — see I18N.en.
+  function langName() { return (window.DATA && window.DATA.uiNameEn) || 'the target language'; }
   // SRS keys are namespaced per course language (German = legacy unprefixed).
   function srsKey(word) { return ((window.DATA && DATA.srsPrefix) || '') + word; }
 
@@ -22,17 +26,21 @@
   }
 
   // ---------- item builders ----------
+  // AUDIO RULE: nothing may ever be spoken in English — voice clips and TTS
+  // output are TARGET-LANGUAGE ONLY. So items whose target-language clip would
+  // spoil the answer (choice EN→DE, type, bank, speak-word) get NO auto-play
+  // prompt at all (they open silent; the learner reads the English prompt).
   function itemChoiceEnDe(w, pool) {
     const ds = distractors(w, pool, 3, 'de');
     if (ds.length < 3) return null;
     const options = utils.shuffle([w.de].concat(ds.map(x => x.de)));
-    return { kind: 'choice', prompt: w.en, sub: t('subChoiceEnDe'), answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoPrompt: w.en, autoLang: 'en', wordKey: srsKey(w.de), graded: true };
+    return { kind: 'choice', prompt: w.en, sub: t('subChoiceEnDe', { lang: langName() }), answer: w.de, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemChoiceDeEn(w, pool) {
     const es = distractors(w, pool, 3, 'en');
     if (es.length < 3) return null;
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
-    return { kind: 'choice', prompt: wordLabel(w), sub: t('subWhatMeans'), answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: srsKey(w.de), graded: true };
+    return { kind: 'choice', prompt: wordLabel(w), sub: t('subWhatMeans'), answer: w.en, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
   function itemListen(w, pool, mode) {
     // mode 'en': hear target -> pick English. mode 'de': hear target -> pick target (dictation-like).
@@ -45,25 +53,26 @@
     const es = distractors(w, pool, 3, 'en');
     if (es.length < 3) return null;
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
-    return { kind: 'listen', prompt: t('listenPickMeaning'), sub: '', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: srsKey(w.de), graded: true };
+    return { kind: 'listen', prompt: t('listenPickMeaning'), sub: '', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
   function itemHearType(w) {
     // Dictation: the audio says the FULL label ("der Apfel"), so the expected
     // writing includes the article for German nouns (same rule as itemType).
     const ax = articleExpect(w);
-    return { kind: 'hearType', prompt: t('qWriteWhatYouHear'), sub: '', answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
+    return { kind: 'hearType', prompt: t('qWriteWhatYouHear'), sub: t('subWriteInLang', { lang: langName() }), answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
   // Listening: hear a WHOLE sentence in the target language, type its
-  // English translation. Audio autoplays; grading uses the same tolerance
-  // pipeline as typed answers (exact / spelling fold / typo / near hints).
+  // English translation. Audio autoplays; grading accepts SEMANTICALLY
+  // correct translations (utils.semanticNear) on top of the exact/typo
+  // tolerance pipeline. Feedback speech is always the target-language clip.
   function itemListenTrans(s) {
-    return { kind: 'listenTrans', prompt: t('qListenTranslate'), sub: '', answer: s.en, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
+    return { kind: 'listenTrans', prompt: t('qListenTranslate'), sub: t('subTranslateEn'), answer: s.en, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
   }
   // Speaking exercises (Web Speech recognition):
   //  mode 'word'   — prompt is the English meaning, learner SAYS the target word.
   //  mode 'repeat' — the target sentence is shown + played, learner repeats it.
   function itemSpeakWord(w) {
-    return { kind: 'speak', mode: 'word', prompt: w.en, sub: t('speakSubWord'), answer: w.de, autoPrompt: w.en, autoLang: 'en', feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+    return { kind: 'speak', mode: 'word', prompt: w.en, sub: t('speakSubWord', { lang: langName() }), answer: w.de, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemSpeakSent(s) {
     return { kind: 'speak', mode: 'repeat', prompt: t('qSpeak'), sub: t('speakRepeatSub'), answer: s.de, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
@@ -85,7 +94,7 @@
     // German nouns are expected WITH their article (der/die/das …): writing
     // just the noun gets a hint showing the article and asks for a rewrite.
     const ax = articleExpect(w);
-    return { kind: 'type', prompt: w.en, sub: t('subWriteInLang'), answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, autoPrompt: w.en, autoLang: 'en', feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+    return { kind: 'type', prompt: w.en, sub: t('subWriteInLang', { lang: langName() }), answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   // German-only: type exercises expect the article for nouns that have one.
   function articleExpect(w) {
@@ -156,7 +165,7 @@
   function itemMatch(words) {
     const pairs = utils.shuffle(words).slice(0, 5);
     if (pairs.length < 4) return null;
-    return { kind: 'match', prompt: t('qMatch'), sub: t('matchSub'), pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en })), graded: true };
+    return { kind: 'match', prompt: t('qMatch'), sub: t('matchSub', { lang: langName() }), pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en })), graded: true };
   }
   function itemBank(s, pool) {
     const words = s.de.split(' ');
@@ -177,7 +186,19 @@
     const nExtra = Math.min(cands.length, 2 + (Math.random() < 0.5 ? 1 : 0));
     const extras = utils.shuffle(cands).slice(0, nExtra).map(w => w.de);
     const tokens = utils.shuffle(words.concat(extras));
-    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, autoPrompt: s.en, autoLang: 'en', graded: true };
+    // No auto-play prompt: the English sentence would be spoken in English
+    // (forbidden) and the German one would give the answer away. Tiles speak
+    // their word on tap instead (preloaded → zero delay).
+    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
+  }
+
+  // Sentence exercises for one lesson sentence: build it (word bank), then
+  // translate it (listen + type English), then say it out loud. Used by
+  // buildLessonSession to put freshly learned words into a sentence STRAIGHT AWAY.
+  function addSentenceExercises(seq, s, pool) {
+    const b = itemBank(s, pool); if (b) seq.push(b);
+    const lt = itemListenTrans(s); if (lt) seq.push(lt);
+    const sp = itemSpeakSent(s); if (sp) seq.push(sp);
   }
 
   // ---------- session builders ----------
@@ -202,12 +223,14 @@
       sentences = (lesson.sentences || []).slice(0, 2);
     }
 
-    const items = [];
-    if (!lesson.review) {
-      for (const w of words) items.push({ kind: 'card', word: w, graded: false });
-    }
-    const graded = [];
-    words.forEach((w, i) => {
+    // INTERLEAVED order (user decision 2026-12): learn a word, drill it, and
+    // use the learned words in a sentence IMMEDIATELY — no more "all intro
+    // cards, then all word drills, then sentences at the very end". Every 2nd
+    // word (new lessons) / 3rd word (repetition lessons) the next lesson
+    // sentence goes into play right after that word's drill.
+    const seq = [];
+    const sentsLeft = sentences.slice();
+    const drillFor = (w, i) => {
       const k = i % 4;
       let it = null;
       if (k === 0) it = itemChoiceEnDe(w, pool);
@@ -215,24 +238,28 @@
       else if (k === 2) it = itemType(w);
       else it = itemChoiceDeEn(w, pool);
       if (!it) it = itemChoiceEnDe(w, pool) || itemChoiceDeEn(w, pool);
-      if (it) graded.push(it);
-      const g = itemGender(w);
-      if (g && i % 2 === 0) graded.push(g);
-    });
-    const m = itemMatch(words.length >= 4 ? words : pool);
-    if (m) graded.splice(Math.min(3, graded.length), 0, m);
-    for (const s of sentences) {
-      const b = itemBank(s, pool); if (b) graded.push(b);
-      // whole-sentence listening (hear German -> type English) + speaking practice
-      const lt = itemListenTrans(s); if (lt) graded.push(lt);
-      const sp = itemSpeakSent(s); if (sp) graded.push(sp);
-    }
+      return it;
+    };
 
-    const head = items.length ? items : [];
-    const tail = head.concat(utils.shuffle(graded));
+    words.forEach((w, i) => {
+      if (!lesson.review) seq.push({ kind: 'card', word: w, graded: false });
+      const it = drillFor(w, i);
+      if (it) seq.push(it);
+      const g = itemGender(w);
+      if (g && i % 2 === 0) seq.push(g);
+      const batch = lesson.review ? 3 : 2;
+      if (sentsLeft.length && (i + 1) % batch === 0) addSentenceExercises(seq, sentsLeft.shift(), pool);
+    });
+    // any leftover sentence (odd tail) goes at the end
+    while (sentsLeft.length) addSentenceExercises(seq, sentsLeft.shift(), pool);
+
+    // matching exercise lands roughly in the middle of the lesson
+    const m = itemMatch(words.length >= 4 ? words : pool);
+    if (m) seq.splice(Math.min(seq.length, Math.max(2, Math.floor(seq.length * 0.45))), 0, m);
+
     return {
       mode: 'lesson', entry, label: (lesson.review ? t('labelReview') + ': ' : '') + lesson.title,
-      unitId: unit.id, lessonId: lesson.id, words: words, items: tail
+      unitId: unit.id, lessonId: lesson.id, words: words, items: seq
     };
   }
 
@@ -378,11 +405,12 @@
       else if (item.kind === 'bank') this.renderBank(body, item, next);
       else if (item.kind === 'speak') this.renderSpeak(body, item, next);
 
-      // Autoplay: EVERY new question plays audio by itself — intro cards and
-      // autoSpeak items play the target-language stimulus, and items whose
-      // German clip would SPOIL the answer (choice EN→DE, type, gender, bank,
-      // speak-word) auto-play their prompt clip instead (autoPrompt), so no
-      // task ever opens in silence without giving the answer away.
+      // Autoplay: intro cards + autoSpeak items play the TARGET-LANGUAGE
+      // stimulus, and gender drills play the bare noun (never reveals the
+      // article). Audio is strictly target-language — English is never voiced
+      // (user decision 2026-12), so answer-spoiling items (choice EN→DE,
+      // type, bank, speak-word) open SILENTLY instead of reading the English
+      // prompt aloud.
       let autoText = null;
       if (item.kind === 'card' && item.word) autoText = wordLabel(item.word);
       else if (item.autoSpeak && item.speak) autoText = item.speak;
@@ -390,7 +418,7 @@
       if (autoText) {
         setTimeout(() => {
           const rt2 = self.current;
-          if (rt2 && rt2.session === s && s.items[rt2.idx] === item) TTS.speak(autoText, item.autoLang);
+          if (rt2 && rt2.session === s && s.items[rt2.idx] === item) TTS.speak(autoText);
         }, 300);
       }
     },
@@ -426,6 +454,9 @@
           // Umlaut/accent-free answer: accepted as a near hit, show the
           // correct spelling (English note — explanations are always English).
           html += '<p class="fb-note">' + esc(t('fbSpelling', { u: opts.userText, a: item.answer })) + '</p>';
+        } else if (opts.semantic) {
+          // Semantically-correct translation: accepted, show the usual wording.
+          html += '<p class="fb-note">' + esc(t('fbSemantic', { a: item.answer })) + '</p>';
         }
         if (opts.self) {
           html += '<p class="fb-note">' + esc(t('fbSelfGrade')) + '</p>';
@@ -581,7 +612,7 @@
       // hearType AND listenTrans both get the 🔊/🐢 replay row — for
       // listenTrans the German stimulus never spoils the English answer.
       body.innerHTML = this.promptHtml(item, item.kind === 'hearType' || isTrans) +
-        '<input class="ainput" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(isTrans ? t('phTranslate') : t('phWrite')) + '">' +
+        '<input class="ainput" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(isTrans ? t('phTranslate') : t('phWrite', { lang: langName() })) + '">' +
         (isTrans ? '' :
         '<div class="umlauts">' +
         ((window.DATA && DATA.chars) || ['ä', 'ö', 'ü', 'ß']).map(ch => '<button class="tile umlaut" data-ch="' + ch + '">' + ch + '</button>').join('') +
@@ -668,6 +699,10 @@
         // 2) small typo -> auto-accept, but mention it
         const ti = utils.typoInfo(v, item.answer);
         if (ti.typo) return pass(v, { typo: true, userText: v });
+        // 2.5) TRANSLATION LENIENCE (listenTrans): semantically correct is
+        // enough — different wording/word order/synonyms still count ("Hello,
+        // how are you?" for "Hi! How are you?"). Exactness is NOT required.
+        if (isTrans && utils.semanticNear(v, item.answer)) return pass(v, { semantic: true, userText: v });
         // 3) slight miss (one word missing / extra / misplaced) -> try again
         const nm = utils.wordNear(v.split(/\s+/), String(item.answer).split(' '));
         if (nm && tries < MAX_HINT_TRIES) {

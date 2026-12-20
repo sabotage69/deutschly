@@ -1,10 +1,13 @@
 // Deutschly UI strings — German (default) + Spanish, plus an English layer.
 // t(key, params) resolves against the ACTIVE course language (window.DATA.lang),
-// then I18N.en, then de. Explanations of rules/mistakes (FIX labels, hints,
-// typo/spelling/article notes) live ONLY in the en dict on purpose: the user
-// wants feedback explained in English while prompts stay in the target
-// language for immersion. Values may be strings ({param} placeholders) or
-// arrays (e.g. PRAISE).
+// then I18N.en, then de. TASK INSTRUCTIONS are always English (2026-12 user
+// decision): prompts/subs/placeholders telling the learner what to do ("Write
+// in German", "Translate and write in English", …) live ONLY in `en`, as do
+// all mistake/rule explanations and hints. The de/es dicts keep chrome (tabs,
+// buttons, sheets) plus target-language content like qGender drills. New
+// instruction/explanation strings go in `en` ONLY; {lang} params are filled
+// from DATA.uiNameEn. Values may be strings ({param} placeholders) or arrays
+// (e.g. PRAISE).
 (function () {
   'use strict';
 
@@ -27,7 +30,37 @@
       bankHintMissingEnd: 'Almost! ➕ \u201E{w}\u201C is still missing — just tap it in the word bank.',
       bankHintMissing: 'Almost! ➕ \u201E{w}\u201C is missing. Tap the marked word and every word after it, then rebuild the sentence with \u201E{w}\u201C.',
       bankHintExtra: 'Almost! ➖ \u201E{w}\u201C doesn\u2019t belong in the sentence — tap it to remove it.',
-      speakNoMic: 'No microphone available (or nothing was heard). No problem — listen, repeat it out loud, then mark yourself:'
+      speakNoMic: 'No microphone available (or nothing was heard). No problem — listen, repeat it out loud, then mark yourself:',
+      // Task instructions are ALWAYS English (user decision 2026-12): what the
+      // learner must do reads "Write in German", "Translate and write in
+      // English", etc. — regardless of the course language. {lang} = the
+      // target language's English name (DATA.uiNameEn). Only target-language
+      // CONTENT (the word/sentence being exercised, qGender drills) stays in
+      // the course language.
+      subChoiceEnDe: 'Choose the {lang} translation',
+      subWhatMeans: 'What does it mean?',
+      qWhatYouHear: 'What do you hear?',
+      listenSub: 'Listen and choose',
+      listenPickMeaning: 'Listen and choose the meaning',
+      qWriteWhatYouHear: 'Write what you hear',
+      subWriteInLang: 'Write in {lang}',
+      phWrite: 'Type in {lang}\u2026',
+      qListenTranslate: 'Listen and translate',
+      subTranslateEn: 'Translate and write in English',
+      phTranslate: 'Write in English\u2026',
+      qSpeak: 'Repeat!',
+      speakSubWord: 'Say the word in {lang}',
+      speakRepeatSub: 'Listen and repeat the sentence',
+      micTap: '\uD83C\uDFA4 Tap to speak',
+      micListening: 'Listening\u2026',
+      micNoCatch: 'Nothing heard \u2014 tap \uD83C\uDFA4 and try again.',
+      btnSelfGrade: 'I said it out loud \u2713',
+      qMatch: 'Match the words',
+      matchSub: 'Tap {lang} first, then English',
+      bankSub: 'Build the sentence \u2014 some words don\u2019t fit!',
+      btnCheck: 'Check',
+      cardUnderstood: 'Got it',
+      fbSemantic: 'Close in meaning \u2014 counts as correct \u2713 The usual translation is \u201E{a}\u201C'
     },
 
     de: {
@@ -81,23 +114,10 @@
       quitSub: 'Dein Fortschritt in dieser Übung geht verloren.',
       quitYes: 'Beenden', quitNo: 'Weiter üben',
 
-      // exercises (prompts stay in the course language; explanations/hints
-      // live in I18N.en so feedback is always English)
+      // exercises — task instructions live in I18N.en (always English);
+      // only target-language content/drill prompts remain here
       PRAISE: ['Sehr gut! 🎉', 'Richtig! 👍', 'Exzellent! ✨', 'Genau! 🎯', 'Starke Arbeit! 💪', 'Perfekt! 🌟'],
-      subChoiceEnDe: 'Wähle die deutsche Übersetzung',
-      subWhatMeans: 'Was bedeutet das?',
-      qWhatYouHear: 'Was hörst du?', listenSub: 'Hör zu und wähle',
-      listenPickMeaning: 'Hör zu und wähle die Bedeutung',
-      qWriteWhatYouHear: 'Schreib, was du hörst',
-      subWriteInLang: 'Schreib auf Deutsch', phWrite: 'Tippe auf Deutsch…',
-      qListenTranslate: 'Hör zu und übersetze', phTranslate: 'Übersetze ins Englische…',
-      qSpeak: 'Sprich nach!', speakSubWord: 'Sag das Wort auf Deutsch', speakRepeatSub: 'Hör zu und sprich den Satz nach',
-      micTap: '🎤 Tippen zum Sprechen', micListening: 'Ich höre zu…',
-      micNoCatch: 'Nichts verstanden — tippe 🎤 und versuch es nochmal.',
-      btnSelfGrade: 'Ich habe es laut gesagt ✓',
       qGender: 'der, die oder das …?',
-      qMatch: 'Paire die Wörter', matchSub: 'Tippe erst Deutsch, dann Englisch',
-      bankSub: 'Setze den Satz — passen nicht alle Wörter!', btnCheck: 'Prüfen', cardUnderstood: 'Verstanden',
       labelReview: 'Wiederholung',
       practiceDueLabel: 'Wiederholung ({n} fällig)',
       practiceListenLabel: 'Hören & verstehen',
@@ -150,22 +170,10 @@
       quitSub: 'Perderás el progreso de este ejercicio.',
       quitYes: 'Salir', quitNo: 'Seguir practicando',
 
-      // exercises (prompts in the course language; explanations/hints in I18N.en)
+      // exercises — task instructions live in I18N.en (always English);
+      // only target-language content/drill prompts remain here
       PRAISE: ['¡Muy bien! 🎉', '¡Correcto! 👍', '¡Excelente! ✨', '¡Exacto! 🎯', '¡Gran trabajo! 💪', '¡Perfecto! 🌟'],
-      subChoiceEnDe: 'Elige la traducción al español',
-      subWhatMeans: '¿Qué significa?',
-      qWhatYouHear: '¿Qué escuchas?', listenSub: 'Escucha y elige',
-      listenPickMeaning: 'Escucha y elige el significado',
-      qWriteWhatYouHear: 'Escribe lo que escuchas',
-      subWriteInLang: 'Escribe en español', phWrite: 'Escribe en español…',
-      qListenTranslate: 'Escucha y traduce', phTranslate: 'Traduce al inglés…',
-      qSpeak: 'Repite en voz alta!', speakSubWord: 'Di la palabra en español', speakRepeatSub: 'Escucha y repite la frase',
-      micTap: '🎤 Toca para hablar', micListening: 'Te escucho…',
-      micNoCatch: 'No te oí — toca 🎤 e inténtalo de nuevo.',
-      btnSelfGrade: 'Lo dije en voz alta ✓',
       qGender: '¿el o la …?',
-      qMatch: 'Une las palabras', matchSub: 'Toca primero español, luego inglés',
-      bankSub: 'Forma la frase — ¡algunas palabras no encajan!', btnCheck: 'Comprobar', cardUnderstood: 'Entendido',
       labelReview: 'Repaso',
       practiceDueLabel: 'Repaso ({n} pendientes)',
       practiceListenLabel: 'Escuchar y entender',

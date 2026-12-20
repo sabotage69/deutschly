@@ -130,17 +130,27 @@
           this.openSheet(entry);
         };
       });
-      // Always open the path scrolled to the current progress spot: the first
+      // Always open the path centered on the current progress spot: the first
       // unfinished lesson (right after the last completed one). Everything
-      // done → scroll to the end.
+      // done → scroll to the end. Manual centering with retries — layout can
+      // settle late in the Telegram webview (fonts/emoji), and a single early
+      // scrollIntoView can land on the wrong spot ("app not centered around
+      // the last completed lesson").
       const open = ST.firstOpenLesson();
-      requestAnimationFrame(() => {
+      const centerOn = () => {
         const target = open
           ? document.querySelector('.node[data-lesson="' + open.lesson.id + '"]')
           : null;
-        if (target) target.scrollIntoView({ block: 'center' });
-        else window.scrollTo(0, document.body.scrollHeight);
-      });
+        if (!target) { window.scrollTo(0, document.body.scrollHeight); return; }
+        const r = target.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        const y = (window.pageYOffset || document.documentElement.scrollTop || 0) +
+          r.top + r.height / 2 - vh / 2;
+        window.scrollTo(0, Math.max(0, y));
+      };
+      requestAnimationFrame(centerOn);
+      setTimeout(centerOn, 80);
+      setTimeout(centerOn, 350);
     },
 
     openSheet(entry) {

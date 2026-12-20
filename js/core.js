@@ -146,6 +146,86 @@
     }
     return null; // more than one word off -> a real mistake
   }
+  // ---------- semantic (meaning-level) matching for translations ----------
+  // Translation tasks accept SEMANTICALLY correct answers, not just exact
+  // ones: "Hello, how are you?" ~ "Hi! How are you?". Token overlap with
+  // per-token typo tolerance + synonym groups + contraction expansion + light
+  // suffix stripping; a few whole-phrase equivalences for short answers.
+  const EN_SYN_GROUPS = [
+    ['hi', 'hello'],
+    ['thanks', 'thank', 'thanx'],
+    ['yes', 'yeah'],
+    ['no', 'nope'],
+    ['bye', 'goodbye'],
+    ['fine', 'good', 'okay', 'ok', 'alright'],
+    ['sorry', 'apologies']
+  ];
+  const EN_SYN_ID = {};
+  EN_SYN_GROUPS.forEach((g, gi) => g.forEach(w => { EN_SYN_ID[w] = 'g' + gi; }));
+  const EN_FUNC = new Set(['the', 'a', 'an', 'is', 'are', 'am', 'was', 'were', 'be', 'been',
+    'to', 'of', 'and', 'or', 'in', 'on', 'at', 'it', 'its', 'this', 'that', 'these', 'those',
+    'my', 'your', 'his', 'her', 'their', 'our', 'i', 'you', 'he', 'she', 'we', 'they',
+    'me', 'him', 'us', 'them', 'do', 'does', 'did', 'done', 'have', 'has', 'had',
+    'so', 'too', 'very', 'also', 'from', 'with', 'for', 'what', 'where', 'when', 'how',
+    'who', 'why', 'there', 'here', 'up', 'down', 'out', 'off', 'then', 'than', 'just', 'now']);
+  const EN_PHRASE_EQ = [
+    ['and you', ['what about you', 'how about you']],
+    ['no problem', ['no worries', 'that is okay', 'its okay', 'no issues']]
+  ];
+  function _semExpand(s) {
+    return String(s).replace(/[\u2018\u2019]/g, "'")
+      .replace(/(\w)'m\b/g, '$1 am').replace(/(\w)'re\b/g, '$1 are')
+      .replace(/(\w)'s\b/g, '$1 is').replace(/(\w)'ll\b/g, '$1 will')
+      .replace(/(\w)'ve\b/g, '$1 have');
+  }
+  function _semStem(w) {
+    for (const suf of ['ing', 'es', 'ed', 's']) {
+      if (w.endsWith(suf) && w.length - suf.length >= 3) return w.slice(0, w.length - suf.length);
+    }
+    return w;
+  }
+  function _semTol(w) { return w.length <= 3 ? 1 : w.length <= 7 ? 2 : 3; }
+  function _semMatch(a, u) {
+    // same synonym group -> always equal; otherwise small edit distance
+    if (EN_SYN_ID[a] && EN_SYN_ID[a] === EN_SYN_ID[u]) return 0;
+    const tol = _semTol(a);
+    let d = osaDist(a, u);
+    if (d > tol) { const ds = osaDist(_semStem(a), _semStem(u)); if (ds < d) d = ds; }
+    return d <= tol ? d : Infinity;
+  }
+  function semanticNear(userText, answerText) {
+    const norm = s => normDe(_semExpand(s));
+    const au = norm(answerText), uu = norm(userText);
+    if (!au || !uu) return false;
+    // whole-phrase equivalences for short answers
+    for (const [main, alts] of EN_PHRASE_EQ) {
+      if (au === main && alts.indexOf(uu) >= 0) return true;
+      if (uu === main && alts.indexOf(au) >= 0) return true;
+    }
+    const a = au.split(/\s+/), u = uu.split(/\s+/);
+    if (!a.length || !u.length) return false;
+    const used = new Array(u.length).fill(false);
+    let matched = 0;
+    for (const atok of a) {
+      let bestI = -1, bestD = Infinity;
+      for (let i = 0; i < u.length; i++) {
+        if (used[i]) continue;
+        const d = _semMatch(atok, u[i]);
+        if (d < bestD) { bestD = d; bestI = i; }
+      }
+      if (bestI >= 0 && bestD < Infinity) { used[bestI] = true; matched++; }
+    }
+    if (matched / a.length < 0.7) return false;
+    // leftover user words: at most ONE non-function word may be extra
+    let extraContent = 0;
+    for (let i = 0; i < u.length; i++) {
+      if (used[i]) continue;
+      const w = u[i];
+      if (!EN_FUNC.has(w) && !EN_FUNC.has(_semStem(w))) extraContent++;
+    }
+    return extraContent <= 1;
+  }
+
   function fmtMin(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -215,6 +295,31 @@
     // lessons
     isDone(id) { return !!this.state.lessons[id]; },
     completeLesson(id) { this.state.lessons[id] = { ts: Date.now() }; },
+    // Retroactive fix for the "a completed repetition solves its whole unit"
+    // rule: review lessons completed BEFORE that rule existed only marked
+    // themselves done. Backfill on every boot (idempotent + cheap): any
+    // completed review lesson also marks its unit's other lessons done.
+    migrateReviewUnits() {
+      let changed = false;
+      for (const lang in (window.COURSES || {})) {
+        const course = window.COURSES[lang];
+        for (const u of (course.units || [])) {
+          for (const l of (u.lessons || [])) {
+            if (!l.review) continue;
+            const rec = this.state.lessons[l.id];
+            if (!rec) continue;
+            for (const pl of u.lessons) {
+              if (!this.state.lessons[pl.id]) {
+                this.state.lessons[pl.id] = { ts: rec.ts };
+                changed = true;
+              }
+            }
+          }
+        }
+      }
+      if (changed) this.save();
+      return changed;
+    },
     firstOpenLesson() {
       for (const entry of window.LESSON_ORDER) {
         if (!this.isDone(entry.lesson.id)) return entry;
@@ -398,7 +503,7 @@
   };
 
   window.$ = $; window.$all = $all;
-  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, normEq, stripAccents, fmtMin, osaDist, typoInfo, wordNear };
+  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, normEq, stripAccents, fmtMin, osaDist, typoInfo, wordNear, semanticNear };
   window.ST = ST;
   window.TTS = TTS;
 })();

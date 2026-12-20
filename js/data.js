@@ -6,6 +6,7 @@ window.COURSES = window.COURSES || {};
 window.COURSES.de = {
   lang: 'de',
   uiName: 'Deutsch',
+  uiNameEn: 'German',        // English name used in task instructions ("Write in German")
   srsPrefix: '',            // German SRS keys are stored unprefixed (legacy data)
   speechLang: 'de-DE',      // Web Speech fallback locale
   articles: ['der', 'die', 'das'],

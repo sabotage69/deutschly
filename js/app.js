@@ -15,6 +15,9 @@
     boot() {
       ST.load();
       applyCourse(ST.state.lang || 'de'); // activate saved course before first render
+      // Retroactively apply the "completed repetition solves its unit" rule to
+      // review lessons finished BEFORE that rule existed (idempotent).
+      ST.migrateReviewUnits();
       TTS.init();
       this.initTelegram();
 
@@ -31,6 +34,7 @@
         if (adopted) {
           ST.load(); // reload merged state from localStorage (cloudLoad wrote it)
           applyCourse(ST.state.lang || 'de');
+          ST.migrateReviewUnits(); // adopted state may predate the review-solves-unit rule
           SCR.show(SCR.tab);
           SCR.toast(t('toastCloudLoaded'));
         }

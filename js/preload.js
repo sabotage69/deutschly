@@ -31,6 +31,9 @@
         if (item.kind === 'card' && item.word) {
           add((item.word.art ? item.word.art + ' ' : '') + item.word.de);
         }
+        // Word-bank tiles: every tile word must be preloaded so tapping a
+        // tile to build the sentence plays its sound with ZERO delay.
+        if (item.tokens) for (const tok of item.tokens) add(tok);
         add(item.speak);
         add(item.autoPrompt);
         add(item.feedbackSpeak);

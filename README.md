@@ -16,9 +16,9 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Leagues / leaderboard | ✅ weekly XP league (opponents simulated & labeled as such) |
 | Spaced repetition review | ✅ SM-2-lite scheduling per language, "Wiederholung / Repaso" shows due words |
 | Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, **listen & translate whole sentences** (hear the target sentence → type the English), **speaking exercises** (say a word from its English meaning, or repeat a sentence — graded with Web Speech recognition, with a listen-and-repeat self-grade fallback when no mic is available), word bank (with 2–3 extra words that don't fit — you decide which tiles belong; **drag placed tiles to reorder** instead of rebuilding), match pairs, article gender (der/die/das · el/la), intro cards |
-| Forgiving grading | ✅ small typos are auto-accepted (and mentioned); **umlaut-free spellings** ("grun" for "grün") count as near hits and show the correct spelling; **spoken numbers match both ways** ("25" ≡ "fünfundzwanzig" ≡ "veinticinco" — speech recognition digits/words are normalized before grading); German nouns asked in type exercises expect their article — writing it without gets a hint showing the article and asks you to rewrite; a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong. All explanations & hints are in **English**, prompts stay in the learning language |
-| Autoplay audio | ✅ every new question plays its clip automatically — intro cards speak the word, listening/dictation/sentence-repeat exercises start their audio by themselves; 🔊 replays on demand and 🐢 plays it back **slower** (exercises whose clip would spoil the answer stay silent until you answer) |
-| Progress that remembers where you are | ✅ the learning path always opens scrolled to your next unfinished lesson; finishing a **repetition/review lesson marks every lesson of that unit as solved** |
+| Forgiving grading | ✅ small typos are auto-accepted (and mentioned); **umlaut-free spellings** ("grun" for "grün") count as near hits and show the correct spelling; **spoken numbers match both ways** ("25" ≡ "fünfundzwanzig" ≡ "veinticinco" — speech recognition digits/words are normalized before grading); **translation tasks accept semantic correctness** — "Hello, how are you?" passes for "Hi! How are you?" (synonyms, contractions, word order and extra function words are fine; exact wording is NOT required); German nouns asked in type exercises expect their article — writing it without gets a hint showing the article and asks you to rewrite; a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong. All task instructions, explanations & hints are in **English**; exercise content stays in the learning language |
+| Autoplay audio | ✅ intro cards and listening/dictation/sentence-repeat exercises start their clip automatically — **audio is strictly target-language, never English**; 🔊 replays on demand and 🐢 plays it back **slower** (exercises whose clip would spoil the answer stay silent until you answer); every word-bank tile speaks its word the instant you tap it (all tiles are preloaded as blobs) |
+| Progress that remembers where you are | ✅ the learning path always opens **centered on your next unfinished lesson** (right after the last completed one); finishing a **repetition/review lesson marks every lesson of that unit as solved** — including repetition lessons you completed before this rule existed (backfilled automatically on startup) |
 | Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
 | Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"** (Qwen voice design). Spanish: pre-rendered with **"María"** (designed native-Spanish Qwen voice-design voice — same pipeline as Greta) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
 | Profile & stats | ✅ streak, XP, words learned (per language), accuracy, league rank |
@@ -80,12 +80,12 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 
 All speech you hear is pre-rendered locally with Voicebox profiles running on your GPU:
 
-- **Greta** — designed native-German voice (Qwen voice-design engine) for all German clips and the English feedback clips.
+- **Greta** — designed native-German voice (Qwen voice-design engine) for all German clips (target language only — nothing is ever voiced in English).
 - **María** — designed native-Spanish voice (same Qwen voice-design engine as Greta) for all Spanish clips.
 
 ```
 deutschly/
-├── audio/               # MP3 clips (~1578 for both courses)
+├── audio/               # MP3 clips (~1812 for both courses, target languages only)
 ├── js/audio-map.js      # normalized-text -> audio file mapping (generated)
 └── tools/
     ├── extract_texts.js # pulls every spoken text out of js/data.js + js/data-es.js (node)
@@ -106,7 +106,7 @@ The in-app speed slider adjusts playback rate of the clips (Web Speech fallback 
 
 ## How the learning model works
 
-- **Lessons** introduce words with an audio card (audio autoplays), then drill them with up to 10 exercise types — including whole-sentence listening translation and speaking practice. A lesson takes ~3–5 minutes.
+- **Lessons** introduce words with an audio card (audio autoplays) and use them in a sentence **immediately** — every second word, the lesson's sentences go into play (word bank → listen & translate → say it), instead of drilling all words first and saving sentences for the end. A lesson takes ~3–5 minutes.
 - **No lives, no locks**: every unit and lesson is open from the start and wrong answers never block you — learn as much as you want, whenever you want.
 - **Spaced repetition**: every graded word is tracked (SM-2-lite: ease factor, intervals). The **Üben → Wiederholung** tab shows exactly the words that are due today; missed words come back after 20 minutes.
 - **Streak**: any lesson or practice session with XP keeps the daily streak alive.
@@ -164,7 +164,7 @@ deutschly/
 ├── js/
 │   ├── data.js         # German course content + course registry (applyCourse)
 │   ├── data-es.js      # Spanish course content (mirrors the German units)
-│   ├── i18n.js         # UI strings (de/es prompts + English explanation layer) — t(key, params)
+│   ├── i18n.js         # UI strings — task instructions + explanations in English (en layer), chrome/content in de/es — t(key, params)
 │   ├── core.js         # state, storage, streaks, XP, SRS, TTS (language-aware)
 │   ├── preload.js      # lazy audio preloader: lesson clips ready before you tap 🔊
 │   ├── exercises.js    # session builder + 10 exercise types (incl. listen-trans & speak) + grading
