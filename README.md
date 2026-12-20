@@ -15,9 +15,9 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Daily streak 🔥 | ✅ with best-streak tracking |
 | Leagues / leaderboard | ✅ weekly XP league (opponents simulated & labeled as such) |
 | Spaced repetition review | ✅ SM-2-lite scheduling per language, "Wiederholung / Repaso" shows due words |
-| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, word bank (with 2–3 extra words that don't fit — you decide which tiles belong), match pairs, article gender (der/die/das · el/la), intro cards |
-| Forgiving grading | ✅ small typos are auto-accepted (and mentioned); a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong |
-| Manual audio | ✅ exercises open silently — every clip plays on demand via the 🔊 button (and as feedback after a wrong answer), so nothing starts playing on its own |
+| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, **listen & translate whole sentences** (hear the target sentence → type the English), **speaking exercises** (say a word from its English meaning, or repeat a sentence — graded with Web Speech recognition, with a listen-and-repeat self-grade fallback when no mic is available), word bank (with 2–3 extra words that don't fit — you decide which tiles belong), match pairs, article gender (der/die/das · el/la), intro cards |
+| Forgiving grading | ✅ small typos are auto-accepted (and mentioned); **umlaut-free spellings** ("grun" for "grün") count as near hits and show the correct spelling; German nouns asked in type exercises expect their article — writing it without gets a hint showing the article and asks you to rewrite; a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong. All explanations & hints are in **English**, prompts stay in the learning language |
+| Autoplay audio | ✅ every new question plays its clip automatically — intro cards speak the word, listening/dictation/sentence-repeat exercises start their audio by themselves; 🔊 replays on demand (exercises whose clip would spoil the answer stay silent until you answer) |
 | Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
 | Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"** (Qwen voice design). Spanish: pre-rendered with **"María"** (designed native-Spanish Qwen voice-design voice — same pipeline as Greta) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
 | Profile & stats | ✅ streak, XP, words learned (per language), accuracy, league rank |
@@ -105,7 +105,7 @@ The in-app speed slider adjusts playback rate of the clips (Web Speech fallback 
 
 ## How the learning model works
 
-- **Lessons** introduce words with an audio card, then drill them with 6 exercise types. A lesson takes ~2–4 minutes.
+- **Lessons** introduce words with an audio card (audio autoplays), then drill them with up to 10 exercise types — including whole-sentence listening translation and speaking practice. A lesson takes ~3–5 minutes.
 - **No lives, no locks**: every unit and lesson is open from the start and wrong answers never block you — learn as much as you want, whenever you want.
 - **Spaced repetition**: every graded word is tracked (SM-2-lite: ease factor, intervals). The **Üben → Wiederholung** tab shows exactly the words that are due today; missed words come back after 20 minutes.
 - **Streak**: any lesson or practice session with XP keeps the daily streak alive.
@@ -159,10 +159,10 @@ deutschly/
 ├── js/
 │   ├── data.js         # German course content + course registry (applyCourse)
 │   ├── data-es.js      # Spanish course content (mirrors the German units)
-│   ├── i18n.js         # UI strings (de/es) — t(key, params)
+│   ├── i18n.js         # UI strings (de/es prompts + English explanation layer) — t(key, params)
 │   ├── core.js         # state, storage, streaks, XP, SRS, TTS (language-aware)
 │   ├── preload.js      # lazy audio preloader: lesson clips ready before you tap 🔊
-│   ├── exercises.js    # session builder + 7 exercise types + grading
+│   ├── exercises.js    # session builder + 10 exercise types (incl. listen-trans & speak) + grading
 │   ├── screens.js      # path (+ language switch), train, league, profile, settings, results
 │   └── app.js          # boot, Telegram glue, cloud sync, session flow, setLang
 └── bot/

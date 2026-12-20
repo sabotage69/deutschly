@@ -48,10 +48,54 @@
     return { kind: 'listen', prompt: t('listenPickMeaning'), sub: '', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: w.en, autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
   function itemHearType(w) {
-    return { kind: 'hearType', prompt: t('qWriteWhatYouHear'), sub: '', answer: w.de, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
+    // Dictation: the audio says the FULL label ("der Apfel"), so the expected
+    // writing includes the article for German nouns (same rule as itemType).
+    const ax = articleExpect(w);
+    return { kind: 'hearType', prompt: t('qWriteWhatYouHear'), sub: '', answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
+  }
+  // Listening: hear a WHOLE sentence in the target language, type its
+  // English translation. Audio autoplays; grading uses the same tolerance
+  // pipeline as typed answers (exact / spelling fold / typo / near hints).
+  function itemListenTrans(s) {
+    return { kind: 'listenTrans', prompt: t('qListenTranslate'), sub: '', answer: s.en, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
+  }
+  // Speaking exercises (Web Speech recognition):
+  //  mode 'word'   — prompt is the English meaning, learner SAYS the target word.
+  //  mode 'repeat' — the target sentence is shown + played, learner repeats it.
+  function itemSpeakWord(w) {
+    return { kind: 'speak', mode: 'word', prompt: w.en, sub: t('speakSubWord'), answer: w.de, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+  }
+  function itemSpeakSent(s) {
+    return { kind: 'speak', mode: 'repeat', prompt: t('qSpeak'), sub: t('speakRepeatSub'), answer: s.de, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
+  }
+  // Sentences from the units the given words belong to (for practice modes).
+  function sentencesFromWords(words) {
+    const out = [], seenUnit = new Set();
+    for (const w of words || []) {
+      const ref = window.WORD_INDEX[w.de];
+      if (ref && ref.unit && !seenUnit.has(ref.unit.id)) { seenUnit.add(ref.unit.id); }
+    }
+    for (const u of ((window.DATA && DATA.units) || [])) {
+      if (!seenUnit.has(u.id)) continue;
+      for (const l of u.lessons) if (l.sentences) out.push(...l.sentences);
+    }
+    return utils.shuffle(out);
   }
   function itemType(w) {
-    return { kind: 'type', prompt: w.en, sub: t('subWriteInLang'), answer: w.de, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+    // German nouns are expected WITH their article (der/die/das …): writing
+    // just the noun gets a hint showing the article and asks for a rewrite.
+    const ax = articleExpect(w);
+    return { kind: 'type', prompt: w.en, sub: t('subWriteInLang'), answer: ax ? wordLabel(w) : w.de, bareAnswer: ax ? ax.bare : null, artInfo: ax, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
+  }
+  // German-only: type exercises expect the article for nouns that have one.
+  function articleExpect(w) {
+    return ((window.DATA && DATA.lang) === 'de' && w.art) ? { art: w.art, bare: w.de } : null;
+  }
+  const ART_WORDS = ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'kein', 'keine'];
+  function stripLeadingArticle(s) {
+    const toks = String(s).trim().split(/\s+/);
+    if (toks.length > 1 && ART_WORDS.indexOf(utils.normDe(toks[0])) >= 0) return toks.slice(1).join(' ');
+    return String(s).trim();
   }
   function itemGender(w) {
     const arts = (window.DATA && DATA.articles) || ['der', 'die', 'das'];
@@ -127,7 +171,12 @@
     });
     const m = itemMatch(words.length >= 4 ? words : pool);
     if (m) graded.splice(Math.min(3, graded.length), 0, m);
-    for (const s of sentences) { const b = itemBank(s, pool); if (b) graded.push(b); }
+    for (const s of sentences) {
+      const b = itemBank(s, pool); if (b) graded.push(b);
+      // whole-sentence listening (hear German -> type English) + speaking practice
+      const lt = itemListenTrans(s); if (lt) graded.push(lt);
+      const sp = itemSpeakSent(s); if (sp) graded.push(sp);
+    }
 
     const head = items.length ? items : [];
     const tail = head.concat(utils.shuffle(graded));
@@ -171,6 +220,11 @@
         const it = (i % 3 === 2) ? itemHearType(w) : itemListen(w, pool, i % 3 === 1 ? 'de' : 'en');
         if (it) items.push(it);
       });
+      // whole-sentence listening: hear a sentence from the learned units,
+      // type its English translation
+      sentencesFromWords(words).slice(0, 4).forEach(s => {
+        const it = itemListenTrans(s); if (it) items.push(it);
+      });
     } else {
       words.forEach((w, i) => {
         const k = i % 5;
@@ -184,6 +238,14 @@
       });
       const m = itemMatch(words);
       if (m) items.splice(Math.min(3, items.length), 0, m);
+      if (kind === 'all') {
+        // speaking practice: say a couple of words + repeat one full sentence
+        utils.shuffle(words).slice(0, 2).forEach(w => {
+          const it = itemSpeakWord(w); if (it) items.push(it);
+        });
+        const sents = sentencesFromWords(words);
+        if (sents.length) { const sp = itemSpeakSent(sents[0]); if (sp) items.push(sp); }
+      }
       if (kind === 'due' && items.length < 4) {
         // fallback: nothing due but session requested
         return null;
@@ -260,10 +322,26 @@
       if (item.kind === 'card') this.renderCard(body, item, next);
       else if (item.kind === 'choice') this.renderChoice(body, item, next);
       else if (item.kind === 'listen') this.renderListen(body, item, next);
-      else if (item.kind === 'type' || item.kind === 'hearType') this.renderType(body, item, next);
+      else if (item.kind === 'type' || item.kind === 'hearType' || item.kind === 'listenTrans') this.renderType(body, item, next);
       else if (item.kind === 'gender') this.renderGender(body, item, next);
       else if (item.kind === 'match') this.renderMatch(body, item, next);
       else if (item.kind === 'bank') this.renderBank(body, item, next);
+      else if (item.kind === 'speak') this.renderSpeak(body, item, next);
+
+      // Autoplay: whenever a new question opens, its audio plays by itself —
+      // intro cards speak the word, and every item flagged autoSpeak (the
+      // stimulus clips: listening exercises, dictation, sentence repeats).
+      // Items whose clip would SPOIL the answer (choice EN→DE, type, bank,
+      // gender, speak-word) stay silent until 🔊 / grading.
+      let autoText = null;
+      if (item.kind === 'card' && item.word) autoText = wordLabel(item.word);
+      else if (item.autoSpeak && item.speak) autoText = item.speak;
+      if (autoText) {
+        setTimeout(() => {
+          const rt2 = self.current;
+          if (rt2 && rt2.session === s && s.items[rt2.idx] === item) TTS.speak(autoText);
+        }, 300);
+      }
     },
 
     // ----- graders -----
@@ -293,6 +371,13 @@
         if (opts.typo && opts.userText) {
           // Mention the typo so the learner sees what happened — it still counts.
           html += '<p class="fb-note">' + esc(t('fbTypo', { u: opts.userText, a: item.answer })) + '</p>';
+        } else if (opts.spelling && opts.userText) {
+          // Umlaut/accent-free answer: accepted as a near hit, show the
+          // correct spelling (English note — explanations are always English).
+          html += '<p class="fb-note">' + esc(t('fbSpelling', { u: opts.userText, a: item.answer })) + '</p>';
+        }
+        if (opts.self) {
+          html += '<p class="fb-note">' + esc(t('fbSelfGrade')) + '</p>';
         } else if (opts.retryFixed) {
           html += '<p class="fb-note">' + esc(t('fbRetryFixed')) + '</p>';
         }
@@ -301,6 +386,9 @@
         if (item.kind === 'bank') ans = item.answer;
         if (item.kind === 'gender') ans = item.answer + ' ' + item.word;
         html += '<h3>' + esc(fixLabel()) + '</h3><p>' + esc(ans) + '</p>';
+        if (opts.heard) {
+          html += '<p class="fb-note">' + esc(t('fbHeard', { u: opts.heard })) + '</p>';
+        }
       }
       html += '<button class="btn ' + (ok ? 'btn-green' : 'btn-red') + ' fb-continue">' + esc(t('btnContinue')) + '</button>';
       fb.innerHTML = html;
@@ -344,8 +432,8 @@
     wireSpeak(body, item) {
       const b = $('#q-speak', body);
       if (b) b.onclick = () => TTS.speak(item.speak);
-      // No autoplay: audio only plays when the learner taps 🔊 (or as
-      // feedback after a wrong answer). Opening an exercise stays silent.
+      // Autoplay is handled centrally in render() for cards + autoSpeak items;
+      // this only wires the manual 🔊 replay button.
     },
 
     renderCard(body, item, next) {
@@ -432,12 +520,14 @@
 
     renderType(body, item, next) {
       const self = this;
+      const isTrans = item.kind === 'listenTrans';
       body.innerHTML = this.promptHtml(item, item.kind === 'hearType') +
-        '<input class="ainput" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite')) + '">' +
+        '<input class="ainput" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(isTrans ? t('phTranslate') : t('phWrite')) + '">' +
+        (isTrans ? '' :
         '<div class="umlauts">' +
         ((window.DATA && DATA.chars) || ['ä', 'ö', 'ü', 'ß']).map(ch => '<button class="tile umlaut" data-ch="' + ch + '">' + ch + '</button>').join('') +
         '<button class="tile umlaut" data-ch="⌫">⌫</button>' +
-        '</div>' +
+        '</div>') +
         '<div class="retry-box" id="retry" hidden></div>' +
         '<button class="btn btn-green" id="check" style="margin-top:16px">' + esc(t('btnCheck')) + '</button>';
       this.wireSpeak(body, item);
@@ -479,11 +569,46 @@
         if (body.dataset.locked) return;
         const v = input.value.trim();
         if (!v) return;
+        const hint = (text) => {
+          tries++;
+          SFX.play('near');
+          input.classList.add('input-warn');
+          retryBox.innerHTML = '<div class="retry-hint">' + text + '</div>';
+          retryBox.hidden = false;
+          input.focus();
+        };
+        // 0a) German noun written WITHOUT its article -> accept as a near hit,
+        // show the correct article and ask for a rewrite with it. (Tolerates
+        // umlaut-expansion slips too: "fruehstuck" still counts as "the noun,
+        // just missing the article".)
+        if (item.artInfo && tries < MAX_HINT_TRIES &&
+            ART_WORDS.indexOf(utils.normDe(v.split(/\s+/)[0])) < 0 &&
+            (utils.normEq(v, item.bareAnswer) || utils.typoInfo(v, item.bareAnswer).typo)) {
+          hint(esc(t('hintArticle', { a: esc(item.answer) })));
+          return;
+        }
+        // 0b) wrong article in front of the right noun ("den Apfel" for "der
+        // Apfel") -> show the correct form and ask for a rewrite. (Without
+        // this, the typo tolerance below could wave a wrong article through.)
+        if (item.artInfo && tries < MAX_HINT_TRIES) {
+          const toks = v.split(/\s+/);
+          if (toks.length > 1 && ART_WORDS.indexOf(utils.normDe(toks[0])) >= 0 &&
+              utils.normEq(toks.slice(1).join(' '), item.bareAnswer) &&
+              utils.normDe(toks[0]) !== utils.normDe(item.artInfo.art)) {
+            hint(esc(t('hintWrongArt', { a: esc(item.answer) })));
+            return;
+          }
+        }
         // 1) exact (case/punctuation/umlaut-spelling insensitive)
         if (utils.normEq(v, item.answer)) return pass(v, {});
+        // 1.5) umlaut/accent-free near hit ("grun" for "grün", "strasse" for
+        // "straße") -> accept as correct, but show the right spelling.
+        if (utils.stripAccents(v) === utils.stripAccents(String(item.answer))) {
+          return pass(v, { spelling: true, userText: v });
+        }
         // 2) small typo -> auto-accept, but mention it
-        const t = utils.typoInfo(v, item.answer);
-        if (t.typo) return pass(v, { typo: true, userText: v });
+        const ti = utils.typoInfo(v, item.answer);
+        if (ti.typo) return pass(v, { typo: true, userText: v });
         // 3) slight miss (one word missing / extra / misplaced) -> try again
         const nm = utils.wordNear(v.split(/\s+/), String(item.answer).split(' '));
         if (nm && tries < MAX_HINT_TRIES) {
@@ -501,6 +626,140 @@
 
       $('#check', body).onclick = check;
       input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    },
+
+    // ----- speaking exercises (Web Speech recognition) -----
+    // mode 'word':   English prompt -> learner says the target word.
+    // mode 'repeat': target sentence shown + played -> learner repeats it.
+    // Grading mirrors renderType (exact / umlaut-fold / relaxed typo / near
+    // hints, spoken leading article tolerated). If recognition is missing,
+    // denied or hears nothing, fall back to listen-and-repeat self-grading.
+    renderSpeak(body, item, next) {
+      const self = this;
+      const repeat = item.mode === 'repeat';
+      let h = '';
+      if (repeat) {
+        h += '<div class="q">' + esc(item.prompt) + '</div>' +
+          '<div class="q-sub">' + esc(item.sub || '') + '</div>' +
+          '<div class="speak-target">' + esc(item.answer) + '</div>' +
+          '<button class="speak-btn" id="q-speak" aria-label="Abspielen">🔊</button>';
+      } else {
+        h += this.promptHtml(item, false); // no 🔊 here: the clip would give away the answer
+      }
+      h += '<div class="speak-zone">' +
+        '<button class="mic-btn" id="mic" aria-label="Sprechen">🎤</button>' +
+        '<div class="mic-status" id="micStatus">' + esc(t('micTap')) + '</div>' +
+        '<div class="mic-heard" id="micHeard"></div>' +
+        '</div>' +
+        '<div class="retry-box" id="retry" hidden></div>';
+      body.innerHTML = h;
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micBtn = $('#mic', body), statusEl = $('#micStatus', body),
+        heardEl = $('#micHeard', body), retryBox = $('#retry', body);
+      if (repeat) { const b = $('#q-speak', body); if (b) b.onclick = () => TTS.speak(item.speak); }
+
+      let finished = false, tries = 0, noCatch = 0, rec = null;
+
+      const unlockMic = () => {
+        finished = true;
+        body.dataset.locked = '1';
+        micBtn.classList.remove('recording');
+        micBtn.disabled = true;
+      };
+      const finishOk = opts => { unlockMic(); setTimeout(() => self.grade(true, item.wordKey || null, opts || {}), 300); };
+      const finishBad = heard => { unlockMic(); setTimeout(() => self.grade(false, item.wordKey || null, { heard: heard }), 300); };
+
+      const selfFallback = () => {
+        if (finished) return;
+        finished = true;
+        micBtn.classList.remove('recording');
+        micBtn.disabled = true;
+        statusEl.textContent = '';
+        retryBox.innerHTML = '<div class="retry-hint">' + esc(t('speakNoMic')) + '</div>' +
+          '<button class="btn btn-green" id="selfgrade" style="margin-top:10px;width:100%">' + esc(t('btnSelfGrade')) + '</button>';
+        retryBox.hidden = false;
+        $('#selfgrade', retryBox).onclick = () => {
+          if (body.dataset.locked) return;
+          body.dataset.locked = '1';
+          setTimeout(() => self.grade(true, item.wordKey || null, { self: true }), 250);
+        };
+      };
+
+      const gradeSpoken = txt => {
+        if (finished) return;
+        const target = String(item.answer);
+        const trimmed = txt.trim();
+        const stripped = stripLeadingArticle(trimmed); // "der Apfel" ~ "Apfel"
+        const variants = stripped !== trimmed ? [stripped, trimmed] : [trimmed];
+        heardEl.classList.add('heard-ok');
+        for (const c of variants) if (utils.normEq(c, target)) return finishOk({});
+        for (const c of variants) {
+          if (utils.stripAccents(c) === utils.stripAccents(target)) return finishOk({ spelling: true, userText: trimmed });
+        }
+        // relaxed typo tolerance — recognition adds noise on top of typos
+        let best = null;
+        for (const c of variants) { const ti = utils.typoInfo(c, target); if (!best || ti.dist < best.dist) best = ti; }
+        if (best && best.dist <= best.tol + 1) return finishOk({ typo: true, userText: trimmed });
+        // misheard? give the mic another go (up to MAX_HINT_TRIES), then fail
+        if (tries < MAX_HINT_TRIES) {
+          tries++;
+          SFX.play('near');
+          statusEl.textContent = t('micNoCatch');
+          const nm = utils.wordNear(variants[0].split(/\s+/), target.split(' '));
+          if (nm) { retryBox.innerHTML = self.nearHintHtml(nm, variants[0].split(/\s+/)); retryBox.hidden = false; }
+          return;
+        }
+        finishBad(trimmed);
+      };
+
+      const startRec = () => {
+        if (finished || body.dataset.locked) return;
+        if (!SR) { selfFallback(); return; }
+        TTS.stop(); // never listen while a clip is still playing
+        try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
+        heardEl.textContent = '';
+        heardEl.classList.remove('heard-ok');
+        retryBox.hidden = true;
+        statusEl.textContent = t('micListening');
+        micBtn.classList.add('recording');
+        let finalTxt = '';
+        let recObj;
+        try { recObj = new SR(); } catch (e) { micBtn.classList.remove('recording'); selfFallback(); return; }
+        rec = recObj;
+        recObj.lang = (window.DATA && DATA.speechLang) || 'de-DE';
+        recObj.interimResults = true;
+        recObj.maxAlternatives = 1;
+        recObj.continuous = false;
+        recObj.onresult = ev => {
+          let interim = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const r = ev.results[i];
+            if (r.isFinal) finalTxt += r[0].transcript + ' ';
+            else interim += r[0].transcript;
+          }
+          heardEl.textContent = (finalTxt + interim).trim();
+        };
+        recObj.onerror = ev => {
+          micBtn.classList.remove('recording');
+          if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) selfFallback();
+        };
+        recObj.onend = () => {
+          micBtn.classList.remove('recording');
+          if (finished) return;
+          const txt = (finalTxt || heardEl.textContent || '').trim();
+          if (!txt) {
+            noCatch++;
+            if (noCatch >= 2) selfFallback();
+            else statusEl.textContent = t('micNoCatch');
+            return;
+          }
+          gradeSpoken(txt);
+        };
+        try { recObj.start(); } catch (e) { micBtn.classList.remove('recording'); selfFallback(); }
+      };
+
+      micBtn.onclick = startRec;
     },
 
     renderGender(body, item, next) {

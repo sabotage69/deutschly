@@ -54,6 +54,19 @@
   }
   function normEq(a, b) { return normDe(a) === normDe(b); }
 
+  // Diacritic-FOLDING normalization: umlauts/accents collapse to their base
+  // letter (ä→a, ö→o, ü→u, ß→ss). Used for "near hit" spelling tolerance:
+  // an answer written without umlauts ("grun" for "grün") matches the folded
+  // form and is accepted with a note showing the correct spelling.
+  function stripAccents(s) {
+    return String(s).toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss')
+      .replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u')
+      .replace(/[.,!?;:„“”'´`–—¿¡]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+
   // Optimal String Alignment distance (Damerau-Levenshtein: transpositions
   // count as one edit). Used to auto-accept small typos.
   function osaDist(a, b) {
@@ -347,7 +360,7 @@
   };
 
   window.$ = $; window.$all = $all;
-  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, normEq, fmtMin, osaDist, typoInfo, wordNear };
+  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, normEq, stripAccents, fmtMin, osaDist, typoInfo, wordNear };
   window.ST = ST;
   window.TTS = TTS;
 })();

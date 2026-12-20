@@ -1,10 +1,35 @@
-// Deutschly UI strings — German (default) + Spanish. t(key, params) resolves
-// against the ACTIVE course language (window.DATA.lang), falling back to de.
-// Values may be strings (with {param} placeholders) or arrays (e.g. PRAISE).
+// Deutschly UI strings — German (default) + Spanish, plus an English layer.
+// t(key, params) resolves against the ACTIVE course language (window.DATA.lang),
+// then I18N.en, then de. Explanations of rules/mistakes (FIX labels, hints,
+// typo/spelling/article notes) live ONLY in the en dict on purpose: the user
+// wants feedback explained in English while prompts stay in the target
+// language for immersion. Values may be strings ({param} placeholders) or
+// arrays (e.g. PRAISE).
 (function () {
   'use strict';
 
   window.I18N = {
+    // English explanation layer — mistake/rule feedback, always English.
+    en: {
+      FIX: ['The correct answer is:', 'Almost! The answer is:', 'The solution:'],
+      fbTypo: 'Typo spotted: \u201E{u}\u201C \u2192 \u201E{a}\u201C — still counts as correct ✓',
+      fbSpelling: 'Near hit! The correct spelling is \u201E{a}\u201C (umlauts/accents) — counted as correct ✓',
+      fbRetryFixed: 'You corrected it yourself after the hint — well done! 💪',
+      fbSelfGrade: 'Self-graded — saying it out loud still counts as practice! 💪',
+      fbHeard: 'What you said: \u201E{u}\u201C',
+      hintMissing: 'Almost! ➕ A word is missing — type \u201E{w}\u201C at the marked spot.',
+      hintExtra: 'Almost! ➖ \u201E{w}\u201C doesn\u2019t belong here — delete it.',
+      hintMove: 'Almost! ✋ \u201E{want}\u201C goes here — swap it with \u201E{got}\u201C.',
+      hintArticle: 'Don\u2019t forget the article! Write: \u201E{a}\u201C — try again with the correct article.',
+      hintWrongArt: 'Not that article! The correct form is \u201E{a}\u201C — write it again.',
+      bankAllWords: 'Place all the words of the sentence first. 🧩',
+      bankHintMove: 'Almost! ✋ Wrong order: \u201E{want}\u201C belongs at the marked spot. Tap \u201E{got}\u201C and every word after it, then place them again.',
+      bankHintMissingEnd: 'Almost! ➕ \u201E{w}\u201C is still missing — just tap it in the word bank.',
+      bankHintMissing: 'Almost! ➕ \u201E{w}\u201C is missing. Tap the marked word and every word after it, then rebuild the sentence with \u201E{w}\u201C.',
+      bankHintExtra: 'Almost! ➖ \u201E{w}\u201C doesn\u2019t belong in the sentence — tap it to remove it.',
+      speakNoMic: 'No microphone available (or nothing was heard). No problem — listen, repeat it out loud, then mark yourself:'
+    },
+
     de: {
       // tabs & home
       tabLearn: 'Lernen', tabTrain: 'Üben', tabLeague: 'Liga', tabProfile: 'Profil',
@@ -55,28 +80,23 @@
       quitSub: 'Dein Fortschritt in dieser Übung geht verloren.',
       quitYes: 'Beenden', quitNo: 'Weiter üben',
 
-      // exercises
+      // exercises (prompts stay in the course language; explanations/hints
+      // live in I18N.en so feedback is always English)
       PRAISE: ['Sehr gut! 🎉', 'Richtig! 👍', 'Exzellent! ✨', 'Genau! 🎯', 'Starke Arbeit! 💪', 'Perfekt! 🌟'],
-      FIX: ['Richtig ist:', 'Fast! Richtig ist:', 'Die Lösung:'],
       subChoiceEnDe: 'Wähle die deutsche Übersetzung',
       subWhatMeans: 'Was bedeutet das?',
       qWhatYouHear: 'Was hörst du?', listenSub: 'Hör zu und wähle',
       listenPickMeaning: 'Hör zu und wähle die Bedeutung',
       qWriteWhatYouHear: 'Schreib, was du hörst',
       subWriteInLang: 'Schreib auf Deutsch', phWrite: 'Tippe auf Deutsch…',
+      qListenTranslate: 'Hör zu und übersetze', phTranslate: 'Übersetze ins Englische…',
+      qSpeak: 'Sprich nach!', speakSubWord: 'Sag das Wort auf Deutsch', speakRepeatSub: 'Hör zu und sprich den Satz nach',
+      micTap: '🎤 Tippen zum Sprechen', micListening: 'Ich höre zu…',
+      micNoCatch: 'Nichts verstanden — tippe 🎤 und versuch es nochmal.',
+      btnSelfGrade: 'Ich habe es laut gesagt ✓',
       qGender: 'der, die oder das …?',
       qMatch: 'Paire die Wörter', matchSub: 'Tippe erst Deutsch, dann Englisch',
       bankSub: 'Setze den Satz — passen nicht alle Wörter!', btnCheck: 'Prüfen', cardUnderstood: 'Verstanden',
-      bankAllWords: 'Setze erst alle Wörter des Satzes ein. 🧩',
-      fbTypo: 'Tippfehler erkannt: „{u}\u201C → „{a}\u201C — zählt als richtig ✓',
-      fbRetryFixed: 'Du hast es nach dem Hinweis selbst korrigiert — stark! 💪',
-      hintMissing: 'Fast! ➕ Ein Wort fehlt — tippe „{w}\u201C an der markierten Stelle ein.',
-      hintExtra: 'Fast! ➖ „{w}\u201C gehört nicht hier — lösche es.',
-      hintMove: 'Fast! ✋ „{want}\u201C muss hierhin — tausche es mit „{got}\u201C.',
-      bankHintMove: 'Fast! ✋ Falsche Reihenfolge: „{want}\u201C gehört an die markierte Stelle. Tippe „{got}\u201C und alle Wörter danach an und lege sie neu an.',
-      bankHintMissingEnd: 'Fast! ➕ „{w}\u201C fehlt noch — tippe es einfach in der Wortbank an.',
-      bankHintMissing: 'Fast! ➕ „{w}\u201C fehlt. Tippe das markierte Wort und alle danach an, dann baue den Satz mit „{w}\u201C neu auf.',
-      bankHintExtra: 'Fast! ➖ „{w}\u201C gehört nicht in den Satz — tippe es an, um es zu entfernen.',
       labelReview: 'Wiederholung',
       practiceDueLabel: 'Wiederholung ({n} fällig)',
       practiceListenLabel: 'Hören & verstehen',
@@ -128,27 +148,22 @@
       quitSub: 'Perderás el progreso de este ejercicio.',
       quitYes: 'Salir', quitNo: 'Seguir practicando',
 
+      // exercises (prompts in the course language; explanations/hints in I18N.en)
       PRAISE: ['¡Muy bien! 🎉', '¡Correcto! 👍', '¡Excelente! ✨', '¡Exacto! 🎯', '¡Gran trabajo! 💪', '¡Perfecto! 🌟'],
-      FIX: ['La respuesta es:', '¡Casi! La respuesta es:', 'La solución:'],
       subChoiceEnDe: 'Elige la traducción al español',
       subWhatMeans: '¿Qué significa?',
       qWhatYouHear: '¿Qué escuchas?', listenSub: 'Escucha y elige',
       listenPickMeaning: 'Escucha y elige el significado',
       qWriteWhatYouHear: 'Escribe lo que escuchas',
       subWriteInLang: 'Escribe en español', phWrite: 'Escribe en español…',
+      qListenTranslate: 'Escucha y traduce', phTranslate: 'Traduce al inglés…',
+      qSpeak: 'Repite en voz alta!', speakSubWord: 'Di la palabra en español', speakRepeatSub: 'Escucha y repite la frase',
+      micTap: '🎤 Toca para hablar', micListening: 'Te escucho…',
+      micNoCatch: 'No te oí — toca 🎤 e inténtalo de nuevo.',
+      btnSelfGrade: 'Lo dije en voz alta ✓',
       qGender: '¿el o la …?',
       qMatch: 'Une las palabras', matchSub: 'Toca primero español, luego inglés',
       bankSub: 'Forma la frase — ¡algunas palabras no encajan!', btnCheck: 'Comprobar', cardUnderstood: 'Entendido',
-      bankAllWords: 'Usa primero todas las palabras de la frase. 🧩',
-      fbTypo: 'Error tipográfico: «{u}» → «{a}» — cuenta como correcto ✓',
-      fbRetryFixed: 'Lo corregiste tú tras la pista — ¡genial! 💪',
-      hintMissing: '¡Casi! ➕ Falta una palabra — toca «{w}» en el lugar marcado.',
-      hintExtra: '¡Casi! ➖ «{w}» no va aquí — bórralo.',
-      hintMove: '¡Casi! ✋ «{want}» va aquí — Intercámbialo con «{got}».',
-      bankHintMove: '¡Casi! ✋ Orden incorrecto: «{want}» va en el lugar marcado. Toca «{got}» y todas las palabras siguientes, y vuelve a colocarlas.',
-      bankHintMissingEnd: '¡Casi! ➕ Falta «{w}» — tócalo en el banco de palabras.',
-      bankHintMissing: '¡Casi! ➕ Falta «{w}». Toca la palabra marcada y todas las siguientes, y vuelve a formar la frase con «{w}».',
-      bankHintExtra: '¡Casi! ➖ «{w}» no va en la frase — tócala para quitarla.',
       labelReview: 'Repaso',
       practiceDueLabel: 'Repaso ({n} pendientes)',
       practiceListenLabel: 'Escuchar y entender',
@@ -160,6 +175,7 @@
     const lang = (window.DATA && window.DATA.lang) ||
                  (window.ST && ST.state && ST.state.lang) || 'de';
     let v = (window.I18N[lang] && window.I18N[lang][key]);
+    if (v == null) v = window.I18N.en[key];   // explanations & meta stay English
     if (v == null) v = window.I18N.de[key];
     if (v == null) return key;
     if (params && typeof v === 'string') {
