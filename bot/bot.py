@@ -27,16 +27,16 @@ CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 USERS_PATH = os.path.join(BASE_DIR, "users.json")
 
 WELCOME = (
-    "🦜 <b>Deutschly</b> — Deutsch lernen!\n\n"
-    "6 Einheiten, 24 Lektionen, Wortschatz mit Aussprache, "
-    "XP, Serien und wöchentliche Liga — ohne Limits.\n\n"
-    "<b>Keine Ads. Keine Popups. Kein Konto.</b>\n\n"
-    "Tippe auf die Taste unten, um zu starten 👇"
+    "🦜 <b>Deutschly</b> — learn German or Spanish!\n\n"
+    "Units and lessons with vocabulary and native audio, "
+    "XP, streaks and a weekly league — no limits.\n\n"
+    "<b>No ads. No popups. No account.</b>\n\n"
+    "Tap the button below to start 👇"
 )
 HELP = (
     "🦜 Deutschly\n\n"
-    "Öffne die App mit der Taste unten oder mit /start.\n\n"
-    "Täglich üben = 🔥 Serie erhöhen. Alle Einheiten sind sofort offen."
+    "Open the app with the button below or with /start.\n\n"
+    "Practice daily = 🔥 streak up. All units are open right away."
 )
 
 
@@ -49,17 +49,17 @@ def load_config():
     url = os.environ.get("WEBAPP_URL") or cfg.get("WEBAPP_URL") or ""
     if not token or "PASTE" in token or not url or url.startswith("https://your"):
         sys.exit(
-            "Config unvollständig: BOT_TOKEN und WEBAPP_URL in bot/config.json setzen "
-            "(Vorlage: bot/config.example.json). Token gibt's bei @BotFather."
+            "Config incomplete: set BOT_TOKEN and WEBAPP_URL in bot/config.json "
+            "(template: bot/config.example.json). Get a token from @BotFather."
         )
     return {
         "token": token,
         "url": url,
-        "reminder_hour": cfg.get("REMINDER_HOUR"),  # null = aus
+        "reminder_hour": cfg.get("REMINDER_HOUR"),  # null = off
         "reminders": cfg.get("REMINDER_MESSAGES") or [
-            "🔥 Dein Deutschly ist dich noch nicht gesehen! Eine Lektion hält die Serie am Leben.",
-            "🦜 Kurze Pause? 5 Minuten Deutsch und der Tag ist gerettet. ß ist einfacher als du denkst.",
-            "⏰ Herzchen regeneration? Labels? Nein — einfach eine Lektion spielen. Los!"
+            "🔥 Your Deutschly hasn't seen you today! One lesson keeps the streak alive.",
+            "🦜 Short break? 5 minutes of German and the day is saved. ß is easier than you think.",
+            "⏰ Hearts regen? Labels? Nope — just play one lesson. Go!"
         ],
     }
 
