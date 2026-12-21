@@ -111,8 +111,8 @@
         '<div class="brand">🦜 <b>Deutschly</b></div>' +
         langSel +
         '<div class="topstats">' +
-        '<span class="stat" title="' + (curLang === 'es' ? 'Meta diaria' : 'Tagesziel') + '">🎯 ' + ST.xpToday() + '/' + st.goal + '</span>' +
-        '<span class="stat streak" title="' + (curLang === 'es' ? 'Racha' : 'Serie') + '">🔥 ' + (st.streak.count || 0) + '</span>' +
+        '<span class="stat" title="Daily goal">🎯 ' + ST.xpToday() + '/' + st.goal + '</span>' +
+        '<span class="stat streak" title="Streak">🔥 ' + (st.streak.count || 0) + '</span>' +
         '</div></div>' +
         '<div class="wrap">' + unitsHtml +
         '<p class="foot-note">' + esc(t('footNote')) + '</p>' +
@@ -153,6 +153,10 @@
       requestAnimationFrame(centerOn);
       setTimeout(centerOn, 80);
       setTimeout(centerOn, 350);
+      // One more late retry: Telegram webviews can settle slowly (fonts,
+      // emoji metrics, CloudStorage re-render) and a missed centering reads
+      // as "the app doesn't focus where I left off".
+      setTimeout(centerOn, 1000);
     },
 
     openSheet(entry) {

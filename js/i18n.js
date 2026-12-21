@@ -1,13 +1,14 @@
-// Deutschly UI strings — German (default) + Spanish, plus an English layer.
-// t(key, params) resolves against the ACTIVE course language (window.DATA.lang),
-// then I18N.en, then de. TASK INSTRUCTIONS are always English (2026-12 user
-// decision): prompts/subs/placeholders telling the learner what to do ("Write
-// in German", "Translate and write in English", …) live ONLY in `en`, as do
-// all mistake/rule explanations and hints. The de/es dicts keep chrome (tabs,
-// buttons, sheets) plus target-language content like qGender drills. New
-// instruction/explanation strings go in `en` ONLY; {lang} params are filled
-// from DATA.uiNameEn. Values may be strings ({param} placeholders) or arrays
-// (e.g. PRAISE).
+// Deutschly UI strings. THE APP UI IS ENGLISH (2026-12 user decision): the
+// learner speaks English and wants German ONLY inside the lessons, so all
+// chrome (tabs, home, sheets, train, league, profile, settings, results),
+// task instructions, praise and mistake explanations live in `en`, and
+// t() resolves ENGLISH FIRST. Keys that are intentionally target-language
+// (qGender article drills, spoken test sounds) are absent from `en` and fall
+// through to the active course dict (de/es). Course content itself (words,
+// sentences, unit/lesson titles) comes from DATA and is untouched.
+// Resolution: I18N.en -> I18N[courseLang] -> I18N.de.
+// {lang} params are filled from DATA.uiNameEn. Values may be strings
+// ({param} placeholders) or arrays (e.g. PRAISE).
 (function () {
   'use strict';
 
@@ -71,7 +72,63 @@
       flashSay: '\uD83C\uDFA4 Tap to speak, or type the translation',
       flashTypeOnly: 'Type the translation',
       flashMissed: 'Not quite \u2014 the card comes back around. Listen and try it again!',
-      flashSummary: '{n} of {m} cards recalled \u2014 nice work! \uD83D\uDCAA'
+      flashSummary: '{n} of {m} cards recalled \u2014 nice work! \uD83D\uDCAA',
+
+      // ----- App chrome: the whole UI is English (2026-12 user decision).
+      // Deliberately NOT here (they stay target-language via the course
+      // dicts): qGender drills, testSound/testRate (spoken aloud).
+      tabLearn: 'Learn', tabTrain: 'Practice', tabLeague: 'League', tabProfile: 'Profile',
+      startBub: 'START',
+      footNote: 'No ads. No popups. No account. Just you and the language. 🎉',
+      lvlA1Name: 'Level A1', lvlA1Desc: 'Beginner · The basics',
+      lvlA2Name: 'Level A2', lvlA2Desc: 'Advanced beginner · Perfect tense, modal verbs, subordinate clauses',
+      lvlB1Name: 'Level B1', lvlB1Desc: 'Intermediate · Relative clauses, passive, comparatives, indirect questions, subjunctive II',
+      lvlB2Name: 'Level B2', lvlB2Desc: 'Upper intermediate · Future I, reflexive verbs with prepositions',
+      langSwitched: 'Course switched to {lang} ✓',
+
+      sheetReview: '· review what you learned',
+      sheetNewWords: '{n} new words',
+      btnLetsGo: 'Let’s go', btnLater: 'Later',
+
+      trainLead: 'Unlimited training \u2014 practice as much and as often as you like.',
+      trainDueTitle: 'Review',
+      trainDueCount: '{n} words are due', trainDueNone: 'Nothing due \u2014 nice!',
+      trainListenTitle: 'Listening & understanding',
+      trainListenSub1: 'Training for your ears', trainListenSub2: 'Learn a few words first',
+      trainAllTitle: 'Everything mixed',
+      trainAllSub: '{a} of {b} words mastered',
+      trainFlashTitle: 'Flashcards',
+      trainFlashSub: 'Active recall: say or type the translation',
+      btnStart: 'Start',
+
+      leagueLead: 'Weekly XP. The top 3 move up. (Opponents are simulated \u2014 just keep learning!)',
+      leagueMe: '(you)',
+      phYourName: 'Your name', btnSettings: '⚙️ Settings', settingsTitle: 'Settings', toastSaved: 'Saved ✓',
+      tileStreak: 'Day streak', tileBest: 'Best streak', tileXp: 'Total XP',
+      tileWords: 'Words learned', tileAcc: 'Accuracy', tileRank: 'League rank',
+      setSound: '🔊 Sound & speech', setSoundSub: 'Pronunciation audio (TTS)',
+      setRate: 'Speech speed',
+      setHaptics: '📳 Haptics', setHapticsSub: 'Vibration on answers (in Telegram)',
+      setGoal: '🎯 Daily XP goal',
+      setReset: '🔄 Reset progress', setResetSub: 'Deletes XP, streak and all words',
+      btnReset: 'Reset', resetConfirm: 'Really? Tap again', toastReset: 'Everything has been reset.',
+      aboutText: 'A Duolingo-style app for language learning \u2014 no ads, no popups, no account. Your data stays on this device (optionally synced with Telegram Cloud Storage).',
+
+      resLesson: 'Lesson complete!', resPractice: 'Practice complete!',
+      statAcc: 'Accuracy', statTime: 'Time', statStreak: 'Streak', btnContinue: 'Continue',
+      toastCloudLoaded: 'Progress loaded from another device ✓',
+      toastStreak: '🔥 {n}-day streak!',
+      lessonEmpty: 'This lesson is empty.',
+      nothingToPractice: 'Nothing to practice right now \u2014 do a lesson first!',
+      quitTitle: 'Really quit?',
+      quitSub: 'Your progress in this exercise will be lost.',
+      quitYes: 'Quit', quitNo: 'Keep practicing',
+
+      PRAISE: ['Great! 🎉', 'Correct! 👍', 'Excellent! ✨', 'Exactly! 🎯', 'Strong work! 💪', 'Perfect! 🌟'],
+      labelReview: 'Review',
+      practiceDueLabel: 'Review ({n} due)',
+      practiceListenLabel: 'Listening & understanding',
+      practiceMixedLabel: 'Everything mixed'
     },
 
     de: {
@@ -199,10 +256,13 @@
   };
 
   window.t = function (key, params) {
+    // English first (the app UI is English); keys deliberately kept in the
+    // target language (qGender, spoken test sounds) fall through to the course
+    // dict; German last as the generic fallback.
     const lang = (window.DATA && window.DATA.lang) ||
                  (window.ST && ST.state && ST.state.lang) || 'de';
-    let v = (window.I18N[lang] && window.I18N[lang][key]);
-    if (v == null) v = window.I18N.en[key];   // explanations & meta stay English
+    let v = window.I18N.en[key];
+    if (v == null) v = (window.I18N[lang] && window.I18N[lang][key]);
     if (v == null) v = window.I18N.de[key];
     if (v == null) return key;
     if (params && typeof v === 'string') {

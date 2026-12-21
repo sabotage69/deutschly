@@ -80,7 +80,7 @@
       applyCourse(lang);
       TTS.setLang();
       SCR.show('learn');
-      SCR.toast(t('langSwitched'));
+      SCR.toast(t('langSwitched', { lang: (window.DATA && window.DATA.uiNameEn) || '' }));
     },
 
     // ---------- Telegram ----------
@@ -224,6 +224,11 @@
         } else {
           ST.completeLesson(entry.lesson.id);
         }
+        // Belt & braces: re-apply the retroactive "review solves its unit"
+        // rule right away, so any state where a review is done but parts of
+        // its unit aren't marked (stale bundle completed it, interrupted
+        // save, cloud merge) heals immediately instead of waiting for boot.
+        ST.migrateReviewUnits();
       }
       ST.save();
       this.showResults(sum, xp);

@@ -66,7 +66,7 @@
   // correct translations (utils.semanticNear) on top of the exact/typo
   // tolerance pipeline. Feedback speech is always the target-language clip.
   function itemListenTrans(s) {
-    return { kind: 'listenTrans', prompt: t('qListenTranslate'), sub: t('subTranslateEn'), answer: s.en, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
+    return { kind: 'listenTrans', prompt: t('qListenTranslate'), sub: t('subTranslateEn'), answer: s.en, sentKey: utils.normDe(s.de), speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
   }
   // Speaking exercises (Web Speech recognition):
   //  mode 'word'   — prompt is the English meaning, learner SAYS the target word.
@@ -75,7 +75,7 @@
     return { kind: 'speak', mode: 'word', prompt: w.en, sub: t('speakSubWord', { lang: langName() }), answer: w.de, feedbackSpeak: wordLabel(w), wordKey: srsKey(w.de), graded: true };
   }
   function itemSpeakSent(s) {
-    return { kind: 'speak', mode: 'repeat', prompt: t('qSpeak'), sub: t('speakRepeatSub'), answer: s.de, speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
+    return { kind: 'speak', mode: 'repeat', prompt: t('qSpeak'), sub: t('speakRepeatSub'), answer: s.de, sentKey: utils.normDe(s.de), speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true };
   }
   // Sentences from the units the given words belong to (for practice modes).
   function sentencesFromWords(words) {
@@ -189,7 +189,7 @@
     // No auto-play prompt: the English sentence would be spoken in English
     // (forbidden) and the German one would give the answer away. Tiles speak
     // their word on tap instead (preloaded → zero delay).
-    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
+    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, sentKey: utils.normDe(s.de), feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
   }
 
   // ---------- New Duolingo exercise types (added 2026-12) ----------
@@ -231,7 +231,7 @@
     }
     if (opts.length < 3) return null;
     return {
-      kind: 'cloze', prompt: t('qCloze'), sub: t('subCloze'),
+      kind: 'cloze', prompt: t('qCloze'), sub: t('subCloze'), sentKey: utils.normDe(s.de),
       parts: toks, at: at, answer: answer, options: utils.shuffle([answer].concat(opts)),
       feedbackSpeak: s.de, wordKey: wordKey, graded: true
     };
@@ -245,7 +245,7 @@
     if (cand.length < 3) return null;
     const ds = utils.shuffle(cand).slice(0, 3);
     return {
-      kind: 'listenSent', prompt: t('qListenSent'), sub: '',
+      kind: 'listenSent', prompt: t('qListenSent'), sub: '', sentKey: utils.normDe(s.de),
       answer: s.en, options: utils.shuffle([s.en].concat(ds.map(x => x.en))),
       speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true
     };
@@ -270,6 +270,37 @@
     const b = itemBank(s, pool); if (b) seq.push(b);
     const lt = itemListenTrans(s); if (lt) seq.push(lt);
     const sp = itemSpeakSent(s); if (sp) seq.push(sp);
+  }
+
+  // ---------- Same-sentence spreading (user request 2026-12) ----------
+  // One sentence can show up in several exercise forms (word bank, translate,
+  // repeat, cloze, listening MC). Sentence-derived items carry a `sentKey`;
+  // this pass swaps them apart so the SAME sentence never appears twice in a
+  // row within one session — different sentences back-to-back are fine.
+  function spreadSameSentence(items) {
+    const key = it => it.sentKey || null;
+    let i = 0;
+    while (i + 1 < items.length) {
+      const k = key(items[i]);
+      if (!k || key(items[i + 1]) !== k) { i++; continue; }
+      // Move items[i+1] (key k) to the nearest later slot where its new
+      // neighbours differ, without creating a same-key neighbour pair at the
+      // swap target or at position i+1.
+      for (let q = i + 2; q < items.length; q++) {
+        const prevK = key(items[q - 1]);
+        const nextK = q + 1 < items.length ? key(items[q + 1]) : null;
+        if (prevK === k || nextK === k) continue;
+        const bKey = key(items[q]);           // item that lands at i+1
+        const rightK = i + 2 < items.length ? key(items[i + 2]) : null;
+        if (bKey === k || bKey === rightK) continue;
+        const tmp = items[i + 1];
+        items[i + 1] = items[q];
+        items[q] = tmp;
+        break;
+      }
+      i++;
+    }
+    return items;
   }
 
   // ---------- session builders ----------
@@ -327,20 +358,36 @@
     // New Duolingo-style exercises (2026-12): a cloze + a sentence-listening
     // MC drawn from this lesson's sentences, plus a five-card Flashcards stack
     // (Duolingo's Nov-2025 active-recall format) later in the session.
+    // Both prefer sentences NOT already exercised above, so one sentence no
+    // longer dominates the lesson in four different forms (2026-12).
     if (sentences.length) {
       const unitSents = [];
       for (const l of unit.lessons) if (l.sentences) unitSents.push(...l.sentences);
-      // Cloze: try this lesson's sentences first, then any other sentence of
-      // the unit, until one yields a blankable content word — early units have
-      // chatty short sentences ("¿Y tú?", "Yo también.") with none, and a
-      // single random pick would silently skip the exercise there.
+      const usedKeys = new Set();
+      for (const it of seq) if (it.sentKey) usedKeys.add(it.sentKey);
+      const fresh = utils.shuffle(unitSents.concat(sentences).filter(s =>
+        s && s.de && !usedKeys.has(utils.normDe(s.de))));
+      // Cloze: fresh sentences first, then everything else, until one yields
+      // a blankable content word — early units have chatty short sentences
+      // ("¿Y tú?", "Yo también.") with none, and a single random pick would
+      // silently skip the exercise there.
       let cz = null;
-      for (const s of utils.shuffle(sentences.slice()).concat(utils.shuffle(unitSents))) {
+      for (const s of fresh.concat(utils.shuffle(sentences.slice().concat(unitSents)))) {
         cz = itemCloze(s, pool);
         if (cz) break;
       }
       if (cz) seq.push(cz);
-      const ls = itemListenSent(sentences[(Math.random() * sentences.length) | 0], unitSents);
+      // Listening MC: also prefer a sentence not used yet (and not the cloze
+      // one); fall back to a random lesson sentence if nothing qualifies.
+      const czKey = cz ? cz.sentKey : null;
+      let ls = null;
+      for (const s of utils.shuffle(fresh.filter(s => utils.normDe(s.de) !== czKey))) {
+        ls = itemListenSent(s, unitSents);
+        if (ls) break;
+      }
+      if (!ls && sentences.length) {
+        ls = itemListenSent(sentences[(Math.random() * sentences.length) | 0], unitSents);
+      }
       if (ls) seq.push(ls);
     }
     const fl = itemFlash(words);
@@ -349,6 +396,9 @@
     // matching exercise lands roughly in the middle of the lesson
     const m = itemMatch(words.length >= 4 ? words : pool);
     if (m) seq.splice(Math.min(seq.length, Math.max(2, Math.floor(seq.length * 0.45))), 0, m);
+
+    // last: no two adjacent items may exercise the SAME sentence in a row
+    spreadSameSentence(seq);
 
     return {
       mode: 'lesson', entry, label: (lesson.review ? t('labelReview') + ': ' : '') + lesson.title,
@@ -437,6 +487,7 @@
       }
     }
     if (!items.length) return null;
+    spreadSameSentence(items); // no same-sentence exercises back-to-back here either
     return { mode: 'practice', kind, label, items, words };
   }
 
@@ -477,7 +528,7 @@
       const head = document.createElement('div');
       head.className = 'play-head';
       head.innerHTML =
-        '<button class="icon-btn" id="play-quit" aria-label="Beenden">✕</button>' +
+        '<button class="icon-btn" id="play-quit" aria-label="Quit">✕</button>' +
         '<div class="prog"><i style="width:' + this.progress() + '%"></i></div>' +
         (s.mode === 'lesson'
           ? '<div class="hearts-mini">📖</div>'
@@ -619,8 +670,8 @@
       if (withSpeak && item.speak) {
         // 🔊 replays the stimulus, 🐢 plays it back slower (65% rate).
         h += '<div class="speak-row">' +
-          '<button class="speak-btn" id="q-speak" aria-label="Abspielen">🔊</button>' +
-          '<button class="speak-btn speak-slow" id="q-slow" aria-label="Langsam abspielen">🐢</button>' +
+          '<button class="speak-btn" id="q-speak" aria-label="Play">🔊</button>' +
+          '<button class="speak-btn speak-slow" id="q-slow" aria-label="Play slowly">🐢</button>' +
           '</div>';
       }
       return h;
@@ -734,14 +785,14 @@
       this.wireSpeak(body, item);
       const input = $('#ans', body);
       const retryBox = $('#retry', body);
-      input.focus();
+      input.focus({ preventScroll: true });
       $all('.umlaut', body).forEach(b => {
         b.onclick = () => {
           SFX.play('tap');
           const ch = b.dataset.ch;
           if (ch === '⌫') input.value = input.value.slice(0, -1);
           else input.value += ch;
-          input.focus();
+          input.focus({ preventScroll: true });
         };
       });
 
@@ -776,7 +827,7 @@
           input.classList.add('input-warn');
           retryBox.innerHTML = '<div class="retry-hint">' + text + '</div>';
           retryBox.hidden = false;
-          input.focus();
+          input.focus({ preventScroll: true });
         };
         // 0a) German noun written WITHOUT its article -> accept as a near hit,
         // show the correct article and ask for a rewrite with it. (Tolerates
@@ -822,7 +873,7 @@
           input.classList.add('input-warn');
           retryBox.innerHTML = this.nearHintHtml(nm, v.split(/\s+/));
           retryBox.hidden = false;
-          input.focus();
+          input.focus({ preventScroll: true });
           return;
         }
         // 4) real mistake (or hints exhausted)
@@ -848,14 +899,14 @@
           '<div class="q-sub">' + esc(item.sub || '') + '</div>' +
           '<div class="speak-target">' + esc(item.answer) + '</div>' +
           '<div class="speak-row">' +
-          '<button class="speak-btn" id="q-speak" aria-label="Abspielen">🔊</button>' +
-          '<button class="speak-btn speak-slow" id="q-slow" aria-label="Langsam abspielen">🐢</button>' +
+          '<button class="speak-btn" id="q-speak" aria-label="Play">🔊</button>' +
+          '<button class="speak-btn speak-slow" id="q-slow" aria-label="Play slowly">🐢</button>' +
           '</div>';
       } else {
         h += this.promptHtml(item, false); // no 🔊 here: the clip would give away the answer
       }
       h += '<div class="speak-zone">' +
-        '<button class="mic-btn" id="mic" aria-label="Sprechen">🎤</button>' +
+        '<button class="mic-btn" id="mic" aria-label="Speak">🎤</button>' +
         '<div class="mic-status" id="micStatus">' + esc(t('micTap')) + '</div>' +
         '<div class="mic-heard" id="micHeard"></div>' +
         '</div>' +
@@ -1107,7 +1158,7 @@
           if (back) {
             back.hidden = false;
             back.innerHTML = '<div class="flash-de">' + esc(label) + '</div>' +
-              '<button class="speak-btn" id="flashReplay" aria-label="Abspielen">\uD83D\uDD0A</button>';
+              '<button class="speak-btn" id="flashReplay" aria-label="Play">\uD83D\uDD0A</button>';
             const rp = $('#flashReplay', body);
             if (rp) rp.onclick = () => TTS.speak(label);
           }
@@ -1174,7 +1225,7 @@
           '<div class="flash-front" id="flashFront"><div class="flash-en">' + esc(w.en) + '</div></div>' +
           '<div class="flash-back" id="flashBack" hidden></div>' +
           '</div>' +
-          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Sprechen">\uD83C\uDFA4</button></div>' : '') +
+          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button></div>' : '') +
           '<div class="mic-status" id="flashStatus">' + esc(SR ? t('flashSay') : t('flashTypeOnly')) + '</div>' +
           '<div class="flash-type-row">' +
           '<input class="ainput" id="flashInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite', { lang: langName() })) + '">' +
@@ -1182,7 +1233,7 @@
           '</div>';
         drawProg();
         const input = $('#flashInput', body);
-        if (input) input.focus();
+        if (input) input.focus({ preventScroll: true });
         const submit = () => {
           const v = input.value.trim();
           if (v && !locked) answerFlash(v);

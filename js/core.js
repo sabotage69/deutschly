@@ -374,7 +374,7 @@
       const week = isoWeek();
       const names = ['Lena', 'Max', 'Sofia', 'Ben', 'Aylin', 'Marco', 'Eva', 'Tom', 'Mira', 'Paul'];
       const bots = names.map(n => ({ name: n, xp: 40 + hashStr(week + '|' + n) % 220, me: false }));
-      const me = { name: this.state.name || 'Du', xp: this.xpWeek(), me: true };
+      const me = { name: this.state.name || 'You', xp: this.xpWeek(), me: true };
       const all = bots.concat([me]).sort((a, b) => b.xp - a.xp);
       return { week, rows: all, myRank: all.findIndex(r => r.me) + 1 };
     }

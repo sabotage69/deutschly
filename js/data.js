@@ -1386,7 +1386,8 @@ window.applyCourse = function (lang) {
     }
     return idx;
   })();
-  try { document.documentElement.lang = c.lang; } catch (e) { /* no DOM yet */ }
+  // NB: document lang stays "en" (static in index.html): the app UI is
+  // English by design (2026-12); only the lesson CONTENT is target-language.
 };
 
 // Keep only the SRS keys belonging to `lang` (default: active course).
