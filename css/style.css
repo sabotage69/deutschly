@@ -571,3 +571,41 @@ body {
   .q { font-size: 21px; }
   .node { width: 62px; height: 62px; font-size: 24px; }
 }
+
+/* --- New exercise types (2026-12): cloze, sentence-listening MC, flashcards --- */
+.cloze-sentence {
+  font-size: 21px; font-weight: 700; line-height: 1.8;
+  margin: 22px 2px 6px; text-align: center;
+}
+.cloze-blank {
+  display: inline-block; min-width: 90px; padding: 0 8px;
+  border-bottom: 3px dashed var(--sub);
+  color: var(--sub); text-align: center; letter-spacing: 2px;
+}
+.cloze-blank.ok { border-bottom-color: var(--green); color: var(--green-d); font-weight: 800; letter-spacing: 0; }
+.cloze-blank.bad { border-bottom-color: var(--red); color: var(--red-d); font-weight: 800; letter-spacing: 0; }
+
+.flash-zone { margin-top: 16px; }
+.flash-card {
+  background: var(--card);
+  border: 2px solid var(--line); border-bottom-width: 5px;
+  border-radius: var(--radius);
+  padding: 34px 18px 28px; text-align: center;
+  transition: border-color .15s ease, background .15s ease;
+}
+.flash-card.flash-ok { border-color: var(--green); background: rgba(88, 204, 2, .14); }
+.flash-card.flash-bad { border-color: var(--red); background: rgba(255, 75, 75, .10); }
+.flash-en { font-size: 30px; font-weight: 800; }
+.flash-de { font-size: 25px; font-weight: 800; color: var(--red-d); margin-bottom: 10px; }
+.flash-progress {
+  text-align: center; color: var(--sub);
+  font-weight: 700; font-size: 14px; margin-top: 14px;
+}
+.flash-summary {
+  text-align: center; background: var(--card);
+  border: 2px solid var(--line); border-radius: var(--radius);
+  padding: 28px 18px;
+}
+.flash-type-row { display: flex; gap: 10px; margin-top: 12px; align-items: stretch; }
+.flash-type-row .ainput { flex: 1; margin: 0; }
+.flash-type-row .btn { flex: 0 0 auto; }

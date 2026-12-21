@@ -34,6 +34,8 @@
         // Word-bank tiles: every tile word must be preloaded so tapping a
         // tile to build the sentence plays its sound with ZERO delay.
         if (item.tokens) for (const tok of item.tokens) add(tok);
+        // Flashcard stacks: every card's reveal clip must be ready too.
+        if (item.kind === 'flash' && item.words) for (const w of item.words) add((w.art ? w.art + ' ' : '') + w.de);
         add(item.speak);
         add(item.autoPrompt);
         add(item.feedbackSpeak);

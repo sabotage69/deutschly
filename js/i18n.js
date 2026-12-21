@@ -60,7 +60,18 @@
       bankSub: 'Build the sentence \u2014 some words don\u2019t fit!',
       btnCheck: 'Check',
       cardUnderstood: 'Got it',
-      fbSemantic: 'Close in meaning \u2014 counts as correct \u2713 The usual translation is \u201E{a}\u201C'
+      fbSemantic: 'Close in meaning \u2014 counts as correct \u2713 The usual translation is \u201E{a}\u201C',
+      // New exercise types (2026-12): cloze, sentence-listening MC and
+      // Flashcards stacks — Duolingo-style. Instructions stay English-only.
+      qCloze: 'Complete the sentence',
+      subCloze: 'Choose the missing word',
+      qListenSent: 'Listen and choose the translation',
+      flashTitle: 'Flashcards',
+      flashSub: 'Say it in {lang} \u2014 or type it if you can\u2019t speak out loud',
+      flashSay: '\uD83C\uDFA4 Tap to speak, or type the translation',
+      flashTypeOnly: 'Type the translation',
+      flashMissed: 'Not quite \u2014 the card comes back around. Listen and try it again!',
+      flashSummary: '{n} of {m} cards recalled \u2014 nice work! \uD83D\uDCAA'
     },
 
     de: {
@@ -70,7 +81,8 @@
       footNote: 'Keine Ads. Keine Popups. Kein Konto. Nur Deutsch. 🎉',
       lvlA1Name: 'Niveau A1', lvlA1Desc: 'Anfänger · Die Grundlagen',
       lvlA2Name: 'Niveau A2', lvlA2Desc: 'Fortgeschritten Anfänger · Perfekt, Modalverben, Nebensätze',
-      lvlB1Name: 'Niveau B1', lvlB1Desc: 'Mittelstufe · Relativsätze, Passiv, Komparativ',
+      lvlB1Name: 'Niveau B1', lvlB1Desc: 'Mittelstufe · Relativsätze, Passiv, Komparativ, indirekte Fragen, Konjunktiv II',
+      lvlB2Name: 'Niveau B2', lvlB2Desc: 'Fortgeschritten · Futur I, reflexive Verben mit Präpositionen',
       langSwitched: 'Kurs: Deutsch 🇩🇪',
 
       // lesson sheet
@@ -86,6 +98,8 @@
       trainListenSub1: 'Training für deine Ohren', trainListenSub2: 'Lerne erst ein paar Wörter',
       trainAllTitle: 'Alles gemischt',
       trainAllSub: '{a} von {b} Wörtern gemeistert',
+      trainFlashTitle: 'Karteikarten',
+      trainFlashSub: 'Aktives Erinnern: sag oder schreibe die Übersetzung',
       btnStart: 'Start',
 
       // league / profile / settings
@@ -130,7 +144,8 @@
       footNote: 'Sin anuncios. Sin popups. Sin cuenta. Solo español. 🎉',
       lvlA1Name: 'Nivel A1', lvlA1Desc: 'Principiante · Lo básico',
       lvlA2Name: 'Nivel A2', lvlA2Desc: 'Principiante avanzado · Pretérito, modales, subordinales',
-      lvlB1Name: 'Nivel B1', lvlB1Desc: 'Intermedio · Relativas, pasiva con se, comparativos',
+      lvlB1Name: 'Nivel B1', lvlB1Desc: 'Intermedio · Relativas, pasiva con se, comparativos, subjuntivo, condicional',
+      lvlB2Name: 'Nivel B2', lvlB2Desc: 'Avanzado · futuro simple, perífrasis verbales',
       langSwitched: 'Curso: Español 🇪🇸',
 
       sheetReview: '· repasa lo aprendido',
@@ -144,6 +159,8 @@
       trainListenSub1: 'Entrenamiento para tu oído', trainListenSub2: 'Primero aprende algunas palabras',
       trainAllTitle: 'Todo mezclado',
       trainAllSub: '{a} de {b} palabras dominadas',
+      trainFlashTitle: 'Fichas',
+      trainFlashSub: 'Recuerdo activo: di o escribe la traducción',
       btnStart: 'Start',
 
       leagueLead: 'XP semanal. Los 3 primeros suben. (Los rivales son simulados — ¡sigue practicando!)',

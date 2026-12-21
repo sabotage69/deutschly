@@ -9,13 +9,13 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Duolingo | Deutschly |
 |---|---|
 | Course / language picker | ✅ 🇩🇪 Deutsch + 🇪🇸 Español — switch at the top, separate progress per language |
-| Lesson path with units & locks | ✅ 16 units × 2 languages, 128 lessons (A1 + A2 + B1 each) — **all units open, no locks** |
+| Lesson path with units & locks | ✅ 20 units × 2 languages, 160 lessons (A1 + A2 + B1 + B2 each) — **all units open, no locks** |
 | Hearts / lives (5, regen over time) | ❌ none — unlimited practice, learn as much as you want |
 | XP + daily goal | ✅ configurable goal (10/20/50/100 XP) |
 | Daily streak 🔥 | ✅ with best-streak tracking |
 | Leagues / leaderboard | ✅ weekly XP league (opponents simulated & labeled as such) |
 | Spaced repetition review | ✅ SM-2-lite scheduling per language, "Wiederholung / Repaso" shows due words |
-| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, **listen & translate whole sentences** (hear the target sentence → type the English), **speaking exercises** (say a word from its English meaning, or repeat a sentence — graded with Web Speech recognition, with a listen-and-repeat self-grade fallback when no mic is available), word bank (with 2–3 extra words that don't fit — you decide which tiles belong; **drag placed tiles to reorder** instead of rebuilding), match pairs, article gender (der/die/das · el/la), intro cards |
+| Multiple exercise types | ✅ translate both ways, listen & pick, hear & type, **listen & translate whole sentences** (hear the target sentence → type the English), **speaking exercises** (say a word from its English meaning, or repeat a sentence — graded with Web Speech recognition, with a listen-and-repeat self-grade fallback when no mic is available), **cloze** (a content word is blanked out of a sentence — pick the right tile to complete it), **sentence listening MC** (hear a full target sentence → choose its English translation), **flashcard stacks** (Duolingo Flashcards style: say or type the translation — correct cards clear, wrong ones flip, reveal & speak the answer, then go to the back of the stack; pass at 3 recalled, with a 🃏 flashcard trainer on the Üben screen once you've learned words), word bank (with 2–3 extra words that don't fit — you decide which tiles belong; **drag placed tiles to reorder** instead of rebuilding), match pairs, article gender (der/die/das · el/la), intro cards |
 | Forgiving grading | ✅ small typos are auto-accepted (and mentioned); **umlaut-free spellings** ("grun" for "grün") count as near hits and show the correct spelling; **spoken numbers match both ways** ("25" ≡ "fünfundzwanzig" ≡ "veinticinco" — speech recognition digits/words are normalized before grading); **translation tasks accept semantic correctness** — "Hello, how are you?" passes for "Hi! How are you?" (synonyms, contractions, word order and extra function words are fine; exact wording is NOT required); German nouns asked in type exercises expect their article — writing it without gets a hint showing the article and asks you to rewrite; a one-word miss (missing / extra / misplaced) asks you to **try again** and highlights the spot instead of marking you wrong. All task instructions, explanations & hints are in **English**; exercise content stays in the learning language |
 | Autoplay audio | ✅ intro cards and listening/dictation/sentence-repeat exercises start their clip automatically — **audio is strictly target-language, never English**; 🔊 replays on demand and 🐢 plays it back **slower** (exercises whose clip would spoil the answer stay silent until you answer); every word-bank tile speaks its word the instant you tap it (all tiles are preloaded as blobs) |
 | Progress that remembers where you are | ✅ the learning path always opens **centered on your next unfinished lesson** (right after the last completed one); finishing a **repetition/review lesson marks every lesson of that unit as solved** — including repetition lessons you completed before this rule existed (backfilled automatically on startup) |
@@ -85,7 +85,7 @@ All speech you hear is pre-rendered locally with Voicebox profiles running on yo
 
 ```
 deutschly/
-├── audio/               # MP3 clips (~1812 for both courses, target languages only)
+├── audio/               # MP3 clips (~2328 for both courses, target languages only)
 ├── js/audio-map.js      # normalized-text -> audio file mapping (generated)
 └── tools/
     ├── extract_texts.js # pulls every spoken text out of js/data.js + js/data-es.js (node)
@@ -114,8 +114,8 @@ The in-app speed slider adjusts playback rate of the clips (Web Speech fallback 
 
 ## Course content
 
-Two parallel A1 + A2 + B1 courses (CEFR) covering the same topics unit by unit:
-German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the start; the home path shows a **Niveau/Nivel A1 / A2 / B1** banner. The UI language follows the selected course (`js/i18n.js`).
+Two parallel A1 + A2 + B1 + B2 courses (CEFR) covering the same topics unit by unit:
+German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the start; the home path shows a **Niveau/Nivel A1 / A2 / B1 / B2** banner. The UI language follows the selected course (`js/i18n.js`).
 
 | # | 🇩🇪 Deutsch | 🇪🇸 Español | Grammar focus |
 |---|---|---|---|
@@ -135,8 +135,12 @@ German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the 
 | 14 | 🏠 Wohnen & Umzug | Vivienda y mudanza | Wechselpräpositionen · por/para |
 | 15 | 🌱 Umwelt & Natur | Medio ambiente y naturaleza | Komparativ/Superlativ · comparativos |
 | 16 | 📰 Nachrichten & Medien | Noticias y medios | Passiv · pasiva con se |
+| 17 | 🎓 Bildung & Lernen | Educación y estudios | Indirekte Fragen · presente de subjuntivo |
+| 18 | 🎬 Kino & Kultur | Cine y cultura | Konjunktiv II · condicional simple |
+| 19 | 🤖 Technik & Zukunft | Tecnología y futuro | Futur I · futuro simple |
+| 20 | 🤝 Menschen & Beziehungen | Amistad y relaciones | reflexive verbs mit Präpositionen · perífrasis verbales |
 
-~400 words + example sentences per language, plus a grammar tip per unit.
+~490 words + example sentences per language, plus a grammar tip per unit.
 
 ### Extending the course
 
@@ -152,7 +156,7 @@ Edit `js/data.js` (German) or `js/data-es.js` (Spanish) — add a unit or lesson
 
 (`de` is the target-language field — in the Spanish course it holds the Spanish word; lesson ids must be globally unique, the Spanish course prefixes them with `es`.)
 
-Units need `id, level ('A1'/'A2'/'B1'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path.
+Units need `id, level ('A1'/'A2'/'B1'/'B2'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path.
 Everything else (navigation, SRS, exercises) is generated automatically. After adding content, run `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to render the new texts with the right voice per language; texts without a clip fall back to the device TTS.
 
 ## Project structure
@@ -167,7 +171,7 @@ deutschly/
 │   ├── i18n.js         # UI strings — task instructions + explanations in English (en layer), chrome/content in de/es — t(key, params)
 │   ├── core.js         # state, storage, streaks, XP, SRS, TTS (language-aware)
 │   ├── preload.js      # lazy audio preloader: lesson clips ready before you tap 🔊
-│   ├── exercises.js    # session builder + 10 exercise types (incl. listen-trans & speak) + grading
+│   ├── exercises.js    # session builder + 13 exercise types (incl. cloze, flashcards & sentence-listening MC) + grading
 │   ├── screens.js      # path (+ language switch), train, league, profile, settings, results
 │   └── app.js          # boot, Telegram glue, cloud sync, session flow, setLang
 └── bot/

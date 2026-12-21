@@ -1089,6 +1089,275 @@ window.COURSES.es = {
         },
         { id: 'esu16l4', title: 'Repaso', review: true }
       ]
+    },
+    {
+      id: 'esu17', level: 'B1', title: 'Educación y estudios', subtitle: 'Education & Learning', emoji: '🎓', color: '#7048e8',
+      grammar: {
+        title: 'el presente de subjuntivo',
+        text: 'Subjunctive for wishes, doubts, emotions and influence — after espero que, ojalá, dudo que, es importante que, quiero que…: -AR verbs take -e endings, -ER/-IR take -a endings (hable, comas, vivas). Irregulars: sea, esté, tenga, vaya, haga. Contrast: creo que + indicative, dudo que + subjunctive.'
+      },
+      lessons: [
+        {
+          id: 'esu17l1', title: 'La escuela y la universidad',
+          words: [
+            { de: 'nota', art: 'la', en: 'grade' },
+            { de: 'aprobar', en: 'to pass (an exam)' },
+            { de: 'suspender', en: 'to fail (an exam)' },
+            { de: 'examen', art: 'el', en: 'exam' },
+            { de: 'carrera', art: 'la', en: 'degree' },
+            { de: 'campus', art: 'el', en: 'campus' },
+            { de: 'asignatura', art: 'la', en: 'subject' },
+            { de: 'beca', art: 'la', en: 'scholarship' },
+            { de: 'repasar', en: 'to review, to revise' }
+          ],
+          sentences: [
+            { de: 'Espero que apruebes el examen.', en: 'I hope you pass the exam.' },
+            { de: 'Ojalá no suspendas matemáticas.', en: 'I hope you don\'t fail math.' },
+            { de: 'Es necesario que pidas la beca a tiempo.', en: 'It\'s necessary that you ask for the scholarship on time.' },
+            { de: 'El profesor quiere que repasemos la asignatura.', en: 'The teacher wants us to review the subject.' }
+          ]
+        },
+        {
+          id: 'esu17l2', title: 'Exámenes y resultados',
+          words: [
+            { de: 'resultado', art: 'el', en: 'result' },
+            { de: 'corregir', en: 'to correct, to mark' },
+            { de: 'dificultad', art: 'la', en: 'difficulty' },
+            { de: 'complicado', en: 'complicated' },
+            { de: 'esfuerzo', art: 'el', en: 'effort' },
+            { de: 'progresar', en: 'to progress, to make headway' },
+            { de: 'concentrarse', en: 'to concentrate' },
+            { de: 'repaso', art: 'el', en: 'review, revision' }
+          ],
+          sentences: [
+            { de: 'Es posible que el examen sea mañana.', en: 'It\'s possible the exam is tomorrow.' },
+            { de: 'Dudo que el resultado sea bueno.', en: 'I doubt the result will be good.' },
+            { de: 'Hay que concentrarse para mejorar el resultado.', en: 'One has to concentrate to improve the result.' },
+            { de: 'Tengo que repasar un poco cada día.', en: 'I have to review a little every day.' }
+          ]
+        },
+        {
+          id: 'esu17l3', title: 'Decidir y crecer',
+          words: [
+            { de: 'decidir', en: 'to decide' },
+            { de: 'determinación', art: 'la', en: 'determination' },
+            { de: 'crecer', en: 'to grow' },
+            { de: 'desarrollo', art: 'el', en: 'development' },
+            { de: 'capaz', en: 'capable, able' },
+            { de: 'alcanzar', en: 'to reach, to achieve' },
+            { de: 'oportunidad', art: 'la', en: 'opportunity' },
+            { de: 'objetivo', art: 'el', en: 'goal' }
+          ],
+          sentences: [
+            { de: 'Quiero que logres tu objetivo.', en: 'I want you to achieve your goal.' },
+            { de: 'Creo que eres capaz de lograrlo.', en: 'I believe you are capable of achieving it.' },
+            { de: 'Crecer y aprender lleva tiempo.', en: 'Growing and learning takes time.' },
+            { de: 'La decisión de estudiar Medicina no es fácil.', en: 'The decision to study medicine isn\'t easy.' }
+          ]
+        },
+        { id: 'esu17l4', title: 'Repaso', review: true }
+      ]
+    },
+    {
+      id: 'esu18', level: 'B1', title: 'Cine y cultura', subtitle: 'Movies & Culture', emoji: '🎬', color: '#0ca678',
+      grammar: {
+        title: 'el condicional simple',
+        text: 'The conditional ("would"): infinitive + -ía endings (-aría, -ería, -iría). Irregular stems like the future: podría, tendría, haría, debería, gustaría. Politeness: "¿Podrías darme dos entradas?" Wish: "Me gustaría actuar en una película."'
+      },
+      lessons: [
+        {
+          id: 'esu18l1', title: 'Películas y entradas',
+          words: [
+            { de: 'película', art: 'la', en: 'movie, film' },
+            { de: 'entrada', art: 'la', en: 'ticket, admission' },
+            { de: 'actuar', en: 'to act' },
+            { de: 'papel', art: 'el', en: 'role, part' },
+            { de: 'dirigir', en: 'to direct' },
+            { de: 'estrella', art: 'la', en: 'star' },
+            { de: 'taquilla', art: 'la', en: 'box office' },
+            { de: 'función', art: 'la', en: 'show, screening' }
+          ],
+          sentences: [
+            { de: '¿Te gustaría ir al cine conmigo?', en: 'Would you like to go to the cinema with me?' },
+            { de: '¿Qué película me recomendarías?', en: 'Which movie would you recommend to me?' },
+            { de: 'Me gustaría actuar en una película.', en: 'I would like to act in a movie.' },
+            { de: '¿Podrías darme dos entradas para la función?', en: 'Could you give me two tickets for the show?' }
+          ]
+        },
+        {
+          id: 'esu18l2', title: 'Conciertos y obras',
+          words: [
+            { de: 'escenario', art: 'el', en: 'stage' },
+            { de: 'representar', en: 'to perform, to stage' },
+            { de: 'obra', art: 'la', en: 'play, work' },
+            { de: 'artista', art: 'el', en: 'artist' },
+            { de: 'estrenar', en: 'to premiere, to release' },
+            { de: 'público', art: 'el', en: 'audience, public' },
+            { de: 'exposición', art: 'la', en: 'exhibition' },
+            { de: 'ópera', art: 'la', en: 'opera' }
+          ],
+          sentences: [
+            { de: 'Podríamos ir al concierto el sábado.', en: 'We could go to the concert on Saturday.' },
+            { de: '¿Podríamos visitar la exposición mañana?', en: 'Could we visit the exhibition tomorrow?' },
+            { de: '¿Te gustaría una entrada para el estreno?', en: 'Would you like a ticket for the premiere?' },
+            { de: '¿Cómo describirías la obra?', en: 'How would you describe the play?' }
+          ]
+        },
+        {
+          id: 'esu18l3', title: 'Cultura y géneros',
+          words: [
+            { de: 'cultura', art: 'la', en: 'culture' },
+            { de: 'cultural', en: 'cultural' },
+            { de: 'tradicional', en: 'traditional' },
+            { de: 'moderno', en: 'modern' },
+            { de: 'famoso', en: 'famous' },
+            { de: 'fascinante', en: 'fascinating' },
+            { de: 'tedioso', en: 'boring, tedious' },
+            { de: 'género', art: 'el', en: 'genre' }
+          ],
+          sentences: [
+            { de: 'La cultura puede ser tradicional y moderna a la vez.', en: 'Culture can be traditional and modern at the same time.' },
+            { de: 'Esta novela es famosa en toda Europa.', en: 'This novel is famous throughout Europe.' },
+            { de: 'Me gustaría aprender más sobre otras culturas.', en: 'I would like to learn more about other cultures.' },
+            { de: '¿Y si la película fuera aburrida?', en: 'And what if the movie were boring?' }
+          ]
+        },
+        { id: 'esu18l4', title: 'Repaso', review: true }
+      ]
+    },
+    {
+      id: 'esu19', level: 'B2', title: 'Tecnología y futuro', subtitle: 'Tech & Future', emoji: '🤖', color: '#1098ad',
+      grammar: {
+        title: 'el futuro simple',
+        text: 'Future ("will"): infinitive + endings -é, -ás, -á, -emos, -éis, -án. Some stems are irregular: tendrá (tener), podrá (poder), vendrá (venir), dirá (decir), hará (hacer), sabrá (saber). Use for predictions, plans and probability: "Mañana lloverá." / "¿Será verdad?"'
+      },
+      lessons: [
+        {
+          id: 'esu19l1', title: 'Internet y dispositivos',
+          words: [
+            { de: 'dispositivo', art: 'el', en: 'device' },
+            { de: 'invención', art: 'la', en: 'invention' },
+            { de: 'chip', art: 'el', en: 'chip' },
+            { de: 'red', art: 'la', en: 'network' },
+            { de: 'conectado', en: 'connected' },
+            { de: 'seguridad', art: 'la', en: 'security' },
+            { de: 'antivirus', art: 'el', en: 'antivirus software' },
+            { de: 'contraseña', art: 'la', en: 'password' }
+          ],
+          sentences: [
+            { de: 'Los dispositivos serán cada vez más pequeños.', en: 'Devices will be smaller and smaller.' },
+            { de: 'En 2030 habrá conexiones mucho más rápidas.', en: 'In 2030 there will be much faster connections.' },
+            { de: 'Nadie podrá entrar sin la contraseña.', en: 'No one will be able to enter without the password.' },
+            { de: 'La invención del chip lo cambiará todo.', en: 'The invention of the chip will change everything.' }
+          ]
+        },
+        {
+          id: 'esu19l2', title: 'En casa y datos',
+          words: [
+            { de: 'cargar', en: 'to load, to upload' },
+            { de: 'copiar', en: 'to copy' },
+            { de: 'archivo', art: 'el', en: 'file' },
+            { de: 'actualizar', en: 'to update' },
+            { de: 'sensor', art: 'el', en: 'sensor' },
+            { de: 'automatizar', en: 'to automate' },
+            { de: 'dato', art: 'el', en: 'piece of data' },
+            { de: 'apagar', en: 'to turn off' }
+          ],
+          sentences: [
+            { de: 'Los archivos se guardarán en la nube.', en: 'The files will be saved in the cloud.' },
+            { de: '¿Actualizarás el software hoy?', en: 'Will you update the software today?' },
+            { de: 'Los sensores medirán la temperatura automáticamente.', en: 'The sensors will measure the temperature automatically.' },
+            { de: 'Descargaré los archivos antes de apagar el dispositivo.', en: 'I\'ll download the files before turning off the device.' }
+          ]
+        },
+        {
+          id: 'esu19l3', title: 'Robots y predicciones',
+          words: [
+            { de: 'robot', art: 'el', en: 'robot' },
+            { de: 'inteligente', en: 'intelligent' },
+            { de: 'artificial', en: 'artificial' },
+            { de: 'predecir', en: 'to predict' },
+            { de: 'consecuencia', art: 'la', en: 'consequence' },
+            { de: 'reto', art: 'el', en: 'challenge' },
+            { de: 'posibilidad', art: 'la', en: 'possibility' },
+            { de: 'predicción', art: 'la', en: 'prediction' }
+          ],
+          sentences: [
+            { de: 'Los robots harán muchos trabajos del hogar.', en: 'Robots will do many household jobs.' },
+            { de: '¿Podremos predecir el futuro?', en: 'Will we be able to predict the future?' },
+            { de: 'Cada invención tendrá también sus consecuencias.', en: 'Every invention will also have its consequences.' },
+            { de: 'La inteligencia artificial traerá muchos retos.', en: 'AI will bring many challenges.' }
+          ]
+        },
+        { id: 'esu19l4', title: 'Repaso', review: true }
+      ]
+    },
+    {
+      id: 'esu20', level: 'B2', title: 'Amistad y relaciones', subtitle: 'Friendship & Relationships', emoji: '🤝', color: '#e64980',
+      grammar: {
+        title: 'perífrasis verbales',
+        text: 'Verb combinations that add meaning: estar + gerundio (in progress: "estoy trabajando"), ir a + infinitivo (near future: "voy a quedar"), acabar de + infinitivo (just now: "acabo de llegar"), tratar de + infinitivo (to try to), tener que + infinitivo (have to).'
+      },
+      lessons: [
+        {
+          id: 'esu20l1', title: 'Amigos y planes',
+          words: [
+            { de: 'amistad', art: 'la', en: 'friendship' },
+            { de: 'confianza', art: 'la', en: 'trust' },
+            { de: 'leal', en: 'loyal' },
+            { de: 'alegrarse', en: 'to be glad' },
+            { de: 'extrañar', en: 'to miss (someone)' },
+            { de: 'quedar', en: 'to meet up, to arrange to meet' },
+            { de: 'confiar', en: 'to trust' },
+            { de: 'apoyar', en: 'to support' }
+          ],
+          sentences: [
+            { de: 'Mañana voy a quedar con mis amigos.', en: 'Tomorrow I\'m going to meet up with my friends.' },
+            { de: '¿Qué estás haciendo este fin de semana?', en: 'What are you doing this weekend?' },
+            { de: 'Acabo de recibir un mensaje de mi mejor amigo.', en: 'I just received a message from my best friend.' },
+            { de: 'Los amigos verdaderos comparten y se apoyan.', en: 'True friends share and support each other.' }
+          ]
+        },
+        {
+          id: 'esu20l2', title: 'Intereses y actividades',
+          words: [
+            { de: 'interesarse por', en: 'to be interested in' },
+            { de: 'pasatiempo', art: 'el', en: 'hobby' },
+            { de: 'participar', en: 'to participate' },
+            { de: 'organizar', en: 'to organize' },
+            { de: 'club', art: 'el', en: 'club' },
+            { de: 'grupo', art: 'el', en: 'group' },
+            { de: 'entretenido', en: 'entertaining' },
+            { de: 'actividad', art: 'la', en: 'activity' }
+          ],
+          sentences: [
+            { de: 'Él se interesa por organizar eventos.', en: 'He is interested in organizing events.' },
+            { de: 'El club está organizando una actividad entretenida.', en: 'The club is organizing an entertaining activity.' },
+            { de: 'Vamos a participar en el grupo de teatro.', en: 'We\'re going to participate in the theater group.' },
+            { de: 'Escuchar música es mi pasatiempo favorito.', en: 'Listening to music is my favorite hobby.' }
+          ]
+        },
+        {
+          id: 'esu20l3', title: 'Descanso y equilibrio',
+          words: [
+            { de: 'ocio', art: 'el', en: 'leisure time' },
+            { de: 'relajarse', en: 'to relax' },
+            { de: 'caminata', art: 'la', en: 'walk, hike' },
+            { de: 'descanso', art: 'el', en: 'rest' },
+            { de: 'equilibrio', art: 'el', en: 'balance' },
+            { de: 'humor', art: 'el', en: 'mood, humor' },
+            { de: 'aprovechar', en: 'to make the most of' },
+            { de: 'agradable', en: 'pleasant, nice' }
+          ],
+          sentences: [
+            { de: 'El domingo voy a pasear por el campo.', en: 'On Sunday I\'m going to walk in the countryside.' },
+            { de: 'Trato de relajarme todos los días.', en: 'I try to relax every day.' },
+            { de: 'Tengo que desconectar del trabajo para descansar.', en: 'I have to disconnect from work in order to rest.' },
+            { de: '¡Aprovecha cada momento!', en: 'Make the most of every moment!' }
+          ]
+        },
+        { id: 'esu20l4', title: 'Repaso', review: true }
+      ]
     }
   ]
 };

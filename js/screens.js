@@ -64,11 +64,13 @@
       for (const u of DATA.units) {
         if (u.level && u.level !== lastLevel) {
           lastLevel = u.level;
-          const lvl = u.level === 'B1'
-            ? { name: t('lvlB1Name'), desc: t('lvlB1Desc') }
-            : u.level === 'A2'
-              ? { name: t('lvlA2Name'), desc: t('lvlA2Desc') }
-              : { name: t('lvlA1Name'), desc: t('lvlA1Desc') };
+          const lvl = u.level === 'B2'
+            ? { name: t('lvlB2Name'), desc: t('lvlB2Desc') }
+            : u.level === 'B1'
+              ? { name: t('lvlB1Name'), desc: t('lvlB1Desc') }
+              : u.level === 'A2'
+                ? { name: t('lvlA2Name'), desc: t('lvlA2Desc') }
+                : { name: t('lvlA1Name'), desc: t('lvlA1Desc') };
           unitsHtml +=
             '<div class="level-banner"><div class="lb-name">' + esc(lvl.name) + '</div>' +
             '<div class="lb-desc">' + esc(lvl.desc) + '</div></div>';
@@ -201,15 +203,19 @@
         '<div class="train-card" id="t-all"><div class="train-ic" style="background:#ce82ff">🎲</div>' +
         '<div class="train-tx"><b>' + esc(t('trainAllTitle')) + '</b><p>' + esc(t('trainAllSub', { a: learned, b: total })) + '</p></div>' +
         '<button class="btn btn-small ' + (learned ? 'btn-green' : 'btn-white') + '" ' + (learned ? '' : 'disabled') + '>' + esc(t('btnStart')) + '</button></div>' +
+        '<div class="train-card" id="t-flash"><div class="train-ic" style="background:#ffa41b">🃏</div>' +
+        '<div class="train-tx"><b>' + esc(t('trainFlashTitle')) + '</b><p>' + esc(learned ? t('trainFlashSub') : t('trainListenSub2')) + '</p></div>' +
+        '<button class="btn btn-small ' + (learned ? 'btn-green' : 'btn-white') + '" ' + (learned ? '' : 'disabled') + '>' + esc(t('btnStart')) + '</button></div>' +
         '</div>';
     },
 
     wireTrain() {
       const go = kind => { if (EX.current) return; App.startPractice(kind); };
-      const d = $('#t-due'), l = $('#t-listen'), a = $('#t-all');
+      const d = $('#t-due'), l = $('#t-listen'), a = $('#t-all'), f = $('#t-flash');
       if (d) d.onclick = e => { if (!e.target.disabled) go('due'); };
       if (l) l.onclick = e => { if (!e.target.disabled) go('listen'); };
       if (a) a.onclick = e => { if (!e.target.disabled) go('all'); };
+      if (f) f.onclick = e => { if (!e.target.disabled) go('flash'); };
     },
 
     // ---------- LEAGUE ----------

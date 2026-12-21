@@ -192,6 +192,77 @@
     return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
   }
 
+  // ---------- New Duolingo exercise types (added 2026-12) ----------
+  // Cloze "Complete the sentence" (Duolingo's fill-in-the-blank): one content
+  // word of a target sentence is blanked out; the learner picks it from four
+  // target-language words. Opens SILENT (a clip would give the answer away);
+  // feedback speaks the full sentence. If the blanked word is course vocab,
+  // the item grades against that word's SRS key.
+  const CLOZE_SKIP = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|ich|du|er|sie|es|wir|ihr|man|und|oder|aber|auch|nicht|kein|keine|ist|sind|war|waren|hat|haben|hast|habt|hatten|hatte|wird|werden|wurde|fur|ohne|mit|auf|von|zu|im|in|am|an|aus|bei|nach|um|dass|weil|wenn|als|nur|schon|noch|mehr|sehr|bitte|ja|nein|heute|morgen|gestern|hier|da|wie|was|wer|wo|wann|warum|alle|alles|mein|meine|dein|deine|dich|mir|dir|uns|euch|dieser|diese|dieses|mal|doch|denn|so|el|la|los|las|un|una|unos|unas|y|o|pero|sino|tambien|no|si|como|que|de|del|en|por|para|con|sin|su|sus|mi|tu|yo|ella|nosotros|vosotros|este|esta|estos|estas|ese|esa|muy|mas|menos|todo|toda|todos|todas|mucho|poco|ahora|ayer|hoy|aqui|alli|quien|quienes|donde|cuando|cual|cuales|hay|ser|soy|eres|es|somos|son|estar|estoy|esta|estan|ha|han|he|hemos|fue|era|va|vas|vamos|voy|puede|quiero|quiere|debe|tiene|tengo|tienes|te|me|nos|lo|le|les|se|ya|todavia|aun|cada)$/i;
+  function itemCloze(s, pool) {
+    if (!s || !s.de) return null;
+    const strip = x => String(x).replace(/[.,!?;:\u201E\u201C"'»«\u2026\u2013\u2014¿¡]/g, '');
+    const toks = String(s.de).trim().split(/\s+/);
+    const freq = {};
+    for (const tk of toks) { const nn = utils.normDe(strip(tk)); freq[nn] = (freq[nn] || 0) + 1; }
+    const cands = [];
+    toks.forEach((tok, i) => {
+      const c = utils.normDe(strip(tok));
+      // Blank only content-like words that occur ONCE — a twice-occurring word
+      // would show its own answer in the remaining sentence.
+      if (c.length >= 4 && /[a-z\xe4\xf6\xfc\xdf\xf1\xe1\xe9\xed\xf3\xfa]/i.test(c) && !CLOZE_SKIP.test(c) && freq[c] === 1) cands.push(i);
+    });
+    if (!cands.length) return null;
+    const at = cands[(Math.random() * cands.length) | 0];
+    const answer = strip(toks[at]);
+    const na = utils.normDe(answer);
+    // SRS hook: blanked word is course vocab (raw or by normalization)?
+    let wordKey = window.WORD_INDEX && window.WORD_INDEX[answer] ? srsKey(answer) : null;
+    if (!wordKey) for (const w of (pool || [])) if (w && utils.normDe(w.de) === na) { wordKey = srsKey(w.de); break; }
+    const seen = new Set();
+    toks.forEach(tk => seen.add(utils.normDe(strip(tk))));
+    const opts = [];
+    for (const w of utils.shuffle((pool || []).slice())) {
+      if (!w || !w.de || /\s/.test(w.de.trim())) continue;
+      const n = utils.normDe(w.de);
+      if (n === na || seen.has(n)) continue;
+      seen.add(n); opts.push(w.de);
+      if (opts.length >= 3) break;
+    }
+    if (opts.length < 3) return null;
+    return {
+      kind: 'cloze', prompt: t('qCloze'), sub: t('subCloze'),
+      parts: toks, at: at, answer: answer, options: utils.shuffle([answer].concat(opts)),
+      feedbackSpeak: s.de, wordKey: wordKey, graded: true
+    };
+  }
+  // Sentence listening comprehension (Duolingo "listen and choose"): hear a
+  // full target sentence, pick its correct English translation from four.
+  // Distractors are other real sentences from the same unit.
+  function itemListenSent(s, others) {
+    if (!s) return null;
+    const cand = (others || []).filter(x => x && x !== s && utils.normDe(x.en) !== utils.normDe(s.en));
+    if (cand.length < 3) return null;
+    const ds = utils.shuffle(cand).slice(0, 3);
+    return {
+      kind: 'listenSent', prompt: t('qListenSent'), sub: '',
+      answer: s.en, options: utils.shuffle([s.en].concat(ds.map(x => x.en))),
+      speak: s.de, feedbackSpeak: s.de, autoSpeak: true, graded: true
+    };
+  }
+  // Flashcards (Duolingo's Nov-2025 active-recall exercise): a stack of five
+  // cards shows the English word; the learner SAYS or TYPES the translation.
+  // Correct -> card clears; wrong -> it flips, reveals + speaks the answer and
+  // goes to the back of the stack. Three correct answers pass the stack.
+  // Each word grades its own SRS card (first-try recall = true, a word still
+  // wrong after its second attempt = false); the item itself is ungraded
+  // practice, like intro cards.
+  function itemFlash(words) {
+    const list = utils.shuffle((words || []).filter(w => w && w.de)).slice(0, 5);
+    if (list.length < 4) return null;
+    return { kind: 'flash', prompt: t('flashTitle'), sub: t('flashSub', { lang: langName() }), words: list, graded: false };
+  }
+
   // Sentence exercises for one lesson sentence: build it (word bank), then
   // translate it (listen + type English), then say it out loud. Used by
   // buildLessonSession to put freshly learned words into a sentence STRAIGHT AWAY.
@@ -253,6 +324,28 @@
     // any leftover sentence (odd tail) goes at the end
     while (sentsLeft.length) addSentenceExercises(seq, sentsLeft.shift(), pool);
 
+    // New Duolingo-style exercises (2026-12): a cloze + a sentence-listening
+    // MC drawn from this lesson's sentences, plus a five-card Flashcards stack
+    // (Duolingo's Nov-2025 active-recall format) later in the session.
+    if (sentences.length) {
+      const unitSents = [];
+      for (const l of unit.lessons) if (l.sentences) unitSents.push(...l.sentences);
+      // Cloze: try this lesson's sentences first, then any other sentence of
+      // the unit, until one yields a blankable content word — early units have
+      // chatty short sentences ("¿Y tú?", "Yo también.") with none, and a
+      // single random pick would silently skip the exercise there.
+      let cz = null;
+      for (const s of utils.shuffle(sentences.slice()).concat(utils.shuffle(unitSents))) {
+        cz = itemCloze(s, pool);
+        if (cz) break;
+      }
+      if (cz) seq.push(cz);
+      const ls = itemListenSent(sentences[(Math.random() * sentences.length) | 0], unitSents);
+      if (ls) seq.push(ls);
+    }
+    const fl = itemFlash(words);
+    if (fl) seq.splice(Math.min(seq.length, Math.max(3, Math.floor(seq.length * 0.72))), 0, fl);
+
     // matching exercise lands roughly in the middle of the lesson
     const m = itemMatch(words.length >= 4 ? words : pool);
     if (m) seq.splice(Math.min(seq.length, Math.max(2, Math.floor(seq.length * 0.45))), 0, m);
@@ -277,9 +370,20 @@
   }
 
   function buildPracticeSession(kind) {
-    // kind: 'due' | 'listen' | 'all'
+    // kind: 'due' | 'listen' | 'all' | 'flash'
     let words = [];
     let label = '';
+    if (kind === 'flash') {
+      // Duolingo-style flashcard stacks from learned words (active recall).
+      words = utils.shuffle(wordsByKey(ST.learnedWords())).slice(0, 15);
+      label = t('trainFlashTitle');
+      const fitems = [];
+      for (let i = 0; i < words.length; i += 5) {
+        const it = itemFlash(words.slice(i, i + 5)); if (it) fitems.push(it);
+      }
+      if (!fitems.length) return null;
+      return { mode: 'practice', kind: 'flash', label, items: fitems, words };
+    }
     if (kind === 'due') {
       words = wordsByKey(ST.dueWords().slice(0, 16));
       label = t('practiceDueLabel', { n: words.length });
@@ -298,10 +402,12 @@
         if (it) items.push(it);
       });
       // whole-sentence listening: hear a sentence from the learned units,
-      // type its English translation
-      sentencesFromWords(words).slice(0, 4).forEach(s => {
+      // type its English translation; plus one listen-and-choose MC
+      const sAll = sentencesFromWords(words);
+      sAll.slice(0, 4).forEach(s => {
         const it = itemListenTrans(s); if (it) items.push(it);
       });
+      const lsm = itemListenSent(sAll[0], sAll.slice(1)); if (lsm) items.push(lsm);
     } else {
       words.forEach((w, i) => {
         const k = i % 5;
@@ -322,6 +428,8 @@
         });
         const sents = sentencesFromWords(words);
         if (sents.length) { const sp = itemSpeakSent(sents[0]); if (sp) items.push(sp); }
+        // finish with a flashcard stack: active recall of the mixed words
+        const fl = itemFlash(words); if (fl) items.push(fl);
       }
       if (kind === 'due' && items.length < 4) {
         // fallback: nothing due but session requested
@@ -404,6 +512,9 @@
       else if (item.kind === 'match') this.renderMatch(body, item, next);
       else if (item.kind === 'bank') this.renderBank(body, item, next);
       else if (item.kind === 'speak') this.renderSpeak(body, item, next);
+      else if (item.kind === 'cloze') this.renderCloze(body, item, next);
+      else if (item.kind === 'listenSent') this.renderListen(body, item, next); // same choice UI, sentence options
+      else if (item.kind === 'flash') this.renderFlash(body, item, next);
 
       // Autoplay: intro cards + autoSpeak items play the TARGET-LANGUAGE
       // stimulus, and gender drills play the bare noun (never reveals the
@@ -881,6 +992,208 @@
       };
 
       micBtn.onclick = startRec;
+    },
+
+    // ----- Cloze "Complete the sentence" (Duolingo fill-in-the-blank) -----
+    // Target sentence with one word blanked; pick the missing word from four
+    // target-language options. Silent at open; the blank fills in on answer
+    // and feedback speaks the full sentence.
+    renderCloze(body, item, next) {
+      const self = this;
+      const partsHtml = item.parts.map((p, i) =>
+        i === item.at ? '<span class="cloze-blank" id="clozeBlank">______</span>' : esc(p)
+      ).join(' ');
+      body.innerHTML =
+        '<div class="q">' + esc(item.prompt) + '</div>' +
+        (item.sub ? '<div class="q-sub">' + esc(item.sub) + '</div>' : '') +
+        '<div class="cloze-sentence">' + partsHtml + '</div>' +
+        '<div class="choices">' + item.options.map(o =>
+          '<button class="choice" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
+      $all('.choice', body).forEach(btn => {
+        btn.onclick = () => {
+          if (body.dataset.locked) return;
+          SFX.play('tap');
+          body.dataset.locked = '1';
+          const ok = btn.dataset.v === item.answer;
+          const blank = $('#clozeBlank', body);
+          if (blank) { blank.textContent = item.answer; blank.classList.add(ok ? 'ok' : 'bad'); }
+          $all('.choice', body).forEach(b => {
+            if (b.dataset.v === item.answer) b.classList.add('ok');
+            else if (b === btn && !ok) b.classList.add('bad');
+            b.disabled = true;
+          });
+          setTimeout(() => self.grade(ok, item.wordKey || null), 400);
+        };
+      });
+    },
+
+    // ----- Flashcards (Duolingo's Nov-2025 active-recall stack) -----
+    // Five cards show the English word; the learner SAYS or TYPES the target
+    // translation. Correct -> the card clears. Wrong -> it flips to reveal +
+    // speak the answer, then goes to the back of the stack (one more attempt).
+    // Three correct answers end the stack with a summary. Each word grades its
+    // own SRS card (first-try recall = true; still wrong after the second
+    // attempt = false). The item itself is ungraded practice.
+    renderFlash(body, item, next) {
+      const self = this;
+      const rt = this.current;
+      const stack = item.words.map(w => ({ w: w, tries: 0 }));
+      const total = stack.length;
+      let cleared = 0, locked = false, rec = null;
+
+      body.innerHTML =
+        '<div class="q">' + esc(item.prompt) + '</div>' +
+        '<div class="q-sub">' + esc(item.sub || '') + '</div>' +
+        '<div class="flash-zone" id="flashZone"></div>' +
+        '<div class="flash-progress" id="flashProg"></div>';
+      const zone = $('#flashZone', body), prog = $('#flashProg', body);
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      const alive = () => self.current === rt && rt.session.items[rt.idx] === item;
+      const stopRec = () => { try { if (rec) rec.abort(); } catch (e) { /* ignore */ } rec = null; };
+
+      const drawProg = () => {
+        prog.textContent = stack.length + (stack.length === 1 ? ' card left' : ' cards left') + '  ·  ' + cleared + '/3 \u2713';
+      };
+
+      const finishStack = () => {
+        stopRec();
+        locked = true;
+        zone.innerHTML =
+          '<div class="flash-summary">' +
+          '<div class="card-emoji">\uD83C\uDCCF</div>' +
+          '<h3 style="margin:10px 0 4px">' + esc(praise()) + '</h3>' +
+          '<p>' + esc(t('flashSummary', { n: cleared, m: total })) + '</p>' +
+          '<button class="btn btn-green" id="flashNext" style="margin-top:16px;width:100%">' + esc(t('btnContinue')) + '</button>' +
+          '</div>';
+        $('#flashNext', zone).onclick = () => { if (alive()) next(); };
+      };
+
+      const answerFlash = txt => {
+        if (locked || !stack.length) return;
+        locked = true;
+        stopRec();
+        const card = stack[0];
+        const w = card.w;
+        const label = wordLabel(w);
+        const trimmed = String(txt).trim();
+        const variants = [];
+        for (const v of [trimmed, stripLeadingArticle(trimmed)]) if (v && variants.indexOf(v) < 0) variants.push(v);
+        let ok = false;
+        for (const v of variants) {
+          if (utils.normEq(v, label) || utils.normEq(v, w.de)) { ok = true; break; }
+        }
+        if (!ok) for (const v of variants) {
+          if (utils.stripAccents(v) === utils.stripAccents(label) || utils.stripAccents(v) === utils.stripAccents(w.de)) { ok = true; break; }
+        }
+        if (!ok) for (const v of variants) {
+          if (utils.typoInfo(v, label).typo || utils.typoInfo(v, w.de).typo) { ok = true; break; }
+        }
+        const cardEl = $('#flashCard', body);
+        SFX.play(ok ? 'correct' : 'wrong');
+        haptic(ok);
+        if (ok) {
+          // First-try recall strengthens the SRS card (a requeued win stays neutral).
+          if (card.tries === 0 && rt.handlers.onGrade) rt.handlers.onGrade(srsKey(w.de), true);
+          cleared++;
+          if (cardEl) cardEl.classList.add('flash-ok');
+          stack.shift();
+          setTimeout(() => { if (alive()) showCard(); }, 450);
+        } else {
+          // Flip: reveal the answer, speak it (target language only), and send
+          // the card to the back of the stack — or retire it after 2 misses.
+          const front = $('#flashFront', body), back = $('#flashBack', body);
+          if (front) front.hidden = true;
+          if (back) {
+            back.hidden = false;
+            back.innerHTML = '<div class="flash-de">' + esc(label) + '</div>' +
+              '<button class="speak-btn" id="flashReplay" aria-label="Abspielen">\uD83D\uDD0A</button>';
+            const rp = $('#flashReplay', body);
+            if (rp) rp.onclick = () => TTS.speak(label);
+          }
+          if (cardEl) cardEl.classList.add('flash-bad');
+          const statusEl = $('#flashStatus', body);
+          if (statusEl) statusEl.textContent = t('flashMissed');
+          setTimeout(() => { if (alive()) TTS.speak(label); }, 400);
+          if (card.tries >= 1) {
+            if (rt.handlers.onGrade) rt.handlers.onGrade(srsKey(w.de), false);
+            stack.shift();
+          } else {
+            card.tries = 1;
+            stack.push(stack.shift());
+          }
+          setTimeout(() => { if (alive()) showCard(); }, 1900);
+        }
+      };
+
+      const startRec = () => {
+        if (locked || !alive() || !SR) return;
+        TTS.stop(); // never listen while a clip is still playing
+        try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
+        const statusEl = $('#flashStatus', body);
+        let finalTxt = '', noCatch = 0, ro;
+        try { ro = new SR(); } catch (e) { return; }
+        rec = ro;
+        ro.lang = (window.DATA && DATA.speechLang) || 'de-DE';
+        ro.interimResults = true;
+        ro.maxAlternatives = 1;
+        ro.continuous = false;
+        ro.onresult = ev => {
+          let interim = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const r = ev.results[i];
+            if (r.isFinal) finalTxt += r[0].transcript + ' ';
+            else interim += r[0].transcript;
+          }
+          if (statusEl) statusEl.textContent = (finalTxt + interim).trim() || t('micListening');
+        };
+        ro.onerror = ev => {
+          if (statusEl && ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) statusEl.textContent = t('speakNoMic');
+        };
+        ro.onend = () => {
+          if (locked || !alive()) return;
+          const txt = finalTxt.trim();
+          if (!txt) {
+            noCatch++;
+            if (statusEl) statusEl.textContent = noCatch >= 2 ? t('speakNoMic') : t('micNoCatch');
+            return;
+          }
+          answerFlash(txt);
+        };
+        try { ro.start(); } catch (e) { /* ignore */ }
+      };
+
+      const showCard = () => {
+        if (!alive()) return;
+        if (cleared >= 3 || !stack.length) { finishStack(); return; }
+        stopRec();
+        locked = false;
+        const w = stack[0].w;
+        zone.innerHTML =
+          '<div class="flash-card" id="flashCard">' +
+          '<div class="flash-front" id="flashFront"><div class="flash-en">' + esc(w.en) + '</div></div>' +
+          '<div class="flash-back" id="flashBack" hidden></div>' +
+          '</div>' +
+          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Sprechen">\uD83C\uDFA4</button></div>' : '') +
+          '<div class="mic-status" id="flashStatus">' + esc(SR ? t('flashSay') : t('flashTypeOnly')) + '</div>' +
+          '<div class="flash-type-row">' +
+          '<input class="ainput" id="flashInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite', { lang: langName() })) + '">' +
+          '<button class="btn btn-green btn-small" id="flashCheck">' + esc(t('btnCheck')) + '</button>' +
+          '</div>';
+        drawProg();
+        const input = $('#flashInput', body);
+        if (input) input.focus();
+        const submit = () => {
+          const v = input.value.trim();
+          if (v && !locked) answerFlash(v);
+        };
+        $('#flashCheck', body).onclick = submit;
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+        const micBtn = $('#flashMic', body);
+        if (micBtn) micBtn.onclick = startRec;
+      };
+
+      showCard();
     },
 
     renderGender(body, item, next) {

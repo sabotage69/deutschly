@@ -1091,6 +1091,274 @@ window.COURSES.de = {
         },
         { id: 'u16l4', title: 'Wiederholung', review: true }
       ]
+    },
+    {
+      id: 'u17', level: 'B1', title: 'Bildung & Lernen', subtitle: 'Education & Learning', emoji: '🎓', color: '#7048e8',
+      grammar: {
+        title: 'Indirekte Fragen',
+        text: 'Indirect questions: the verb goes to the END. With a question word: "Kannst du sagen, wann die Prüfung beginnt?" (not "wann beginnt die Prüfung?"). Yes/No indirect questions use ob: "Ich weiß nicht, ob ich bestehe." (I don\'t know whether I pass.)'
+      },
+      lessons: [
+        {
+          id: 'u17l1', title: 'Schule & Universität',
+          words: [
+            { de: 'Note', art: 'die', en: 'grade' },
+            { de: 'bestehen', en: 'to pass (an exam)' },
+            { de: 'durchfallen', en: 'to fail (an exam)' },
+            { de: 'Prüfung', art: 'die', en: 'exam' },
+            { de: 'studieren', en: 'to study at university' },
+            { de: 'Vorlesung', art: 'die', en: 'lecture' },
+            { de: 'Campus', art: 'der', en: 'campus' },
+            { de: 'sich vorbereiten auf', en: 'to prepare for' }
+          ],
+          sentences: [
+            { de: 'Ich habe die Prüfung bestanden.', en: 'I passed the exam.' },
+            { de: 'Kannst du sagen, wann die nächste Vorlesung beginnt?', en: 'Can you say when the next lecture starts?' },
+            { de: 'Wir bereiten uns auf die Prüfung vor.', en: 'We are preparing for the exam.' },
+            { de: 'Meine Note war besser als erwartet.', en: 'My grade was better than expected.' }
+          ]
+        },
+        {
+          id: 'u17l2', title: 'Prüfung & Ergebnis',
+          words: [
+            { de: 'Test', art: 'der', en: 'test' },
+            { de: 'Frage', art: 'die', en: 'question' },
+            { de: 'beantworten', en: 'to answer' },
+            { de: 'korrigieren', en: 'to correct, to mark' },
+            { de: 'wiederholen', en: 'to revise, to repeat' },
+            { de: 'Ergebnis', art: 'das', en: 'result' },
+            { de: 'sich irren', en: 'to be wrong, to make a mistake' },
+            { de: 'auswendig lernen', en: 'to learn by heart' }
+          ],
+          sentences: [
+            { de: 'Ich weiß nicht, wie ich die Frage beantworten soll.', en: 'I don\'t know how I should answer the question.' },
+            { de: 'Die Lehrerin hat meine Fehler korrigiert.', en: 'The teacher corrected my mistakes.' },
+            { de: 'Können Sie sagen, wann wir das Ergebnis bekommen?', en: 'Can you tell us when we get the result?' },
+            { de: 'Wir lernen die Vokabeln auswendig.', en: 'We are learning the vocabulary by heart.' }
+          ]
+        },
+        {
+          id: 'u17l3', title: 'Lernen & Ziele',
+          words: [
+            { de: 'Bildung', art: 'die', en: 'education' },
+            { de: 'Talent', art: 'das', en: 'talent' },
+            { de: 'selbstständig', en: 'independent (of work and learning)' },
+            { de: 'sich entwickeln', en: 'to develop' },
+            { de: 'Ziel', art: 'das', en: 'goal' },
+            { de: 'verfolgen', en: 'to pursue, to follow (a goal)' },
+            { de: 'zusätzlich', en: 'additional, extra' },
+            { de: 'Chance', art: 'die', en: 'chance, opportunity' }
+          ],
+          sentences: [
+            { de: 'Weißt du, wie man am besten lernt?', en: 'Do you know how one learns best?' },
+            { de: 'Ich lerne gerne selbstständig.', en: 'I like to learn independently.' },
+            { de: 'Ich arbeite zusätzlich neben dem Studium.', en: 'I work additionally alongside my studies.' },
+            { de: 'Die Bildung gibt dir viele Chancen im Leben.', en: 'Education gives you many chances in life.' }
+          ]
+        },
+        { id: 'u17l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u18', level: 'B1', title: 'Kino & Kultur', subtitle: 'Movies & Culture', emoji: '🎬', color: '#0ca678',
+      grammar: {
+        title: 'Konjunktiv II',
+        text: 'Konjunktiv II = politeness + unreal things. Forms: würde + Infinitiv, hätte, wäre, könnte, möchte. Invitations: "Hättest du Lust, mit mir ins Kino zu gehen?" Polite wish: "Ich würde gern die Hauptrolle spielen." Unreal: "Und wenn der Film langweilig wäre?"'
+      },
+      lessons: [
+        {
+          id: 'u18l1', title: 'Filme & Tickets',
+          words: [
+            { de: 'Film', art: 'der', en: 'movie, film' },
+            { de: 'Ticket', art: 'das', en: 'ticket' },
+            { de: 'laufen', en: 'to run; (of films) to be showing' },
+            { de: 'Hauptrolle', art: 'die', en: 'leading role' },
+            { de: 'schauspielern', en: 'to act' },
+            { de: 'Streifen', art: 'der', en: 'film, movie (coll.)' },
+            { de: 'Leinwand', art: 'die', en: 'screen' },
+            { de: 'Vorstellung', art: 'die', en: 'screening, performance' }
+          ],
+          sentences: [
+            { de: 'Hättest du Lust, mit mir ins Kino zu gehen?', en: 'Would you like to go to the cinema with me?' },
+            { de: 'Welchen Film könntest du empfehlen?', en: 'Which movie could you recommend?' },
+            { de: 'Sie würde gern die Hauptrolle spielen.', en: 'She would love to play the leading role.' },
+            { de: 'Könnten Sie uns bitte zwei Tickets für die Vorstellung geben?', en: 'Could you please give us two tickets for the screening?' }
+          ]
+        },
+        {
+          id: 'u18l2', title: 'Bühne & Stücke',
+          words: [
+            { de: 'Bühne', art: 'die', en: 'stage' },
+            { de: 'aufführen', en: 'to stage, to perform' },
+            { de: 'Stück', art: 'das', en: 'play, piece' },
+            { de: 'Künstler', art: 'der', en: 'artist' },
+            { de: 'Ausstellung', art: 'die', en: 'exhibition' },
+            { de: 'Premiere', art: 'die', en: 'premiere' },
+            { de: 'Publikum', art: 'das', en: 'audience' },
+            { de: 'Oper', art: 'die', en: 'opera' }
+          ],
+          sentences: [
+            { de: 'Wir könnten am Samstag ins Konzert gehen.', en: 'We could go to the concert on Saturday.' },
+            { de: 'Könnten wir die Ausstellung morgen besuchen?', en: 'Could we visit the exhibition tomorrow?' },
+            { de: 'Möchtest du eine Karte für die Premiere?', en: 'Would you like a ticket for the premiere?' },
+            { de: 'Wie würden Sie das Stück beschreiben?', en: 'How would you describe the play?' }
+          ]
+        },
+        {
+          id: 'u18l3', title: 'Kultur & Genre',
+          words: [
+            { de: 'Kultur', art: 'die', en: 'culture' },
+            { de: 'kulturell', en: 'cultural' },
+            { de: 'traditionell', en: 'traditional' },
+            { de: 'modern', en: 'modern' },
+            { de: 'berühmt', en: 'famous' },
+            { de: 'spannend', en: 'exciting' },
+            { de: 'unterhaltsam', en: 'entertaining' },
+            { de: 'Genre', art: 'das', en: 'genre' }
+          ],
+          sentences: [
+            { de: 'Kultur kann traditionell und modern zugleich sein.', en: 'Culture can be traditional and modern at the same time.' },
+            { de: 'Dieser Roman ist in ganz Europa berühmt.', en: 'This novel is famous all over Europe.' },
+            { de: 'Ich würde gern mehr über andere Kulturen erfahren.', en: 'I would like to learn more about other cultures.' },
+            { de: 'Und wenn der Film langweilig wäre?', en: 'And what if the film were boring?' }
+          ]
+        },
+        { id: 'u18l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u19', level: 'B2', title: 'Technik & Zukunft', subtitle: 'Tech & Future', emoji: '🤖', color: '#1098ad',
+      grammar: {
+        title: 'Futur I',
+        text: 'Future I: werden (ich werde, du wirst, er wird, wir werden, ihr werdet, sie werden) + Infinitive at the end. Predictions and plans: "Morgen werde ich die Datei hochladen." Also for assumptions: "Er wird zu Hause sein." (He is probably at home.)'
+      },
+      lessons: [
+        {
+          id: 'u19l1', title: 'Internet & Geräte',
+          words: [
+            { de: 'Gerät', art: 'das', en: 'device' },
+            { de: 'Erfindung', art: 'die', en: 'invention' },
+            { de: 'Chip', art: 'der', en: 'chip' },
+            { de: 'Netzwerk', art: 'das', en: 'network' },
+            { de: 'vernetzt', en: 'networked, connected' },
+            { de: 'Sicherheit', art: 'die', en: 'security' },
+            { de: 'verschlüsseln', en: 'to encrypt' },
+            { de: 'Software', art: 'die', en: 'software' }
+          ],
+          sentences: [
+            { de: 'In zehn Jahren werden Geräte noch kleiner sein.', en: 'In ten years, devices will be even smaller.' },
+            { de: 'Wirst du bald ein neues Gerät kaufen?', en: 'Will you buy a new device soon?' },
+            { de: 'Neue Technik wird das Netzwerk sicherer machen.', en: 'New technology will make the network safer.' },
+            { de: 'Ohne den Chip würde nichts funktionieren.', en: 'Without the chip, nothing would work.' }
+          ]
+        },
+        {
+          id: 'u19l2', title: 'Zuhause & Daten',
+          words: [
+            { de: 'Sensor', art: 'der', en: 'sensor' },
+            { de: 'automatisieren', en: 'to automate' },
+            { de: 'hochladen', en: 'to upload' },
+            { de: 'Passwort', art: 'das', en: 'password' },
+            { de: 'Verbindung', art: 'die', en: 'connection' },
+            { de: 'aktualisieren', en: 'to update' },
+            { de: 'Datei', art: 'die', en: 'file' },
+            { de: 'empfangen', en: 'to receive' }
+          ],
+          sentences: [
+            { de: 'Morgen werden wir die Datei hochladen.', en: 'Tomorrow we will upload the file.' },
+            { de: 'Bald werden viele Geräte automatisch arbeiten.', en: 'Soon many devices will work automatically.' },
+            { de: 'Die neue Software aktualisiert sich ganz von selbst.', en: 'The new software updates itself completely on its own.' },
+            { de: 'Wann wirst du die Nachrichten empfangen?', en: 'When will you receive the messages?' }
+          ]
+        },
+        {
+          id: 'u19l3', title: 'Roboter & Vorhersagen',
+          words: [
+            { de: 'Roboter', art: 'der', en: 'robot' },
+            { de: 'künstlich', en: 'artificial' },
+            { de: 'intelligent', en: 'intelligent' },
+            { de: 'vorhersagen', en: 'to predict, to foretell' },
+            { de: 'Folge', art: 'die', en: 'consequence' },
+            { de: 'Herausforderung', art: 'die', en: 'challenge' },
+            { de: 'Möglichkeit', art: 'die', en: 'possibility, option' },
+            { de: 'Fortschritt', art: 'der', en: 'progress, advance' }
+          ],
+          sentences: [
+            { de: 'Roboter werden viele einfache Arbeiten übernehmen.', en: 'Robots will take over many simple jobs.' },
+            { de: 'Können wir die Zukunft wirklich vorhersagen?', en: 'Can we really predict the future?' },
+            { de: 'Jede Erfindung wird auch neue Herausforderungen bringen.', en: 'Every invention will also bring new challenges.' },
+            { de: 'Wirst du in Zukunft öfter mit Robotern zusammenarbeiten?', en: 'Will you work together with robots more often in the future?' }
+          ]
+        },
+        { id: 'u19l4', title: 'Wiederholung', review: true }
+      ]
+    },
+    {
+      id: 'u20', level: 'B2', title: 'Menschen & Beziehungen', subtitle: 'People & Relationships', emoji: '🤝', color: '#e64980',
+      grammar: {
+        title: 'Reflexive Verben mit Präpositionen',
+        text: 'These verbs are reflexive AND lock a preposition: sich freuen auf (future) vs. über (something present), sich interessieren für, sich ärgern über, sich beschweren über, sich treffen mit, sich engagieren für, sich entschuldigen bei. "Ich freue mich auf die Ferien."'
+      },
+      lessons: [
+        {
+          id: 'u20l1', title: 'Freunde & Treffen',
+          words: [
+            { de: 'sich freuen auf', en: 'to look forward to' },
+            { de: 'sich freuen über', en: 'to be glad about' },
+            { de: 'sich treffen mit', en: 'to meet (up with)' },
+            { de: 'Verabredung', art: 'die', en: 'appointment, date' },
+            { de: 'Freundschaft', art: 'die', en: 'friendship' },
+            { de: 'loyal', en: 'loyal' },
+            { de: 'Vertrauen', art: 'das', en: 'trust' },
+            { de: 'gemeinsam', en: 'together, jointly' }
+          ],
+          sentences: [
+            { de: 'Ich freue mich schon auf das lange Wochenende.', en: 'I\'m already looking forward to the long weekend.' },
+            { de: 'Wir haben uns über das Geschenk sehr gefreut.', en: 'We were very glad about the gift.' },
+            { de: 'Hast du dich mit Anna verabredet?', en: 'Did you make plans with Anna?' },
+            { de: 'Eine echte Freundschaft braucht Vertrauen.', en: 'A real friendship needs trust.' }
+          ]
+        },
+        {
+          id: 'u20l2', title: 'Interessen & Vereine',
+          words: [
+            { de: 'sich interessieren für', en: 'to be interested in' },
+            { de: 'sich engagieren für', en: 'to be committed to' },
+            { de: 'Verein', art: 'der', en: 'club, association' },
+            { de: 'mitmachen', en: 'to participate, to join in' },
+            { de: 'Veranstaltung', art: 'die', en: 'event' },
+            { de: 'unterstützen', en: 'to support' },
+            { de: 'aktiv', en: 'active' },
+            { de: 'sozial', en: 'social' }
+          ],
+          sentences: [
+            { de: 'Ich interessiere mich sehr für Geschichte und Musik.', en: 'I\'m very interested in history and music.' },
+            { de: 'Er engagiert sich für soziale Projekte in der Stadt.', en: 'He is committed to social projects in the city.' },
+            { de: 'Willst du bei uns im Verein mitmachen?', en: 'Do you want to join our club?' },
+            { de: 'Kannst du mich bei der Veranstaltung unterstützen?', en: 'Can you support me at the event?' }
+          ]
+        },
+        {
+          id: 'u20l3', title: 'Streit & Versöhnung',
+          words: [
+            { de: 'sich ärgern über', en: 'to be annoyed about' },
+            { de: 'sich beschweren über', en: 'to complain about' },
+            { de: 'Streit', art: 'der', en: 'argument, quarrel' },
+            { de: 'sich versöhnen', en: 'to reconcile, to make up' },
+            { de: 'verzeihen', en: 'to forgive' },
+            { de: 'Respekt', art: 'der', en: 'respect' },
+            { de: 'Konflikt', art: 'der', en: 'conflict' },
+            { de: 'Laune', art: 'die', en: 'mood' }
+          ],
+          sentences: [
+            { de: 'Ärgere dich nicht über kleine Dinge!', en: 'Don\'t get annoyed about small things!' },
+            { de: 'In jeder Freundschaft gibt es Konflikte.', en: 'In every friendship there are conflicts.' },
+            { de: 'Nach dem Streit haben sie sich schnell versöhnt.', en: 'After the argument they quickly made up.' },
+            { de: 'Kannst du mir das verzeihen?', en: 'Can you forgive me that?' }
+          ]
+        },
+        { id: 'u20l4', title: 'Wiederholung', review: true }
+      ]
     }
   ]
 };
