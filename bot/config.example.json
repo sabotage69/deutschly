@@ -3,8 +3,8 @@
   "WEBAPP_URL": "https://your-app.example.com/",
   "REMINDER_HOUR": null,
   "REMINDER_MESSAGES": [
-    "🔥 Deine Deutschly-Serie ist in Gefahr! Eine Lektion rettet sie.",
-    "🦜 5 Minuten Deutsch? Los geht's!",
-    "⏰ Kurze Lektion, große Wirkung — jetzt los!"
+    "🔥 Your Deutschly streak is in danger! One lesson saves it.",
+    "🦜 5 minutes of German? Let's go!",
+    "⏰ Short lesson, big win — start now!"
   ]
 }

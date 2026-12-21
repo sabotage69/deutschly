@@ -110,7 +110,7 @@ def save_users(users):
 
 
 def app_keyboard(url):
-    return {"inline_keyboard": [[{"text": "🦜 Deutsch lernen", "web_app": {"url": url}}]]}
+    return {"inline_keyboard": [[{"text": "🦜 Deutschly", "web_app": {"url": url}}]]}
 
 
 def send(token, chat_id, text, keyboard=None, parse_mode="HTML"):
