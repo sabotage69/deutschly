@@ -156,6 +156,177 @@
     if (toks.length > 1 && ART_WORDS.indexOf(utils.normDe(toks[0])) >= 0) return toks.slice(1).join(' ');
     return String(s).trim();
   }
+
+  // ---------- curriculum vocabulary gate (2026-12 user report) ----------
+  // Learners hit sentence words they had never been taught and got STUCK on
+  // word-bank items ("words I never saw before, couldn't build a sentence").
+  // Two guarantees:
+  //   1. tools/vocab_audit.js lints the course data — every sentence word must
+  //      be taught by that point (run it after content edits; keep its matcher
+  //      in sync with the one below).
+  //   2. At runtime, a sentence containing UNTEUGHT content words builds its
+  //      word bank WITHOUT distractors: every tile belongs to the answer, so
+  //      elimination + the English prompt always solve it. Combined with the
+  //      bank's "I don't know — show answer" escape, no exercise can dead-end.
+  // Matching is inflection-tolerant (utils.normDe folds umlauts/accents):
+  //   - glue list: pronouns/articles/prepositions/conjunctions/question words
+  //     + irregular sein/haben/modal/copula forms (never block a learner)
+  //   - regular conjugations via stem stripping (geht~gehen, hablo~hablar)
+  //   - German participles (gemacht~machen, angerufen~rufen) via ge-…-(e)t/en
+  //     cores + a curated irregular map
+  //   - tokens that also appear in the sentence's ENGLISH translation (names,
+  //     cognates, digits) — directly mappable when building
+  const VOCAB_GLUE = {
+    de: new Set(('ich du er sie es wir ihr man mich mir dir dich uns euch ihn ihm ' +
+      'der die das den dem des ein eine einen einem einer eines kein keine ' +
+      'mein meine meinen meine deine deinen dein seine ihr euer ' +
+      'und oder aber auch nicht nur schon noch sehr viel viele mehr wenig ' +
+      'im in am an auf aus bei durch fuer in nach neben von vor zu um hinter ueber unter zwischen ' +
+      'was wer wo woher wohin wann warum wie als wenn weil dass damit ' +
+      'hier da jetzt heute morgen gestern abend mittag nacht immer nie oft manchmal ' +
+      'bitte danke ja nein okay gut gerne alles nichts jemand niemand ' +
+      'ob so doch mal wieder zur zum vom ans ins ums deshalb daher mit ab ' +
+      'ihnen ihren ihrem ihrer deiner deines ' +
+      'bin bist ist sind seid war waren warst waret seien sei ' +
+      'habe hast hat haben hatte hattet habe ' +
+      'kann kannst koennen musst muesst muessen will willst wollen wirst ' +
+      'soll sollst sollen darf darfst duerfen mag magst moegen moechte moechtest ' +
+      'wuerde wuerdest wuerden wurde wurden wird werde sein haben ' +
+      'weiss weisst wissen tue tst tut tun ' +
+      'einmal bisschen '
+    ).split(/\s+/)),
+    es: new Set(('yo tu el la lo los las un una unos unas este esta estos estas ese esa eso ' +
+      'me te le les nos os se su sus mi tus ' +
+      'y o e pero sino tambien no si como que ' +
+      'en por para con sin sobre bajo entre hacia de del a al ' +
+      'donde cuando quien quienes cual cuales porque pues entonces despues antes durante ' +
+      'aqui alli ahora ayer hoy siempre nunca jamas ' +
+      'muy mas menos todo toda todos todas mucho mucha muchos muchas poco poca ' +
+      'cada algun ninguna otro otra otros otras mismo misma ' +
+      'nada alguien nadie algo solo solamente tan usted nosotros vosotros ella ello ' +
+      'contigo ' +
+      'soy eres es somos son era eran fui fue fueron ' +
+      'estoy estas esta estamos estan estuve estuvo este estes este ' +
+      'tengo tienes tiene tenemos tienen tenia tenias tuvo ' +
+      'hay ha han he hemos haya hubo ' +
+      'puedo puedes puede podemos pueden podia puedo ' +
+      'quiero quiere queremos quieren queria quisiera ' +
+      'hago hace hacemos hacen hice hiciste hizo ' +
+      'digo dice decimos dicen dije dijo ' +
+      'voy va vas vamos van ibas veo ves ve vemos ven ' +
+      'vengo viene vienen vengo ' +
+      'doy da damos dan ' +
+      'sea sean fuera fuese tuviera tuviese pudiera podria couldrias ' +
+      'ser estar haber ' +
+      'ya demasiado ir domingo fuimos a menudo'
+    ).split(/\s+/))
+  };
+  // Curated German irregular participles the generic ge-…-(e)t/en rule misses.
+  const DE_PART = {
+    gemacht: 'machen', geschlafen: 'schlafen', gegangen: 'gehen', geschrieben: 'schreiben',
+    angerufen: 'rufen', bestanden: 'bestehen', unterschrieben: 'unterschreiben',
+    gesprochen: 'sprechen', gesehen: 'sehen', genommen: 'nehmen', gefahren: 'fahren',
+    geblieben: 'bleiben', gewesen: 'sein', gehabt: 'haben', gelesen: 'lesen',
+    gefunden: 'finden', gekommen: 'kommen', getan: 'tun', geworden: 'werden',
+    eingekauft: 'einkaufen', aufgestanden: 'aufstehen', geantwortet: 'antworten',
+    mitgenommen: 'mitnehmen', gegessen: 'essen', getrunken: 'trinken',
+    gehoert: 'hoeren', aufgeraeumt: 'aufraeumen'
+  };
+  const DE_SEP_PREFIX = /^(an|auf|ein|aus|bei|mit|nach|vor|zu|um|ab|da|weg|wieder|fest|zurueck|los|mit)/;
+  // stem variants of a word for inflection-tolerant matching (lang-aware)
+  function vocStems(w, lang) {
+    const out = new Set([w]);
+    let x = w;
+    const re = lang === 'es'
+      ? /(amos|imos|aban|ieron|aran|eria|rias|ase|iese|ando|iend|ado|ido|ada|ida|as|es|os|a|e|o|an|en|y)$/
+      : /(est|en|er|es|e|st|t|n)$/;
+    for (let pass = 0; pass < 2; pass++) {
+      const m = x.match(re);
+      if (!m || x.length - m[1].length < 3) break;
+      x = x.slice(0, x.length - m[1].length);
+      out.add(x);
+    }
+    return out;
+  }
+  // all stem variants of a taught CARD (infinitive → also bare root; ES
+  // infinitives/reflexives lose their -ar/-er/-ir/-se ending too)
+  function vocCardStems(card, lang) {
+    const out = vocStems(card, lang);
+    if (lang === 'es') {
+      const m = card.match(/^(.+(?:ar|er|ir))(?:se|me|te|se)?$/);
+      if (m && m[1].length >= 3) { out.add(m[1]); out.add(m[1].slice(0, -2)); }
+    } else {
+      const m = card.match(DE_SEP_PREFIX);
+      if (m && card.length > m[1].length + 2) out.add(card.slice(m[1].length)); // anrufen→rufen
+    }
+    return out;
+  }
+  // Is token `t` (already normDe-folded) explained by the cumulative cards?
+  function vocTokenKnown(t, cardStemSet, lang, enTokens) {
+    if (!t) return true;
+    if (VOCAB_GLUE[lang].has(t)) return true;
+    if (/^\d+$/.test(t)) return true; // bare digits (number lessons teach them aloud anyway)
+    if (enTokens && enTokens.has(t)) return true; // name/cognate visible in the EN prompt
+    // candidate stems for the token: plain inflection strips + participle cores
+    const ts = [];
+    vocStems(t, lang).forEach(s => ts.push(s));
+    if (lang === 'de') {
+      const part = DE_PART[t];
+      if (part) vocCardStems(part, lang).forEach(s => ts.push(s));
+      const pm = t.match(DE_SEP_PREFIX);           // angerufen → gerufen
+      if (pm && t.length > pm[1].length + 3) ts.push(t.slice(pm[1].length));
+      const gm = t.match(/^ge?(.+?)(?:et|en|t|e)$/); // gemacht → mach, geschlafen → schlaf
+      if (gm && /^ge/.test(t) && gm[1].length >= 3) ts.push(gm[1]);
+    }
+    for (const s of ts) {
+      if (s.length >= 3 && cardStemSet.has(s)) return true;
+    }
+    // inflection tolerance: shared core within a small edit distance, or one
+    // side being the other's stem+ending (geht~gehen handled above; here e.g.
+    // geschrieben~schreiben, sprichst~sprechen)
+    for (const cs2 of cardStemSet) {
+      if (cs2.length < 4) continue;
+      for (const s of ts) {
+        if (s.length < 3) continue;
+        if (cs2.endsWith(s) || s.endsWith(cs2)) return true;
+        if (Math.abs(cs2.length - s.length) <= 2 && osaNear(cs2, s)) return true;
+      }
+    }
+    return false;
+  }
+  function osaNear(a, b) {
+    // small-string Damerau distance ≤ 2 (osaDist is O(n·m), strings are short)
+    try { return utils.osaDist(a, b) <= 2; } catch (e) { return false; }
+  }
+  // cumulative taught-word stems up to AND INCLUDING the given lesson, from the
+  // active course's lesson order (rebuilds automatically on applyCourse).
+  function cumulativeVocab(lessonId) {
+    const lang = (window.DATA && DATA.lang) || 'de';
+    const order = window.LESSON_ORDER || [];
+    let idx = order.length - 1;
+    for (let i = 0; i < order.length; i++) {
+      if (order[i].lesson && order[i].lesson.id === lessonId) { idx = i; break; }
+    }
+    const cardStemSet = new Set();
+    for (let i = 0; i <= idx && i < order.length; i++) {
+      const ls = order[i].lesson;
+      if (!ls || !ls.words) continue; // review lessons introduce nothing
+      for (const w of ls.words) {
+        const n = utils.normDe(w.de);
+        vocCardStems(n, lang).forEach(s => { if (s && s.length >= 2) cardStemSet.add(s); });
+        n.split(/\s+/).forEach(tk => { if (tk.length >= 2) cardStemSet.add(tk); });
+      }
+    }
+    return { lang: lang, cards: cardStemSet };
+  }
+  function sentenceVocabOk(s, vocab) {
+    if (!vocab) return true;
+    const enTokens = new Set(String(s.en || '').split(/\s+/).filter(Boolean).map(x => utils.normDe(x)).filter(Boolean));
+    return String(s.de || '').split(/\s+/).every(tokRaw => {
+      const t = utils.normDe(tokRaw);
+      return !t || vocTokenKnown(t, vocab.cards, vocab.lang, enTokens);
+    });
+  }
   function itemGender(w) {
     const arts = (window.DATA && DATA.articles) || ['der', 'die', 'das'];
     if (!w.art || arts.indexOf(w.art) < 0) return null; // e.g. plural 'los/las' — not a gender drill
@@ -167,29 +338,36 @@
     if (pairs.length < 4) return null;
     return { kind: 'match', prompt: t('qMatch'), sub: t('matchSub', { lang: langName() }), pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en })), graded: true };
   }
-  function itemBank(s, pool) {
+  function itemBank(s, pool, vocab) {
     const words = s.de.split(' ');
+    // Curriculum gate: if the sentence contains content words that are NOT yet
+    // taught (cumulative cards up to this lesson), drop the distractors — every
+    // tile then belongs to the answer, so the exercise stays solvable for a
+    // learner who has never seen some of the words (2026-12 user report).
+    const plain = vocab ? !sentenceVocabOk(s, vocab) : false;
     // Add 2-3 words that do NOT belong in the sentence, so the learner has
     // to think about which tiles actually fit. Distractors come from the
     // unit's word pool; words already in the sentence are excluded.
     const seen = new Set(words.map(w => utils.normDe(w)));
     const cands = [];
-    for (const w of (pool || [])) {
-      // sentence tiles are single space-separated chunks — keep distractors
-      // single words too, so the extra-word hint logic stays one-token precise
-      if (!w || !w.de || /\s/.test(w.de.trim())) continue;
-      const n = utils.normDe(w.de);
-      if (seen.has(n)) continue;
-      seen.add(n);
-      cands.push(w);
+    if (!plain) {
+      for (const w of (pool || [])) {
+        // sentence tiles are single space-separated chunks — keep distractors
+        // single words too, so the extra-word hint logic stays one-token precise
+        if (!w || !w.de || /\s/.test(w.de.trim())) continue;
+        const n = utils.normDe(w.de);
+        if (seen.has(n)) continue;
+        seen.add(n);
+        cands.push(w);
+      }
     }
-    const nExtra = Math.min(cands.length, 2 + (Math.random() < 0.5 ? 1 : 0));
+    const nExtra = plain ? 0 : Math.min(cands.length, 2 + (Math.random() < 0.5 ? 1 : 0));
     const extras = utils.shuffle(cands).slice(0, nExtra).map(w => w.de);
     const tokens = utils.shuffle(words.concat(extras));
     // No auto-play prompt: the English sentence would be spoken in English
     // (forbidden) and the German one would give the answer away. Tiles speak
     // their word on tap instead (preloaded → zero delay).
-    return { kind: 'bank', prompt: s.en, sub: t('bankSub'), answer: s.de, sentKey: utils.normDe(s.de), feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
+    return { kind: 'bank', prompt: s.en, sub: plain ? t('bankSubPlain') : t('bankSub'), plainBank: plain, answer: s.de, sentKey: utils.normDe(s.de), feedbackSpeak: s.de, tokens, speak: s.de, graded: true };
   }
 
   // ---------- New Duolingo exercise types (added 2026-12) ----------
@@ -199,7 +377,7 @@
   // feedback speaks the full sentence. If the blanked word is course vocab,
   // the item grades against that word's SRS key.
   const CLOZE_SKIP = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|ich|du|er|sie|es|wir|ihr|man|und|oder|aber|auch|nicht|kein|keine|ist|sind|war|waren|hat|haben|hast|habt|hatten|hatte|wird|werden|wurde|fur|ohne|mit|auf|von|zu|im|in|am|an|aus|bei|nach|um|dass|weil|wenn|als|nur|schon|noch|mehr|sehr|bitte|ja|nein|heute|morgen|gestern|hier|da|wie|was|wer|wo|wann|warum|alle|alles|mein|meine|dein|deine|dich|mir|dir|uns|euch|dieser|diese|dieses|mal|doch|denn|so|el|la|los|las|un|una|unos|unas|y|o|pero|sino|tambien|no|si|como|que|de|del|en|por|para|con|sin|su|sus|mi|tu|yo|ella|nosotros|vosotros|este|esta|estos|estas|ese|esa|muy|mas|menos|todo|toda|todos|todas|mucho|poco|ahora|ayer|hoy|aqui|alli|quien|quienes|donde|cuando|cual|cuales|hay|ser|soy|eres|es|somos|son|estar|estoy|esta|estan|ha|han|he|hemos|fue|era|va|vas|vamos|voy|puede|quiero|quiere|debe|tiene|tengo|tienes|te|me|nos|lo|le|les|se|ya|todavia|aun|cada)$/i;
-  function itemCloze(s, pool) {
+  function itemCloze(s, pool, vocab, requireKnown) {
     if (!s || !s.de) return null;
     const strip = x => String(x).replace(/[.,!?;:\u201E\u201C"'»«\u2026\u2013\u2014¿¡]/g, '');
     const toks = String(s.de).trim().split(/\s+/);
@@ -213,7 +391,22 @@
       if (c.length >= 4 && /[a-z\xe4\xf6\xfc\xdf\xf1\xe1\xe9\xed\xf3\xfa]/i.test(c) && !CLOZE_SKIP.test(c) && freq[c] === 1) cands.push(i);
     });
     if (!cands.length) return null;
-    const at = cands[(Math.random() * cands.length) | 0];
+    // Curriculum gate: prefer blanking a word the learner was ALREADY taught —
+    // an untaught answer word cannot be solved from knowledge, only guessed.
+    let pick = cands;
+    if (vocab) {
+      const enToks = new Set(String(s.en || '').split(/\s+/).filter(Boolean)
+        .map(x => utils.normDe(x)).filter(Boolean));
+      const kc = cands.filter(i =>
+        vocTokenKnown(utils.normDe(strip(toks[i])), vocab.cards, vocab.lang, enToks));
+      if (requireKnown) {
+        if (!kc.length) return null; // caller falls back to the lenient pass
+        pick = kc;
+      } else if (kc.length && Math.random() < 0.75) {
+        pick = kc;
+      }
+    }
+    const at = pick[(Math.random() * pick.length) | 0];
     const answer = strip(toks[at]);
     const na = utils.normDe(answer);
     // SRS hook: blanked word is course vocab (raw or by normalization)?
@@ -266,8 +459,8 @@
   // Sentence exercises for one lesson sentence: build it (word bank), then
   // translate it (listen + type English), then say it out loud. Used by
   // buildLessonSession to put freshly learned words into a sentence STRAIGHT AWAY.
-  function addSentenceExercises(seq, s, pool) {
-    const b = itemBank(s, pool); if (b) seq.push(b);
+  function addSentenceExercises(seq, s, pool, vocab) {
+    const b = itemBank(s, pool, vocab); if (b) seq.push(b);
     const lt = itemListenTrans(s); if (lt) seq.push(lt);
     const sp = itemSpeakSent(s); if (sp) seq.push(sp);
   }
@@ -309,6 +502,9 @@
     const unitWords = [];
     for (const l of unit.lessons) if (l.words) unitWords.push(...l.words);
     const pool = unitWords.filter(w => window.WORD_INDEX[w.de]);
+    // cumulative taught-word set up to this lesson — gates the word bank and
+    // cloze so untaught words can never make an exercise unsolvable
+    const vocab = cumulativeVocab(lesson.id);
     let words, sentences;
 
     if (lesson.review) {
@@ -350,10 +546,10 @@
       const g = itemGender(w);
       if (g && i % 2 === 0) seq.push(g);
       const batch = lesson.review ? 3 : 2;
-      if (sentsLeft.length && (i + 1) % batch === 0) addSentenceExercises(seq, sentsLeft.shift(), pool);
+      if (sentsLeft.length && (i + 1) % batch === 0) addSentenceExercises(seq, sentsLeft.shift(), pool, vocab);
     });
     // any leftover sentence (odd tail) goes at the end
-    while (sentsLeft.length) addSentenceExercises(seq, sentsLeft.shift(), pool);
+    while (sentsLeft.length) addSentenceExercises(seq, sentsLeft.shift(), pool, vocab);
 
     // New Duolingo-style exercises (2026-12): a cloze + a sentence-listening
     // MC drawn from this lesson's sentences, plus a five-card Flashcards stack
@@ -370,11 +566,20 @@
       // Cloze: fresh sentences first, then everything else, until one yields
       // a blankable content word — early units have chatty short sentences
       // ("¿Y tú?", "Yo también.") with none, and a single random pick would
-      // silently skip the exercise there.
+      // silently skip the exercise there. TWO passes (curriculum gate): pass 1
+      // only blanks a word taught by now (solvable from knowledge); pass 2 is
+      // the lenient fallback that preserves the every-lesson-has-cloze invariant.
       let cz = null;
-      for (const s of fresh.concat(utils.shuffle(sentences.slice().concat(unitSents)))) {
-        cz = itemCloze(s, pool);
+      const czOrder = fresh.concat(utils.shuffle(sentences.slice().concat(unitSents)));
+      for (const s of czOrder) {
+        cz = itemCloze(s, pool, vocab, true);
         if (cz) break;
+      }
+      if (!cz) {
+        for (const s of czOrder) {
+          cz = itemCloze(s, pool, vocab, false);
+          if (cz) break;
+        }
       }
       if (cz) seq.push(cz);
       // Listening MC: also prefer a sentence not used yet (and not the cloze
@@ -630,6 +835,9 @@
         if (item.kind === 'bank') ans = item.answer;
         if (item.kind === 'gender') ans = item.answer + ' ' + item.word;
         html += '<h3>' + esc(fixLabel()) + '</h3><p>' + esc(ans) + '</p>';
+        if (opts.revealed) {
+          html += '<p class="fb-note">' + esc(t('fbRevealed')) + '</p>';
+        }
         if (opts.heard) {
           html += '<p class="fb-note">' + esc(t('fbHeard', { u: opts.heard })) + '</p>';
         }
@@ -907,6 +1115,7 @@
       }
       h += '<div class="speak-zone">' +
         '<button class="mic-btn" id="mic" aria-label="Speak">🎤</button>' +
+        '<button class="mic-done" id="micDone" hidden>' + esc(t('micDone')) + '</button>' +
         '<div class="mic-status" id="micStatus">' + esc(t('micTap')) + '</div>' +
         '<div class="mic-heard" id="micHeard"></div>' +
         '</div>' +
@@ -915,16 +1124,22 @@
 
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const micBtn = $('#mic', body), statusEl = $('#micStatus', body),
-        heardEl = $('#micHeard', body), retryBox = $('#retry', body);
+        heardEl = $('#micHeard', body), retryBox = $('#retry', body),
+        doneBtn = $('#micDone', body);
       if (repeat) {
         const b = $('#q-speak', body); if (b) b.onclick = () => TTS.speak(item.speak);
         const sb = $('#q-slow', body); if (sb) sb.onclick = () => TTS.speak(item.speak, null, 0.65);
       }
 
-      let finished = false, tries = 0, noCatch = 0, rec = null;
+      let finished = false, tries = 0, noCatch = 0, rec = null, wdTimer = null;
+      const stopWatchdog = () => { if (wdTimer) { clearInterval(wdTimer); wdTimer = null; } };
+      const hideDone = () => { if (doneBtn) doneBtn.hidden = true; };
 
       const unlockMic = () => {
         finished = true;
+        stopWatchdog();
+        hideDone();
+        try { if (rec) rec.stop(); } catch (e) { /* release the mic */ }
         body.dataset.locked = '1';
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
@@ -935,6 +1150,8 @@
       const selfFallback = () => {
         if (finished) return;
         finished = true;
+        stopWatchdog();
+        hideDone();
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
         statusEl.textContent = '';
@@ -1000,15 +1217,19 @@
         if (finished || body.dataset.locked) return;
         if (!SR) { selfFallback(); return; }
         TTS.stop(); // never listen while a clip is still playing
+        stopWatchdog();
         try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
         heardEl.textContent = '';
         heardEl.classList.remove('heard-ok');
         retryBox.hidden = true;
         statusEl.textContent = t('micListening');
         micBtn.classList.add('recording');
-        let finalTxt = '';
+        if (doneBtn) doneBtn.hidden = false; // confirm-all-spoken escape while listening
+        let finalTxt = '', interimTxt = '', gradedOnce = false;
+        let lastTs = Date.now();
+        const t0 = Date.now();
         let recObj;
-        try { recObj = new SR(); } catch (e) { micBtn.classList.remove('recording'); selfFallback(); return; }
+        try { recObj = new SR(); } catch (e) { micBtn.classList.remove('recording'); hideDone(); selfFallback(); return; }
         rec = recObj;
         recObj.lang = (window.DATA && DATA.speechLang) || 'de-DE';
         recObj.interimResults = true;
@@ -1016,33 +1237,72 @@
         recObj.continuous = false;
         recObj.onresult = ev => {
           let interim = '';
+          let gotFinal = false;
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
             const r = ev.results[i];
-            if (r.isFinal) finalTxt += r[0].transcript + ' ';
+            if (r.isFinal) { finalTxt += r[0].transcript + ' '; gotFinal = true; }
             else interim += r[0].transcript;
           }
+          interimTxt = interim;
           heardEl.textContent = (finalTxt + interim).trim();
+          lastTs = Date.now();
+          // Grade the moment a FINAL result lands — do not wait for the
+          // browser's end-of-speech timeout (user: "quicker speech
+          // recognition finish"). The mic stops itself; onend stays a no-op.
+          if (gotFinal && !gradedOnce && !finished) {
+            gradedOnce = true;
+            stopWatchdog();
+            try { recObj.stop(); } catch (e) { /* ignore */ }
+            gradeSpoken((finalTxt + ' ' + interim).trim());
+          }
         };
         recObj.onerror = ev => {
           micBtn.classList.remove('recording');
+          hideDone();
+          stopWatchdog();
           if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) selfFallback();
         };
         recObj.onend = () => {
           micBtn.classList.remove('recording');
-          if (finished) return;
-          const txt = (finalTxt || heardEl.textContent || '').trim();
+          hideDone();
+          stopWatchdog();
+          if (finished || gradedOnce) return;
+          const txt = (finalTxt || interimTxt || heardEl.textContent || '').trim();
           if (!txt) {
             noCatch++;
             if (noCatch >= 2) selfFallback();
             else statusEl.textContent = t('micNoCatch');
             return;
           }
+          gradedOnce = true;
           gradeSpoken(txt);
         };
-        try { recObj.start(); } catch (e) { micBtn.classList.remove('recording'); selfFallback(); }
+        // Watchdog: recognition engines can sit on "Listening…" for seconds
+        // after speech ends. Force-stop shortly after things go quiet so the
+        // answer is graded NOW, and cap silent recordings at 7 s.
+        wdTimer = setInterval(() => {
+          if (finished) { stopWatchdog(); return; }
+          const silent = Date.now() - lastTs;
+          const hasText = !!(finalTxt || interimTxt);
+          if ((hasText && silent > 1800) || (!hasText && Date.now() - t0 > 7000)) {
+            stopWatchdog();
+            try { recObj.stop(); } catch (e) { /* ignore */ }
+          }
+        }, 250);
+        try { recObj.start(); } catch (e) { micBtn.classList.remove('recording'); hideDone(); selfFallback(); }
       };
 
       micBtn.onclick = startRec;
+      // "Done" button (user request): confirms ALL words were spoken — finalizes
+      // grading with whatever was heard instead of waiting for the engine.
+      if (doneBtn) doneBtn.onclick = () => {
+        if (finished || body.dataset.locked) return;
+        hideDone();
+        stopWatchdog();
+        try { if (rec) rec.stop(); } catch (e) { /* ignore */ }
+        // onend then grades the heard text (interim included); empty input
+        // falls into the no-catch path so the learner can retry.
+      };
     },
 
     // ----- Cloze "Complete the sentence" (Duolingo fill-in-the-blank) -----
@@ -1090,7 +1350,7 @@
       const rt = this.current;
       const stack = item.words.map(w => ({ w: w, tries: 0 }));
       const total = stack.length;
-      let cleared = 0, locked = false, rec = null;
+      let cleared = 0, locked = false, rec = null, flashWd = null;
 
       body.innerHTML =
         '<div class="q">' + esc(item.prompt) + '</div>' +
@@ -1101,7 +1361,13 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
       const alive = () => self.current === rt && rt.session.items[rt.idx] === item;
-      const stopRec = () => { try { if (rec) rec.abort(); } catch (e) { /* ignore */ } rec = null; };
+      const stopFlashWatchdog = () => { if (flashWd) { clearInterval(flashWd); flashWd = null; } };
+      const stopRec = () => {
+        stopFlashWatchdog();
+        const fd = $('#flashDone', body); if (fd) fd.hidden = true;
+        try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
+        rec = null;
+      };
 
       const drawProg = () => {
         prog.textContent = stack.length + (stack.length === 1 ? ' card left' : ' cards left') + '  ·  ' + cleared + '/3 \u2713';
@@ -1180,38 +1446,77 @@
       const startRec = () => {
         if (locked || !alive() || !SR) return;
         TTS.stop(); // never listen while a clip is still playing
+        stopFlashWatchdog();
         try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
         const statusEl = $('#flashStatus', body);
-        let finalTxt = '', noCatch = 0, ro;
-        try { ro = new SR(); } catch (e) { return; }
+        const doneBtn = $('#flashDone', body);
+        if (doneBtn) doneBtn.hidden = false; // confirm-all-spoken escape while listening
+        let finalTxt = '', interimTxt = '', noCatch = 0, ro, gradedOnce = false;
+        let lastTs = Date.now();
+        const t0 = Date.now();
+        try { ro = new SR(); } catch (e) { if (doneBtn) doneBtn.hidden = true; return; }
         rec = ro;
         ro.lang = (window.DATA && DATA.speechLang) || 'de-DE';
         ro.interimResults = true;
         ro.maxAlternatives = 1;
         ro.continuous = false;
+        const hideFlashDone = () => { if (doneBtn) doneBtn.hidden = true; };
+        const finishWith = txt => {
+          if (gradedOnce || locked || !alive()) return;
+          gradedOnce = true;
+          stopFlashWatchdog();
+          try { ro.stop(); } catch (e) { /* ignore */ }
+          answerFlash(txt);
+        };
         ro.onresult = ev => {
           let interim = '';
+          let gotFinal = false;
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
             const r = ev.results[i];
-            if (r.isFinal) finalTxt += r[0].transcript + ' ';
+            if (r.isFinal) { finalTxt += r[0].transcript + ' '; gotFinal = true; }
             else interim += r[0].transcript;
           }
+          interimTxt = interim;
+          lastTs = Date.now();
           if (statusEl) statusEl.textContent = (finalTxt + interim).trim() || t('micListening');
+          // grade finals immediately — no waiting for end-of-speech detection
+          if (gotFinal) finishWith((finalTxt + ' ' + interim).trim());
         };
         ro.onerror = ev => {
+          hideFlashDone();
+          stopFlashWatchdog();
           if (statusEl && ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) statusEl.textContent = t('speakNoMic');
         };
         ro.onend = () => {
-          if (locked || !alive()) return;
-          const txt = finalTxt.trim();
+          hideFlashDone();
+          stopFlashWatchdog();
+          if (locked || !alive() || gradedOnce) return;
+          const txt = (finalTxt || interimTxt).trim();
           if (!txt) {
             noCatch++;
             if (statusEl) statusEl.textContent = noCatch >= 2 ? t('speakNoMic') : t('micNoCatch');
             return;
           }
-          answerFlash(txt);
+          finishWith(txt);
         };
+        // watchdog: force-stop shortly after speech goes quiet so the card is
+        // graded now instead of after the engine's end-of-speech timeout
+        flashWd = setInterval(() => {
+          if (locked || !alive()) { stopFlashWatchdog(); return; }
+          const silent = Date.now() - lastTs;
+          const hasText = !!(finalTxt || interimTxt);
+          if ((hasText && silent > 1800) || (!hasText && Date.now() - t0 > 7000)) {
+            stopFlashWatchdog();
+            try { ro.stop(); } catch (e) { /* ignore */ }
+          }
+        }, 250);
         try { ro.start(); } catch (e) { /* ignore */ }
+        if (doneBtn) doneBtn.onclick = () => {
+          if (locked || !alive()) return;
+          hideFlashDone();
+          stopFlashWatchdog();
+          try { if (rec) rec.stop(); } catch (e) { /* ignore */ }
+        };
       };
 
       const showCard = () => {
@@ -1225,7 +1530,7 @@
           '<div class="flash-front" id="flashFront"><div class="flash-en">' + esc(w.en) + '</div></div>' +
           '<div class="flash-back" id="flashBack" hidden></div>' +
           '</div>' +
-          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button></div>' : '') +
+          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button><button class="mic-done mic-done-sm" id="flashDone" hidden>' + esc(t('micDone')) + '</button></div>' : '') +
           '<div class="mic-status" id="flashStatus">' + esc(SR ? t('flashSay') : t('flashTypeOnly')) + '</div>' +
           '<div class="flash-type-row">' +
           '<input class="ainput" id="flashInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite', { lang: langName() })) + '">' +
@@ -1325,7 +1630,8 @@
         '<div class="bank-ans" id="bang"></div>' +
         '<div class="bank" id="btiles">' + item.tokens.map((t, i) =>
           '<button class="tile" data-i="' + i + '">' + esc(t) + '</button>').join('') + '</div>' +
-        '<button class="btn btn-green" id="check" style="margin-top:16px">' + esc(t('btnCheck')) + '</button>';
+        '<button class="btn btn-green" id="check" style="margin-top:16px">' + esc(t('btnCheck')) + '</button>' +
+        '<button class="btn btn-ghost btn-small" id="dontKnow" style="margin-top:10px">' + esc(t('bankDontKnow')) + '</button>';
       const bang = $('#bang', body);
       const retryBox = $('#retry', body);
       const chosen = [];
@@ -1493,6 +1799,24 @@
         setTimeout(() => self.grade(false, null), 250);
       };
       $('#check', body).onclick = check;
+      // Escape hatch (user request 2026-12): never get stuck waiting for the
+      // "right" words. Shows the correct sentence in the answer row, then
+      // grades as a miss so the feedback panel teaches it and Continue moves on.
+      $('#dontKnow', body).onclick = () => {
+        if (body.dataset.locked) return;
+        body.dataset.locked = '1';
+        clearHints();
+        const bangEl = $('#bang', body);
+        bangEl.innerHTML = '';
+        String(item.answer).split(' ').forEach(w => {
+          const d = document.createElement('span');
+          d.className = 'tile placed revealed';
+          d.textContent = w;
+          bangEl.appendChild(d);
+        });
+        chosen.length = 0;
+        setTimeout(() => self.grade(false, null, { revealed: true }), 250);
+      };
     }
   };
 

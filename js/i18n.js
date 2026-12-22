@@ -31,6 +31,12 @@
       bankHintMissingEnd: 'Almost! ➕ \u201E{w}\u201C is still missing — just tap it in the word bank.',
       bankHintMissing: 'Almost! ➕ \u201E{w}\u201C is missing. Tap the marked word and every word after it, then rebuild the sentence with \u201E{w}\u201C.',
       bankHintExtra: 'Almost! ➖ \u201E{w}\u201C doesn\u2019t belong in the sentence — tap it to remove it.',
+      // Curriculum-gate variant of the word-bank prompt (sentence contains
+      // words not taught yet → no distractors, so every tile belongs) + the
+      // always-available escape hatch so a stuck learner can never dead-end.
+      bankSubPlain: 'Build the sentence \u2014 use all the words',
+      bankDontKnow: 'I don\u2019t know \u2014 show answer',
+      fbRevealed: 'No pressure \u2014 study the correct sentence above and keep going! \uD83D\uDCAA',
       speakNoMic: 'No microphone available (or nothing was heard). No problem — listen, repeat it out loud, then mark yourself:',
       // Task instructions are ALWAYS English (user decision 2026-12): what the
       // learner must do reads "Write in German", "Translate and write in
@@ -55,6 +61,7 @@
       micTap: '\uD83C\uDFA4 Tap to speak',
       micListening: 'Listening\u2026',
       micNoCatch: 'Nothing heard \u2014 tap \uD83C\uDFA4 and try again.',
+      micDone: 'I\u2019m done speaking \u2713',
       btnSelfGrade: 'I said it out loud \u2713',
       qMatch: 'Match the words',
       matchSub: 'Tap {lang} first, then English',
