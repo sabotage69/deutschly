@@ -234,7 +234,8 @@
   // ---------- state ----------
   function defaultState() {
     return {
-      v: 1,
+      v: 2, // v2 (2026-12): lessons re-chunked into shorter ones — old per-lesson
+            // completion marks no longer match the content, so they get cleared once
       name: '',
       lang: 'de',           // active course: 'de' | 'es'
       createdAt: Date.now(),
@@ -257,6 +258,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           this.state = Object.assign(defaultState(), parsed);
+          if ((this.state.v || 1) < 2) { this.state.lessons = {}; this.state.v = 2; } // re-chunked lessons: reset completion marks (XP/streak/SRS survive)
           this.state.settings = Object.assign(defaultState().settings, parsed.settings || {});
           this.state.xp = Object.assign({ total: 0, byDate: {} }, parsed.xp || {});
           this.state.streak = Object.assign({ count: 0, last: null, best: 0 }, parsed.streak || {});

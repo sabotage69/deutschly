@@ -90,8 +90,9 @@ const VOCAB_GLUE = {
     'doy da damos dan ' +
     'sea sean fuera fuese tuviera tuviese pudiera podria couldrias ' +
     'ser estar haber ' +
-    'ya demasiado ir domingo fuimos a menudo'
-  ).split(/\s+/))
+    'ya demasiado ir domingo fuimos a menudo ' +
+    'conmigo ojala estuviste encima ' // 2026-12: preterite form, interjection, position adverb (glue is normDe-folded: no accents!)
+    ).split(/\s+/))
 };
 const DE_PART = {
   gemacht: 'machen', geschlafen: 'schlafen', gegangen: 'gehen', geschrieben: 'schreiben',

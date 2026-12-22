@@ -10,7 +10,7 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Duolingo | Deutschly |
 |---|---|
 | Course / language picker | ✅ 🇩🇪 Deutsch + 🇪🇸 Español — switch at the top, separate progress per language |
-| Lesson path with units & locks | ✅ 20 units × 2 languages, 160 lessons (A1 + A2 + B1 + B2 each) — **all units open, no locks** |
+| Lesson path with units & locks | ✅ 20 units × 2 languages, 205 lessons (A1 + A2 + B1 + B2 each) — **all units open, no locks** |
 | Hearts / lives (5, regen over time) | ❌ none — unlimited practice, learn as much as you want |
 | XP + daily goal | ✅ configurable goal (10/20/50/100 XP) |
 | Daily streak 🔥 | ✅ with best-streak tracking |
@@ -107,7 +107,7 @@ The in-app speed slider adjusts playback rate of the clips (Web Speech fallback 
 
 ## How the learning model works
 
-- **Lessons** introduce words with an audio card (audio autoplays) and use them in a sentence **immediately** — every second word, the lesson's sentences go into play (word bank → listen & translate → say it), instead of drilling all words first and saving sentences for the end. A lesson takes ~3–5 minutes.
+- **Lessons** introduce words with an audio card (audio autoplays) and use them in a sentence **immediately** — every second word, the lesson's sentences go into play (word bank → listen & translate → say it), instead of drilling all words first and saving sentences for the end. **Short sessions by design (2026-12):** ~5–7 new words and ~20 exercises per lesson (~3–4 minutes) — more, smaller lessons instead of a few long ones.
 - **No lives, no locks**: every unit and lesson is open from the start and wrong answers never block you — learn as much as you want, whenever you want.
 - **Spaced repetition**: every graded word is tracked (SM-2-lite: ease factor, intervals). The **Üben → Wiederholung** tab shows exactly the words that are due today; missed words come back after 20 minutes.
 - **Streak**: any lesson or practice session with XP keeps the daily streak alive.
@@ -141,7 +141,7 @@ German in `js/data.js`, Spanish in `js/data-es.js`. All units are open from the 
 | 19 | 🤖 Technik & Zukunft | Tecnología y futuro | Futur I · futuro simple |
 | 20 | 🤝 Menschen & Beziehungen | Amistad y relaciones | reflexive verbs mit Präpositionen · perífrasis verbales |
 
-~490 words + example sentences per language, plus a grammar tip per unit.
+~505 words (German) / ~510 words (Spanish) + example sentences per language, plus a grammar tip per unit. Lessons hold 5–7 words each (2026-12 re-chunk for shorter sessions).
 
 ### Extending the course
 
@@ -158,7 +158,7 @@ Edit `js/data.js` (German) or `js/data-es.js` (Spanish) — add a unit or lesson
 (`de` is the target-language field — in the Spanish course it holds the Spanish word; lesson ids must be globally unique, the Spanish course prefixes them with `es`.)
 
 Units need `id, level ('A1'/'A2'/'B1'/'B2'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path.
-Everything else (navigation, SRS, exercises) is generated automatically. After adding content, run `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to render the new texts with the right voice per language; texts without a clip fall back to the device TTS.
+Everything else (navigation, SRS, exercises) is generated automatically. After adding content, run `node tools/vocab_audit.js` — every word in every sentence must be taught by that lesson (the runtime degrades such word banks to no-distractor mode, and the audit exit code tells you the backlog), then `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to render the new texts with the right voice per language; texts without a clip fall back to the device TTS.
 
 ## Project structure
 

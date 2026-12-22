@@ -28,54 +28,61 @@ window.COURSES.es = {
             { de: 'gracias', en: 'thank you' },
             { de: 'por favor', en: 'please' },
             { de: 'sí', en: 'yes' },
-            { de: 'no', en: 'no' },
-            { de: 'bien', en: 'good' },
-            { de: 'hasta pronto', en: 'see you soon' }
+            { de: 'no', en: 'no' }
           ],
           sentences: [
-            { de: '¡Hola! ¿Cómo estás?', en: 'Hi! How are you?' },
-            { de: 'Gracias, ¡hasta pronto!', en: 'Thanks, see you soon!' },
-            { de: 'Sí, eso está bien.', en: 'Yes, that is fine.' }
+            { de: '¡Hola! ¿Cómo estás?', en: 'Hi! How are you?' }
           ]
         },
         {
-          id: 'esu1l2', title: '¿Cómo estás?',
+          id: 'esu1l2', title: '¡Hola! II',
           words: [
+            { de: 'bien', en: 'good' },
+            { de: 'hasta pronto', en: 'see you soon' },
             { de: 'cómo', en: 'how' },
             { de: 'tú', en: 'you' },
             { de: 'estar', en: 'to be' },
-            { de: 'muy', en: 'very' },
-            { de: 'mal', en: 'bad' },
-            { de: 'también', en: 'also, too' },
-            { de: 'aquí', en: 'here' },
-            { de: 'ahora', en: 'now' }
+            { de: 'muy', en: 'very' }
           ],
           sentences: [
             { de: '¿Cómo estás?', en: 'How are you?' },
             { de: 'Estoy bien, gracias.', en: 'I am fine, thanks.' },
             { de: '¿Y tú?', en: 'And you?' },
-            { de: 'Yo también.', en: 'Me too.' }
+            { de: 'Sí, eso está bien.', en: 'Yes, that is fine.' },
+            { de: 'Gracias, ¡hasta pronto!', en: 'Thanks, see you soon!' }
           ]
         },
         {
-          id: 'esu1l3', title: '¡Buenos días!',
+          id: 'esu1l3', title: '¿Cómo estás?',
           words: [
+            { de: 'mal', en: 'bad' },
+            { de: 'también', en: 'also, too' },
+            { de: 'aquí', en: 'here' },
+            { de: 'ahora', en: 'now' },
             { de: 'buenos días', en: 'good morning' },
-            { de: 'buenas noches', en: 'good night' },
+            { de: 'buenas noches', en: 'good night' }
+          ],
+          sentences: [
+            { de: 'Yo también.', en: 'Me too.' },
+            { de: 'Lo siento.', en: 'I am sorry.' }
+          ]
+        },
+        {
+          id: 'esu1l4', title: '¡Buenos días!',
+          words: [
             { de: 'perdón', en: 'excuse me; sorry' },
             { de: 'lo siento', en: 'I am sorry' },
             { de: 'no pasa nada', en: 'no problem' },
-            { de: 'de nada', en: 'you\u2019re welcome' },
+            { de: 'de nada', en: 'you’re welcome' },
             { de: 'con gusto', en: 'gladly, with pleasure' }
           ],
           sentences: [
-            { de: 'Perdón, ¿cómo está usted?', en: 'Excuse me, how are you?' },
-            { de: 'Lo siento.', en: 'I am sorry.' },
             { de: '¡No pasa nada!', en: 'No problem!' },
-            { de: '¡Buenos días!', en: 'Good morning!' }
+            { de: '¡Buenos días!', en: 'Good morning!' },
+            { de: 'Perdón, ¿cómo está usted?', en: 'Excuse me, how are you?' }
           ]
         },
-        { id: 'esu1l4', title: 'Repaso', review: true }
+        { id: 'esu1l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -93,41 +100,48 @@ window.COURSES.es = {
             { de: 'nombre', art: 'el', en: 'name' },
             { de: 'venir', en: 'to come' },
             { de: 'vivir', en: 'to live' },
-            { de: 'de', en: 'from' },
-            { de: 'España', en: 'Spain' },
-            { de: 'de dónde', en: 'where from' }
+            { de: 'de', en: 'from' }
           ],
           sentences: [
             { de: 'Me llamo Lena.', en: 'My name is Lena.' },
             { de: 'Vengo de España.', en: 'I come from Spain.' },
-            { de: '¿De dónde eres tú?', en: 'Where are you from?' },
-            { de: '¿Dónde vives?', en: 'Where do you live?' }
+            { de: '¿De dónde eres tú?', en: 'Where are you from?' }
           ]
         },
         {
-          id: 'esu2l2', title: 'Países e idiomas',
+          id: 'esu2l2', title: 'Mi nombre II',
           words: [
+            { de: 'España', en: 'Spain' },
+            { de: 'de dónde', en: 'where from' },
             { de: 'México', en: 'Mexico' },
             { de: 'Argentina', en: 'Argentina' },
             { de: 'Chile', en: 'Chile' },
-            { de: 'Alemania', en: 'Germany' },
-            { de: 'idioma', art: 'el', en: 'language' },
-            { de: 'español', en: 'Spanish' },
-            { de: 'inglés', en: 'English' },
-            { de: 'hablar', en: 'to speak' }
+            { de: 'Alemania', en: 'Germany' }
           ],
           sentences: [
-            { de: 'Vengo de México.', en: 'I come from Mexico.' },
-            { de: '¿Hablas inglés?', en: 'Do you speak English?' },
-            { de: 'Vivo en Alemania.', en: 'I live in Germany.' },
-            { de: 'Hablo un poco de español.', en: 'I speak a little Spanish.' }
+            { de: '¿Dónde vives?', en: 'Where do you live?' },
+            { de: 'Vengo de México.', en: 'I come from Mexico.' }
           ]
         },
         {
-          id: 'esu2l3', title: 'Edad y profesión',
+          id: 'esu2l3', title: 'Países e idiomas',
           words: [
+            { de: 'idioma', art: 'el', en: 'language' },
+            { de: 'español', en: 'Spanish' },
+            { de: 'inglés', en: 'English' },
+            { de: 'hablar', en: 'to speak' },
             { de: 'año', art: 'el', en: 'year' },
-            { de: 'joven', en: 'young' },
+            { de: 'joven', en: 'young' }
+          ],
+          sentences: [
+            { de: 'Vivo en Alemania.', en: 'I live in Germany.' },
+            { de: 'Hablo un poco de español.', en: 'I speak a little Spanish.' },
+            { de: '¿Hablas inglés?', en: 'Do you speak English?' }
+          ]
+        },
+        {
+          id: 'esu2l4', title: 'Edad y profesión',
+          words: [
             { de: 'viejo', en: 'old' },
             { de: 'profesión', art: 'la', en: 'profession' },
             { de: 'trabajar', en: 'to work' },
@@ -136,13 +150,11 @@ window.COURSES.es = {
             { de: 'hacer', en: 'to do, to make' }
           ],
           sentences: [
-            { de: 'Tengo veinticinco años.', en: 'I am 25 years old.' },
             { de: '¿Cuál es tu profesión?', en: 'What is your profession?' },
-            { de: 'Soy profesor.', en: 'I am a teacher.' },
-            { de: 'Mi hermano es estudiante.', en: 'My brother is a student.' }
+            { de: 'Soy profesor.', en: 'I am a teacher.' }
           ]
         },
-        { id: 'esu2l4', title: 'Repaso', review: true }
+        { id: 'esu2l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -160,43 +172,57 @@ window.COURSES.es = {
             { de: 'huevo', art: 'el', en: 'egg' },
             { de: 'café', art: 'el', en: 'coffee' },
             { de: 'té', art: 'el', en: 'tea' },
-            { de: 'leche', art: 'la', en: 'milk' },
-            { de: 'beber', en: 'to drink' },
-            { de: 'desayuno', art: 'el', en: 'breakfast' }
+            { de: 'fresco', en: 'fresh' }
           ],
           sentences: [
-            { de: 'Bebo café con leche.', en: 'I drink coffee with milk.' },
-            { de: '¿Quieres té?', en: 'Would you like some tea?' },
-            { de: 'El pan está fresco.', en: 'The bread is fresh.' },
-            { de: 'Me gusta comer pan.', en: 'I like eating bread.' }
+            { de: 'El pan está fresco.', en: 'The bread is fresh.' }
           ]
         },
         {
-          id: 'esu3l2', title: 'En el restaurante',
+          id: 'esu3l2', title: 'En el desayuno II',
           words: [
+            { de: 'leche', art: 'la', en: 'milk' },
+            { de: 'beber', en: 'to drink' },
+            { de: 'desayuno', art: 'el', en: 'breakfast' },
             { de: 'restaurante', art: 'el', en: 'restaurant' },
-            { de: 'comer', en: 'to eat' },
+            { de: 'comer', en: 'to eat' }
+          ],
+          sentences: [
+            { de: 'Me gusta comer pan.', en: 'I like eating bread.' },
+            { de: 'Quisiera una pizza, por favor.', en: 'I would like a pizza, please.' },
+            { de: 'Bebo café con leche.', en: 'I drink coffee with milk.' }
+          ]
+        },
+        {
+          id: 'esu3l3', title: 'En el restaurante',
+          words: [
             { de: 'menú', art: 'el', en: 'menu' },
             { de: 'pedir', en: 'to order' },
             { de: 'agua', art: 'el', en: 'water' },
             { de: 'cerveza', art: 'la', en: 'beer' },
-            { de: 'vino', art: 'el', en: 'wine' },
-            { de: 'jugo', art: 'el', en: 'juice' },
-            { de: 'cuenta', art: 'la', en: 'bill' }
+            { de: 'vino', art: 'el', en: 'wine' }
           ],
           sentences: [
-            { de: 'Quisiera una pizza, por favor.', en: 'I would like a pizza, please.' },
-            { de: '¡El menú, por favor!', en: 'The menu, please!' },
-            { de: 'La cuenta, por favor.', en: 'The bill, please.' },
-            { de: 'El agua, por favor.', en: 'The water, please.' }
+            { de: '¡El menú, por favor!', en: 'The menu, please!' }
           ]
         },
         {
-          id: 'esu3l3', title: 'En el mercado',
+          id: 'esu3l4', title: 'En el restaurante II',
           words: [
+            { de: 'jugo', art: 'el', en: 'juice' },
+            { de: 'cuenta', art: 'la', en: 'bill' },
             { de: 'comprar', en: 'to buy' },
             { de: 'supermercado', art: 'el', en: 'supermarket' },
-            { de: 'fruta', art: 'la', en: 'fruit' },
+            { de: 'fruta', art: 'la', en: 'fruit' }
+          ],
+          sentences: [
+            { de: 'El agua, por favor.', en: 'The water, please.' },
+            { de: 'La cuenta, por favor.', en: 'The bill, please.' }
+          ]
+        },
+        {
+          id: 'esu3l5', title: 'En el mercado',
+          words: [
             { de: 'verduras', art: 'las', en: 'vegetables' },
             { de: 'manzana', art: 'la', en: 'apple' },
             { de: 'plátano', art: 'el', en: 'banana' },
@@ -204,12 +230,13 @@ window.COURSES.es = {
             { de: 'queso', art: 'el', en: 'cheese' }
           ],
           sentences: [
-            { de: 'Compro fruta y verduras.', en: 'I buy fruit and vegetables.' },
             { de: 'La manzana está muy buena.', en: 'The apple is very good.' },
-            { de: 'Compramos queso y pan.', en: 'We buy cheese and bread.' }
+            { de: 'Compramos queso y pan.', en: 'We buy cheese and bread.' },
+            { de: '¿Quieres té?', en: 'Would you like some tea?' },
+            { de: 'Compro fruta y verduras.', en: 'I buy fruit and vegetables.' }
           ]
         },
-        { id: 'esu3l4', title: 'Repaso', review: true }
+        { id: 'esu3l6', title: 'Repaso', review: true }
       ]
     },
     {
@@ -227,40 +254,48 @@ window.COURSES.es = {
             { de: 'madre', art: 'la', en: 'mother' },
             { de: 'hermano', art: 'el', en: 'brother' },
             { de: 'hermana', art: 'la', en: 'sister' },
-            { de: 'padres', art: 'los', en: 'parents' },
-            { de: 'niño', art: 'el', en: 'child' },
-            { de: 'hombre', art: 'el', en: 'man' },
-            { de: 'mujer', art: 'la', en: 'woman' }
+            { de: 'padres', art: 'los', en: 'parents' }
           ],
           sentences: [
             { de: 'Mi hermana se llama Mia.', en: 'My sister is called Mia.' },
             { de: 'Tengo un hermano.', en: 'I have a brother.' },
             { de: 'Mis padres viven en México.', en: 'My parents live in Mexico.' },
+            { de: 'Mi hermano es estudiante.', en: 'My brother is a student.' }
+          ]
+        },
+        {
+          id: 'esu4l2', title: 'Mi familia II',
+          words: [
+            { de: 'niño', art: 'el', en: 'child' },
+            { de: 'hombre', art: 'el', en: 'man' },
+            { de: 'mujer', art: 'la', en: 'woman' },
+            { de: 'casa', art: 'la', en: 'house' },
+            { de: 'apartamento', art: 'el', en: 'apartment' },
+            { de: 'cuarto', art: 'el', en: 'room' }
+          ],
+          sentences: [
             { de: 'Este es mi padre.', en: 'This is my father.' }
           ]
         },
         {
-          id: 'esu4l2', title: 'Mi casa',
+          id: 'esu4l3', title: 'Mi casa',
           words: [
-            { de: 'casa', art: 'la', en: 'house' },
-            { de: 'apartamento', art: 'el', en: 'apartment' },
-            { de: 'cuarto', art: 'el', en: 'room' },
             { de: 'cocina', art: 'la', en: 'kitchen' },
             { de: 'baño', art: 'el', en: 'bathroom' },
             { de: 'dormitorio', art: 'el', en: 'bedroom' },
-            { de: 'mesa', art: 'la', en: 'table' }
+            { de: 'mesa', art: 'la', en: 'table' },
+            { de: 'grande', en: 'big, tall' },
+            { de: 'pequeño', en: 'small' }
           ],
           sentences: [
-            { de: 'Mi apartamento es pequeño.', en: 'My apartment is small.' },
+            { de: 'La mesa es nueva.', en: 'The table is new.' },
             { de: 'La cocina es grande y nueva.', en: 'The kitchen is big and new.' },
-            { de: 'La mesa es nueva.', en: 'The table is new.' }
+            { de: 'Mi apartamento es pequeño.', en: 'My apartment is small.' }
           ]
         },
         {
-          id: 'esu4l3', title: 'Describir',
+          id: 'esu4l4', title: 'Describir',
           words: [
-            { de: 'grande', en: 'big, tall' },
-            { de: 'pequeño', en: 'small' },
             { de: 'amable', en: 'friendly' },
             { de: 'divertido', en: 'funny' },
             { de: 'cansado', en: 'tired' },
@@ -268,13 +303,13 @@ window.COURSES.es = {
             { de: 'nuevo', en: 'new' }
           ],
           sentences: [
-            { de: 'Mi hermano es divertido.', en: 'My brother is funny.' },
-            { de: 'El apartamento es bonito.', en: 'The apartment is beautiful.' },
             { de: 'Estoy cansado.', en: 'I am tired.' },
-            { de: 'La casa es grande.', en: 'The house is big.' }
+            { de: 'La casa es grande.', en: 'The house is big.' },
+            { de: 'El apartamento es bonito.', en: 'The apartment is beautiful.' },
+            { de: 'Mi hermano es divertido.', en: 'My brother is funny.' }
           ]
         },
-        { id: 'esu4l4', title: 'Repaso', review: true }
+        { id: 'esu4l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -292,12 +327,7 @@ window.COURSES.es = {
             { de: 'dos', en: 'two' },
             { de: 'tres', en: 'three' },
             { de: 'cuatro', en: 'four' },
-            { de: 'cinco', en: 'five' },
-            { de: 'seis', en: 'six' },
-            { de: 'siete', en: 'seven' },
-            { de: 'ocho', en: 'eight' },
-            { de: 'nueve', en: 'nine' },
-            { de: 'diez', en: 'ten' }
+            { de: 'cinco', en: 'five' }
           ],
           sentences: [
             { de: 'Tengo dos hermanos.', en: 'I have two brothers.' },
@@ -305,44 +335,69 @@ window.COURSES.es = {
           ]
         },
         {
-          id: 'esu5l2', title: 'Números hasta 100',
+          id: 'esu5l2', title: 'Números 0–10 II',
           words: [
+            { de: 'seis', en: 'six' },
+            { de: 'siete', en: 'seven' },
+            { de: 'ocho', en: 'eight' },
+            { de: 'nueve', en: 'nine' },
+            { de: 'diez', en: 'ten' },
             { de: 'once', en: 'eleven' },
+            { de: 'veintidós', en: 'twenty-two' }
+          ],
+          sentences: [
+            { de: 'Él tiene veintidós.', en: 'He is twenty-two.' }
+          ]
+        },
+        {
+          id: 'esu5l3', title: 'Números hasta 100',
+          words: [
             { de: 'doce', en: 'twelve' },
             { de: 'trece', en: 'thirteen' },
             { de: 'veinte', en: 'twenty' },
             { de: 'treinta', en: 'thirty' },
             { de: 'cuarenta', en: 'forty' },
             { de: 'cincuenta', en: 'fifty' },
-            { de: 'cien', en: 'hundred' }
-          ],
-          sentences: [
-            { de: 'Él tiene veintidós.', en: 'He is twenty-two.' },
-            { de: 'Ella tiene treinta años.', en: 'She is thirty years old.' }
-          ]
-        },
-        {
-          id: 'esu5l3', title: '¿Qué hora es?',
-          words: [
-            { de: 'reloj', art: 'el', en: 'clock' },
-            { de: 'hora', art: 'la', en: 'hour' },
-            { de: 'minuto', art: 'el', en: 'minute' },
-            { de: 'y media', en: 'thirty past' },
-            { de: 'y cuarto', en: 'fifteen past' },
-            { de: '¿qué hora es?', en: 'what time is it?' }
+            { de: 'veinticinco', en: 'twenty-five' }
           ],
           sentences: [
             { de: '¿Qué hora es?', en: 'What time is it?' },
             { de: 'Es la una y media.', en: 'It is half past one.' },
-            { de: 'Son las ocho y cuarto.', en: 'It is a quarter past eight.' }
+            { de: 'Ella tiene treinta años.', en: 'She is thirty years old.' },
+            { de: 'Tengo veinticinco años.', en: 'I am 25 years old.' }
           ]
         },
         {
-          id: 'esu5l4', title: 'Hoy y mañana',
+          id: 'esu5l4', title: 'Números hasta 100 II',
           words: [
+            { de: 'cien', en: 'hundred' },
+            { de: 'reloj', art: 'el', en: 'clock' },
+            { de: 'hora', art: 'la', en: 'hour' },
+            { de: 'minuto', art: 'el', en: 'minute' },
+            { de: 'y media', en: 'thirty past' }
+          ],
+          sentences: [
+            { de: 'Son las ocho y cuarto.', en: 'It is a quarter past eight.' },
+            { de: 'Hoy es lunes.', en: 'Today is Monday.' }
+          ]
+        },
+        {
+          id: 'esu5l5', title: '¿Qué hora es?',
+          words: [
+            { de: 'y cuarto', en: 'fifteen past' },
+            { de: '¿qué hora es?', en: 'what time is it?' },
             { de: 'hoy', en: 'today' },
             { de: 'mañana', en: 'tomorrow' },
-            { de: 'ayer', en: 'yesterday' },
+            { de: 'ayer', en: 'yesterday' }
+          ],
+          sentences: [
+            { de: 'Ayer estaba cansado.', en: 'Yesterday I was tired.' },
+            { de: 'El fin de semana duermo mucho.', en: 'On the weekend I sleep a lot.' }
+          ]
+        },
+        {
+          id: 'esu5l6', title: 'Hoy y mañana',
+          words: [
             { de: 'día', art: 'el', en: 'day' },
             { de: 'semana', art: 'la', en: 'week' },
             { de: 'fin de semana', art: 'el', en: 'weekend' },
@@ -350,9 +405,6 @@ window.COURSES.es = {
             { de: 'sábado', art: 'el', en: 'Saturday' }
           ],
           sentences: [
-            { de: 'Hoy es lunes.', en: 'Today is Monday.' },
-            { de: 'Ayer estaba cansado.', en: 'Yesterday I was tired.' },
-            { de: 'El fin de semana duermo mucho.', en: 'On the weekend I sleep a lot.' },
             { de: 'Mañana trabajo.', en: 'Tomorrow I work.' }
           ]
         }
@@ -373,38 +425,48 @@ window.COURSES.es = {
             { de: 'parada', art: 'la', en: 'stop (bus/tram)' },
             { de: 'museo', art: 'el', en: 'museum' },
             { de: 'parque', art: 'el', en: 'park' },
-            { de: 'a la izquierda', en: 'left' },
-            { de: 'a la derecha', en: 'right' },
-            { de: 'todo recto', en: 'straight ahead' }
+            { de: 'a la izquierda', en: 'left' }
           ],
           sentences: [
             { de: 'La estación de tren está a la izquierda.', en: 'The train station is on the left.' },
-            { de: 'Vaya todo recto, por favor.', en: 'Go straight ahead, please.' },
+            { de: 'Vaya todo recto, por favor.', en: 'Go straight ahead, please.' }
+          ]
+        },
+        {
+          id: 'esu6l2', title: 'En la ciudad II',
+          words: [
+            { de: 'a la derecha', en: 'right' },
+            { de: 'todo recto', en: 'straight ahead' },
+            { de: 'ir', en: 'to go' },
+            { de: 'a pie', en: 'on foot' },
+            { de: 'tomar', en: 'to take' },
+            { de: 'viajar', en: 'to travel' }
+          ],
+          sentences: [
+            { de: 'Viajamos en tren.', en: 'We travel by train.' },
+            { de: 'Voy a pie.', en: 'I go on foot.' },
             { de: 'El parque está a la derecha.', en: 'The park is on the right.' }
           ]
         },
         {
-          id: 'esu6l2', title: 'En autobús',
+          id: 'esu6l3', title: 'En autobús',
           words: [
-            { de: 'ir', en: 'to go' },
-            { de: 'a pie', en: 'on foot' },
-            { de: 'tomar', en: 'to take' },
-            { de: 'viajar', en: 'to travel' },
             { de: 'autobús', art: 'el', en: 'bus' },
             { de: 'taxi', art: 'el', en: 'taxi' },
-            { de: 'avión', art: 'el', en: 'airplane' }
+            { de: 'avión', art: 'el', en: 'airplane' },
+            { de: 'hotel', art: 'el', en: 'hotel' },
+            { de: 'reservar', en: 'to book' },
+            { de: 'habitación', art: 'la', en: 'room' }
           ],
           sentences: [
-            { de: 'Tomo el autobús.', en: 'I take the bus.' },
-            { de: 'Viajamos en tren.', en: 'We travel by train.' },
-            { de: 'Voy a pie.', en: 'I go on foot.' }
+            { de: 'Quisiera una habitación.', en: 'I would like a room.' },
+            { de: 'El precio es demasiado caro.', en: 'The price is too expensive.' },
+            { de: 'Tomo el autobús.', en: 'I take the bus.' }
           ]
         },
         {
-          id: 'esu6l3', title: 'En el hotel',
+          id: 'esu6l4', title: 'En el hotel',
           words: [
-            { de: 'hotel', art: 'el', en: 'hotel' },
-            { de: 'reservar', en: 'to book' },
             { de: 'llave', art: 'la', en: 'key' },
             { de: 'precio', art: 'el', en: 'price' },
             { de: 'caro', en: 'expensive' },
@@ -412,13 +474,11 @@ window.COURSES.es = {
             { de: 'viaje', art: 'el', en: 'trip' }
           ],
           sentences: [
-            { de: 'Quisiera una habitación.', en: 'I would like a room.' },
-            { de: 'El precio es demasiado caro.', en: 'The price is too expensive.' },
             { de: '¿Dónde está mi llave?', en: 'Where is my key?' },
             { de: 'Reservamos un hotel.', en: 'We book a hotel.' }
           ]
         },
-        { id: 'esu6l4', title: 'Repaso', review: true }
+        { id: 'esu6l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -436,56 +496,64 @@ window.COURSES.es = {
             { de: 'vestirse', en: 'to get dressed' },
             { de: 'despertador', art: 'el', en: 'alarm clock' },
             { de: 'temprano', en: 'early' },
-            { de: 'tarde', en: 'late' },
-            { de: 'a menudo', en: 'often' },
-            { de: 'a veces', en: 'sometimes' }
+            { de: 'tarde', en: 'late' }
           ],
           sentences: [
-            { de: 'Me levanto a las seis.', en: 'I get up at six o\u2019clock.' },
+            { de: 'Me levanto a las seis.', en: 'I get up at six o’clock.' },
             { de: 'Después me ducho y me visto.', en: 'After that I shower and get dressed.' },
-            { de: 'Mi despertador suena a las siete.', en: 'My alarm clock rings at seven.' },
-            { de: 'Por la mañana a menudo estoy cansado.', en: 'In the morning I am often tired.' }
+            { de: 'Mi despertador suena a las siete.', en: 'My alarm clock rings at seven.' }
           ]
         },
         {
-          id: 'esu7l2', title: 'El fin de semana',
+          id: 'esu7l2', title: 'La mañana II',
           words: [
+            { de: 'a menudo', en: 'often' },
+            { de: 'a veces', en: 'sometimes' },
             { de: 'cocinar', en: 'to cook' },
             { de: 'nadar', en: 'to swim' },
             { de: 'montar en bici', en: 'to ride a bike' },
-            { de: 'amigos', art: 'los', en: 'friends' },
-            { de: 'encontrarse', en: 'to meet' },
-            { de: 'hobby', art: 'el', en: 'hobby' },
-            { de: 'cine', art: 'el', en: 'cinema' },
-            { de: 'concierto', art: 'el', en: 'concert' }
+            { de: 'amigos', art: 'los', en: 'friends' }
           ],
           sentences: [
-            { de: 'El fin de semana a menudo cocino.', en: 'On the weekend I often cook.' },
-            { de: 'Me encuentro con mis amigos.', en: 'I meet up with friends.' },
-            { de: 'Vamos al cine el domingo.', en: 'We are going to the cinema on Sunday.' },
-            { de: 'Mi hobby es nadar.', en: 'My hobby is swimming.' }
+            { de: 'Por la mañana a menudo estoy cansado.', en: 'In the morning I am often tired.' },
+            { de: 'El fin de semana a menudo cocino.', en: 'On the weekend I often cook.' }
           ]
         },
         {
-          id: 'esu7l3', title: 'Las cosas del día',
+          id: 'esu7l3', title: 'El fin de semana',
           words: [
+            { de: 'encontrarse', en: 'to meet' },
+            { de: 'hobby', art: 'el', en: 'hobby' },
+            { de: 'cine', art: 'el', en: 'cinema' },
+            { de: 'concierto', art: 'el', en: 'concert' },
             { de: 'primero', en: 'first' },
-            { de: 'después', en: 'then' },
+            { de: 'después', en: 'then' }
+          ],
+          sentences: [
+            { de: 'Vamos al cine el domingo.', en: 'We are going to the cinema on Sunday.' },
+            { de: 'Mi hobby es nadar.', en: 'My hobby is swimming.' },
+            { de: 'Me encuentro con mis amigos.', en: 'I meet up with friends.' }
+          ]
+        },
+        {
+          id: 'esu7l4', title: 'Las cosas del día',
+          words: [
             { de: 'luego', en: 'then, later' },
             { de: 'más tarde', en: 'later' },
             { de: 'mediodía', art: 'el', en: 'noon' },
             { de: 'por la noche', en: 'in the evening' },
             { de: 'dormir', en: 'to sleep' },
-            { de: 'alrededor de', en: 'around (time)' }
+            { de: 'alrededor de', en: 'around (time)' },
+            { de: 'libro', art: 'el', en: 'book' }
           ],
           sentences: [
-            { de: 'Primero trabajo, luego como al mediodía.', en: 'First I work, then I eat at noon.' },
             { de: 'Por la noche leo un libro.', en: 'In the evening I read a book.' },
-            { de: 'Alrededor de las diez me voy a dormir.', en: 'Around ten o\u2019clock I go to sleep.' },
-            { de: 'Más tarde estoy cansado.', en: 'Later I am tired.' }
+            { de: 'Alrededor de las diez me voy a dormir.', en: 'Around ten o’clock I go to sleep.' },
+            { de: 'Más tarde estoy cansado.', en: 'Later I am tired.' },
+            { de: 'Primero trabajo, luego como al mediodía.', en: 'First I work, then I eat at noon.' }
           ]
         },
-        { id: 'esu7l4', title: 'Repaso', review: true }
+        { id: 'esu7l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -503,41 +571,48 @@ window.COURSES.es = {
             { de: 'nunca', en: 'never' },
             { de: 'ya', en: 'already' },
             { de: 'todavía', en: 'still, yet' },
-            { de: 'casi', en: 'almost' },
-            { de: 'quizás', en: 'maybe' },
-            { de: 'alguna vez', en: 'ever, sometime' }
+            { de: 'casi', en: 'almost' }
           ],
           sentences: [
             { de: 'Antes tenía un perro.', en: 'In the past I had a dog.' },
             { de: '¿Alguna vez estuviste en México?', en: 'Have you ever been to Mexico?' },
-            { de: 'Ayer dormí poco.', en: 'I slept little yesterday.' },
-            { de: '¡Nunca hice eso!', en: 'I have never done that!' }
+            { de: 'Ayer dormí poco.', en: 'I slept little yesterday.' }
           ]
         },
         {
-          id: 'esu8l2', title: 'El sábado',
+          id: 'esu8l2', title: '¿Alguna vez? II',
           words: [
+            { de: 'quizás', en: 'maybe' },
+            { de: 'alguna vez', en: 'ever, sometime' },
             { de: 'visitar', en: 'to visit' },
             { de: 'paseo', art: 'el', en: 'walk' },
             { de: 'ir de compras', en: 'to go shopping' },
-            { de: 'salir', en: 'to go out' },
-            { de: 'celebrar', en: 'to celebrate' },
-            { de: 'llamar', en: 'to call (phone)' },
-            { de: 'escribir', en: 'to write' },
-            { de: 'leer', en: 'to read' }
+            { de: 'salir', en: 'to go out' }
           ],
           sentences: [
+            { de: '¡Nunca hice eso!', en: 'I have never done that!' },
             { de: 'El sábado visité a mi tía.', en: 'On Saturday I visited my aunt.' },
-            { de: 'Fuimos de paseo al parque.', en: 'We went for a walk in the park.' },
-            { de: 'Llamé a mi abuela.', en: 'I called my grandma.' },
-            { de: 'Ayer escribí una carta.', en: 'Yesterday I wrote a letter.' }
+            { de: 'Fuimos de paseo al parque.', en: 'We went for a walk in the park.' }
           ]
         },
         {
-          id: 'esu8l3', title: 'De vacaciones',
+          id: 'esu8l3', title: 'El sábado',
           words: [
+            { de: 'celebrar', en: 'to celebrate' },
+            { de: 'llamar', en: 'to call (phone)' },
+            { de: 'escribir', en: 'to write' },
+            { de: 'leer', en: 'to read' },
             { de: 'vacaciones', art: 'las', en: 'vacation' },
-            { de: 'playa', art: 'la', en: 'beach' },
+            { de: 'playa', art: 'la', en: 'beach' }
+          ],
+          sentences: [
+            { de: 'Ayer escribí una carta.', en: 'Yesterday I wrote a letter.' },
+            { de: 'El verano pasado estuvimos en la playa.', en: 'Last summer we were at the beach.' }
+          ]
+        },
+        {
+          id: 'esu8l4', title: 'De vacaciones',
+          words: [
             { de: 'montaña', art: 'la', en: 'mountain' },
             { de: 'caminar', en: 'to hike' },
             { de: 'fotografiar', en: 'to take photos' },
@@ -546,13 +621,13 @@ window.COURSES.es = {
             { de: 'afuera', en: 'outside' }
           ],
           sentences: [
-            { de: 'El verano pasado estuvimos en la playa.', en: 'Last summer we were at the beach.' },
             { de: 'Caminamos todo el día.', en: 'We hiked the whole day.' },
             { de: 'Hice muchas fotos.', en: 'I took many photos.' },
-            { de: '¡Fue un día genial!', en: 'That was a great day!' }
+            { de: '¡Fue un día genial!', en: 'That was a great day!' },
+            { de: 'Llamé a mi abuela.', en: 'I called my grandma.' }
           ]
         },
-        { id: 'esu8l4', title: 'Repaso', review: true }
+        { id: 'esu8l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -570,41 +645,49 @@ window.COURSES.es = {
             { de: 'pantalón', art: 'el', en: 'trousers' },
             { de: 'chaqueta', art: 'la', en: 'jacket' },
             { de: 'bolsa', art: 'la', en: 'bag' },
-            { de: 'talla', art: 'la', en: 'size' },
-            { de: 'probarse', en: 'to try on' },
-            { de: 'quedar', en: 'to fit' }
+            { de: 'talla', art: 'la', en: 'size' }
           ],
           sentences: [
             { de: 'Busco unos pantalones nuevos.', en: 'I am looking for new trousers.' },
-            { de: '¿Puedo probarme la chaqueta?', en: 'Can I try on the jacket?' },
-            { de: 'La talla me queda bien.', en: 'The size fits me well.' },
-            { de: 'La camisa es demasiado cara.', en: 'The shirt is too expensive.' }
+            { de: 'La talla me queda bien.', en: 'The size fits me well.' }
           ]
         },
         {
-          id: 'esu9l2', title: 'En la tienda',
+          id: 'esu9l2', title: 'Ropa nueva II',
           words: [
+            { de: 'probarse', en: 'to try on' },
+            { de: 'quedar', en: 'to fit' },
             { de: 'tienda', art: 'la', en: 'shop' },
             { de: 'vendedor', art: 'el', en: 'salesman' },
             { de: 'pagar', en: 'to pay' },
-            { de: 'tarjeta de crédito', art: 'la', en: 'credit card' },
-            { de: 'recibo', art: 'el', en: 'receipt' },
-            { de: 'cambiar', en: 'to exchange' },
-            { de: 'roto', en: 'broken' },
-            { de: 'descuento', art: 'el', en: 'discount' }
+            { de: 'tarjeta de crédito', art: 'la', en: 'credit card' }
           ],
           sentences: [
+            { de: 'La camisa es demasiado cara.', en: 'The shirt is too expensive.' },
             { de: 'Quiero cambiar esta camiseta.', en: 'I would like to exchange the T-shirt.' },
             { de: '¿Puedo pagar con tarjeta?', en: 'Can I pay with credit card?' },
-            { de: 'Los zapatos están rotos.', en: 'The shoes are broken.' },
-            { de: '¿Hay algún descuento?', en: 'Is there a discount?' }
+            { de: '¿Puedo probarme la chaqueta?', en: 'Can I try on the jacket?' }
           ]
         },
         {
-          id: 'esu9l3', title: 'Citas',
+          id: 'esu9l3', title: 'En la tienda',
           words: [
+            { de: 'recibo', art: 'el', en: 'receipt' },
+            { de: 'cambiar', en: 'to exchange' },
+            { de: 'roto', en: 'broken' },
+            { de: 'descuento', art: 'el', en: 'discount' },
             { de: 'cita', art: 'la', en: 'appointment' },
-            { de: 'cancelar', en: 'to cancel' },
+            { de: 'cancelar', en: 'to cancel' }
+          ],
+          sentences: [
+            { de: 'Los zapatos están rotos.', en: 'The shoes are broken.' },
+            { de: '¿Hay algún descuento?', en: 'Is there a discount?' },
+            { de: 'Hoy tengo una cita a las tres.', en: 'I have an appointment at three today.' }
+          ]
+        },
+        {
+          id: 'esu9l4', title: 'Citas',
+          words: [
             { de: 'a tiempo', en: 'on time' },
             { de: 'traer', en: 'to bring' },
             { de: 'olvidar', en: 'to forget' },
@@ -613,13 +696,12 @@ window.COURSES.es = {
             { de: 'desgraciadamente', en: 'unfortunately' }
           ],
           sentences: [
-            { de: 'Hoy tengo una cita a las tres.', en: 'I have an appointment at three today.' },
             { de: '¿Puedo cancelar la cita?', en: 'Can I cancel the appointment?' },
             { de: 'A menudo olvido mis llaves.', en: 'I often forget my key.' },
             { de: 'Desgraciadamente no tengo tiempo.', en: 'Unfortunately I have no time.' }
           ]
         },
-        { id: 'esu9l4', title: 'Repaso', review: true }
+        { id: 'esu9l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -637,41 +719,49 @@ window.COURSES.es = {
             { de: 'cabeza', art: 'la', en: 'head' },
             { de: 'garganta', art: 'la', en: 'throat' },
             { de: 'fiebre', art: 'la', en: 'fever' },
-            { de: 'receta', art: 'la', en: 'prescription' },
-            { de: 'farmacia', art: 'la', en: 'pharmacy' },
-            { de: 'sano', en: 'healthy' }
+            { de: 'receta', art: 'la', en: 'prescription' }
           ],
           sentences: [
             { de: 'Me duele la cabeza.', en: 'My head hurts.' },
             { de: 'Tengo fiebre y estoy enfermo.', en: 'I have a fever and am ill.' },
-            { de: 'El médico me escribe una receta.', en: 'The doctor writes me a prescription.' },
-            { de: 'La farmacia está al lado.', en: 'The pharmacy is next door.' }
+            { de: 'El médico me escribe una receta.', en: 'The doctor writes me a prescription.' }
           ]
         },
         {
-          id: 'esu10l2', title: 'Poder y querer',
+          id: 'esu10l2', title: 'En el médico II',
           words: [
+            { de: 'farmacia', art: 'la', en: 'pharmacy' },
+            { de: 'sano', en: 'healthy' },
             { de: 'poder', en: 'can, to be able' },
             { de: 'querer', en: 'to want' },
             { de: 'deber', en: 'should, must' },
-            { de: 'necesitar', en: 'to need' },
-            { de: 'permitir', en: 'to allow' },
-            { de: 'ayudar', en: 'to help' },
-            { de: 'intentar', en: 'to try' },
-            { de: 'gustar', en: 'to like' }
+            { de: 'necesitar', en: 'to need' }
           ],
           sentences: [
-            { de: 'Hoy tengo que trabajar mucho.', en: 'I have to work a long time today.' },
-            { de: '¿Puedes ayudarme, por favor?', en: 'Can you please help me?' },
-            { de: 'Los niños pueden jugar aquí.', en: 'The children are allowed to play here.' },
-            { de: 'Queremos salir el fin de semana.', en: 'We want to go out on the weekend.' }
+            { de: 'La farmacia está al lado.', en: 'The pharmacy is next door.' },
+            { de: 'Hoy tengo que trabajar mucho.', en: 'I have to work a long time today.' }
           ]
         },
         {
-          id: 'esu10l3', title: 'Deporte y movimiento',
+          id: 'esu10l3', title: 'Poder y querer',
           words: [
+            { de: 'permitir', en: 'to allow' },
+            { de: 'ayudar', en: 'to help' },
+            { de: 'intentar', en: 'to try' },
+            { de: 'gustar', en: 'to like' },
             { de: 'deporte', art: 'el', en: 'sport' },
-            { de: 'fútbol', art: 'el', en: 'football' },
+            { de: 'fútbol', art: 'el', en: 'football' }
+          ],
+          sentences: [
+            { de: 'Los niños pueden jugar aquí.', en: 'The children are allowed to play here.' },
+            { de: 'Queremos salir el fin de semana.', en: 'We want to go out on the weekend.' },
+            { de: 'Me gusta hacer deporte.', en: 'I like doing sport.' },
+            { de: '¿Puedes ayudarme, por favor?', en: 'Can you please help me?' }
+          ]
+        },
+        {
+          id: 'esu10l4', title: 'Deporte y movimiento',
+          words: [
             { de: 'correr', en: 'to jog' },
             { de: 'en forma', en: 'fit' },
             { de: 'entrenamiento', art: 'el', en: 'training' },
@@ -680,13 +770,12 @@ window.COURSES.es = {
             { de: 'bailar', en: 'to dance' }
           ],
           sentences: [
-            { de: 'Me gusta hacer deporte.', en: 'I like doing sport.' },
             { de: 'Me gusta jugar al fútbol.', en: 'I like playing football.' },
             { de: 'Después del entrenamiento hacemos una pausa.', en: 'After the training we take a break.' },
             { de: '¡Cuidado! Puedes herirte.', en: 'Careful! You can hurt yourself.' }
           ]
         },
-        { id: 'esu10l4', title: 'Repaso', review: true }
+        { id: 'esu10l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -704,41 +793,49 @@ window.COURSES.es = {
             { de: 'transbordar', en: 'to change (trains)' },
             { de: 'retraso', art: 'el', en: 'delay' },
             { de: 'andén', art: 'el', en: 'platform' },
-            { de: 'billete', art: 'el', en: 'ticket' },
-            { de: 'tren', art: 'el', en: 'train' },
-            { de: 'asiento', art: 'el', en: 'seat' }
+            { de: 'billete', art: 'el', en: 'ticket' }
           ],
           sentences: [
-            { de: 'El tren parte a las ocho.', en: 'The train departs at eight o\u2019clock.' },
+            { de: 'El tren parte a las ocho.', en: 'The train departs at eight o’clock.' },
             { de: 'Transbordamos en Madrid.', en: 'We change trains in Madrid.' },
-            { de: 'Perdón, ¿dónde está el andén 5?', en: 'Excuse me, where is platform 5?' },
-            { de: 'El billete a Barcelona, por favor.', en: 'The ticket to Barcelona, please.' }
+            { de: 'Perdón, ¿dónde está el andén 5?', en: 'Excuse me, where is platform 5?' }
           ]
         },
         {
-          id: 'esu11l2', title: 'En el aeropuerto',
+          id: 'esu11l2', title: 'El tren II',
           words: [
+            { de: 'tren', art: 'el', en: 'train' },
+            { de: 'asiento', art: 'el', en: 'seat' },
             { de: 'aeropuerto', art: 'el', en: 'airport' },
             { de: 'vuelo', art: 'el', en: 'flight' },
             { de: 'registrarse', en: 'to check in' },
-            { de: 'equipaje', art: 'el', en: 'luggage' },
-            { de: 'maleta', art: 'la', en: 'suitcase' },
-            { de: 'despegar', en: 'to take off' },
-            { de: 'alquilar', en: 'to rent' },
-            { de: 'alojarse', en: 'to stay overnight' }
+            { de: 'equipaje', art: 'el', en: 'luggage' }
           ],
           sentences: [
+            { de: 'El billete a Barcelona, por favor.', en: 'The ticket to Barcelona, please.' },
             { de: 'Tengo que estar en el aeropuerto temprano.', en: 'I have to be at the airport early.' },
-            { de: 'El equipaje está muy pesado.', en: 'The luggage is very heavy.' },
-            { de: 'Tengo dos maletas.', en: 'I have two suitcases.' },
-            { de: 'Nos alojamos en un hotel pequeño.', en: 'We are staying in a small hotel.' }
+            { de: 'El equipaje está muy pesado.', en: 'The luggage is very heavy.' }
           ]
         },
         {
-          id: 'esu11l3', title: 'Vacaciones y excursiones',
+          id: 'esu11l3', title: 'En el aeropuerto',
           words: [
+            { de: 'maleta', art: 'la', en: 'suitcase' },
+            { de: 'despegar', en: 'to take off' },
+            { de: 'alquilar', en: 'to rent' },
+            { de: 'alojarse', en: 'to stay overnight' },
             { de: 'destino', art: 'el', en: 'destination' },
-            { de: 'excursión', art: 'la', en: 'excursion' },
+            { de: 'excursión', art: 'la', en: 'excursion' }
+          ],
+          sentences: [
+            { de: 'Tengo dos maletas.', en: 'I have two suitcases.' },
+            { de: 'Nos alojamos en un hotel pequeño.', en: 'We are staying in a small hotel.' },
+            { de: 'En verano hacemos una excursión al mar.', en: 'In summer we are taking a trip to the sea.' }
+          ]
+        },
+        {
+          id: 'esu11l4', title: 'Vacaciones y excursiones',
+          words: [
             { de: 'recorrer', en: 'to sightsee, to visit' },
             { de: 'guía', art: 'el', en: 'guide' },
             { de: 'duración', art: 'la', en: 'duration' },
@@ -746,13 +843,12 @@ window.COURSES.es = {
             { de: 'lejos', en: 'far' }
           ],
           sentences: [
-            { de: 'En verano hacemos una excursión al mar.', en: 'In summer we are taking a trip to the sea.' },
             { de: 'Recorremos la ciudad vieja.', en: 'We are sightseeing the old town.' },
             { de: 'La excursión dura dos horas.', en: 'The excursion lasts two hours.' },
             { de: 'El hotel está cerca de la estación.', en: 'The hotel is near the station.' }
           ]
         },
-        { id: 'esu11l4', title: 'Repaso', review: true }
+        { id: 'esu11l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -771,55 +867,65 @@ window.COURSES.es = {
             { de: 'soleado', en: 'sunny' },
             { de: 'nublado', en: 'cloudy' },
             { de: 'frío', en: 'cold' },
-            { de: 'caluroso', en: 'warm' },
-            { de: 'viento', art: 'el', en: 'wind' }
+            { de: 'invierno', en: 'winter' }
           ],
           sentences: [
             { de: 'Hoy llueve en Madrid.', en: 'It is raining in Madrid today.' },
             { de: 'Mañana hace sol.', en: 'Tomorrow it will be sunny.' },
-            { de: 'En invierno nieva a menudo.', en: 'In winter it often snows.' },
-            { de: 'El viento está muy fuerte hoy.', en: 'The wind is very strong today.' }
+            { de: 'En invierno nieva a menudo.', en: 'In winter it often snows.' }
           ]
         },
         {
-          id: 'esu12l2', title: 'Dar tu opinión',
+          id: 'esu12l2', title: 'El clima II',
           words: [
+            { de: 'caluroso', en: 'warm' },
+            { de: 'viento', art: 'el', en: 'wind' },
             { de: 'creer', en: 'to believe, to think' },
             { de: 'parecer', en: 'to seem, to opine' },
             { de: 'en realidad', en: 'actually' },
-            { de: 'por supuesto', en: 'of course' },
-            { de: 'probablemente', en: 'probably' },
-            { de: 'interesante', en: 'interesting' },
-            { de: 'aburrido', en: 'boring' },
-            { de: 'difícil', en: 'difficult' }
+            { de: 'por supuesto', en: 'of course' }
           ],
           sentences: [
-            { de: 'Creo que el español es importante.', en: 'I believe that Spanish is important.' },
-            { de: 'Me parece muy interesante.', en: 'I find that very interesting.' },
-            { de: 'Por supuesto que me gusta ir contigo.', en: 'Of course I like to come along.' },
-            { de: 'Creo que las matemáticas son difíciles.', en: 'I find math difficult.' }
+            { de: 'El viento está muy fuerte hoy.', en: 'The wind is very strong today.' },
+            { de: 'Creo que el español es importante.', en: 'I believe that Spanish is important.' }
           ]
         },
         {
-          id: 'esu12l3', title: 'Planes y sueños',
+          id: 'esu12l3', title: 'Dar tu opinión',
           words: [
+            { de: 'probablemente', en: 'probably' },
+            { de: 'interesante', en: 'interesting' },
+            { de: 'aburrido', en: 'boring' },
+            { de: 'difícil', en: 'difficult' },
             { de: 'planear', en: 'to plan' },
             { de: 'sueño', art: 'el', en: 'dream' },
+            { de: 'matemática', en: 'math; mathematics' }
+          ],
+          sentences: [
+            { de: 'Por supuesto que me gusta ir contigo.', en: 'Of course I like to come along.' },
+            { de: 'Creo que las matemáticas son difíciles.', en: 'I find math difficult.' },
+            { de: 'Me parece muy interesante.', en: 'I find that very interesting.' }
+          ]
+        },
+        {
+          id: 'esu12l4', title: 'Planes y sueños',
+          words: [
             { de: 'futuro', art: 'el', en: 'future' },
             { de: 'ir a', en: 'will, to be going to' },
             { de: 'aprender', en: 'to learn' },
             { de: 'lograr', en: 'to manage, to achieve' },
             { de: 'juntos', en: 'together' },
-            { de: 'por fin', en: 'finally' }
+            { de: 'por fin', en: 'finally' },
+            { de: 'próximo', en: 'next' }
           ],
           sentences: [
-            { de: 'El próximo año aprendo más.', en: 'Next year I will learn more.' },
             { de: 'Estoy planeando un viaje grande.', en: 'I am planning a big trip.' },
             { de: '¡Lo lograremos, juntos!', en: 'We will manage it, together!' },
-            { de: 'Mi sueño es una casa junto al mar.', en: 'My dream is a house by the sea.' }
+            { de: 'Mi sueño es una casa junto al mar.', en: 'My dream is a house by the sea.' },
+            { de: 'El próximo año aprendo más.', en: 'Next year I will learn more.' }
           ]
         },
-        { id: 'esu12l4', title: 'Repaso', review: true }
+        { id: 'esu12l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -837,41 +943,49 @@ window.COURSES.es = {
             { de: 'jefe', art: 'el', en: 'boss' },
             { de: 'compañero', art: 'el', en: 'colleague (masc.)' },
             { de: 'compañera', art: 'la', en: 'colleague (fem.)' },
-            { de: 'sueldo', art: 'el', en: 'salary' },
-            { de: 'experiencia', art: 'la', en: 'experience' },
-            { de: 'habilidad', art: 'la', en: 'skill' }
+            { de: 'sueldo', art: 'el', en: 'salary' }
           ],
           sentences: [
             { de: 'Escribo mi currículum hoy.', en: 'I am writing my CV today.' },
             { de: 'La entrevista fue ayer.', en: 'The interview was yesterday.' },
-            { de: 'El jefe habla con los compañeros.', en: 'The boss talks with the colleagues.' },
-            { de: 'Tengo tres años de experiencia.', en: 'I have three years of experience.' }
+            { de: 'El jefe habla con los compañeros.', en: 'The boss talks with the colleagues.' }
           ]
         },
         {
-          id: 'esu13l2', title: 'En la oficina',
+          id: 'esu13l2', title: 'El puesto de trabajo II',
           words: [
+            { de: 'experiencia', art: 'la', en: 'experience' },
+            { de: 'habilidad', art: 'la', en: 'skill' },
             { de: 'reunión', art: 'la', en: 'meeting' },
             { de: 'tarea', art: 'la', en: 'task' },
             { de: 'plazo', art: 'el', en: 'deadline' },
-            { de: 'conseguir', en: 'to get, to achieve' },
+            { de: 'conseguir', en: 'to get, to achieve' }
+          ],
+          sentences: [
+            { de: 'Tengo tres años de experiencia.', en: 'I have three years of experience.' },
+            { de: 'Tenemos una reunión a las diez.', en: 'We have a meeting at ten.' },
+            { de: 'La tarea no es muy difícil.', en: 'The task is not very difficult.' }
+          ]
+        },
+        {
+          id: 'esu13l3', title: 'En la oficina',
+          words: [
             { de: 'mejorar', en: 'to improve' },
             { de: 'colaborar', en: 'to collaborate' },
             { de: 'asumir', en: 'to take on, to assume' },
-            { de: 'oficina', art: 'la', en: 'office' }
+            { de: 'oficina', art: 'la', en: 'office' },
+            { de: 'contrato', art: 'el', en: 'contract' },
+            { de: 'renunciar', en: 'to resign' },
+            { de: 'cumplir', en: 'to fulfill; to meet (a deadline)' }
           ],
           sentences: [
-            { de: 'Tenemos una reunión a las diez.', en: 'We have a meeting at ten.' },
-            { de: 'La tarea no es muy difícil.', en: 'The task is not very difficult.' },
             { de: 'Colaboro con un compañero.', en: 'I collaborate with a colleague.' },
             { de: 'Debemos cumplir el plazo.', en: 'We have to meet the deadline.' }
           ]
         },
         {
-          id: 'esu13l3', title: 'Negociar',
+          id: 'esu13l4', title: 'Negociar',
           words: [
-            { de: 'contrato', art: 'el', en: 'contract' },
-            { de: 'renunciar', en: 'to resign' },
             { de: 'ascenso', art: 'el', en: 'promotion' },
             { de: 'negociar', en: 'to negotiate' },
             { de: 'rechazar', en: 'to refuse' },
@@ -880,13 +994,13 @@ window.COURSES.es = {
             { de: 'empleado', art: 'el', en: 'employee' }
           ],
           sentences: [
-            { de: 'El jefe negocia con el nuevo empleado.', en: 'The boss is negotiating with the new employee.' },
             { de: 'Ella quiere un ascenso.', en: 'She wants a promotion.' },
             { de: 'Él firmó el contrato ayer.', en: 'He signed the contract yesterday.' },
-            { de: 'Rechazé la oferta.', en: 'I refused the offer.' }
+            { de: 'Rechazé la oferta.', en: 'I refused the offer.' },
+            { de: 'El jefe negocia con el nuevo empleado.', en: 'The boss is negotiating with the new employee.' }
           ]
         },
-        { id: 'esu13l4', title: 'Repaso', review: true }
+        { id: 'esu13l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -904,41 +1018,50 @@ window.COURSES.es = {
             { de: 'mudanza', art: 'la', en: 'move, relocation' },
             { de: 'mueble', art: 'el', en: 'piece of furniture' },
             { de: 'balcón', art: 'el', en: 'balcony' },
-            { de: 'sótano', art: 'el', en: 'basement' },
-            { de: 'mudarse', en: 'to move (house)' },
-            { de: 'amueblar', en: 'to furnish' }
+            { de: 'sótano', art: 'el', en: 'basement' }
           ],
           sentences: [
             { de: 'El alquiler es demasiado caro.', en: 'The rent is too expensive.' },
             { de: 'El propietario vive en el primer piso.', en: 'The owner lives on the first floor.' },
-            { de: 'Nos mudamos el mes que viene.', en: 'We are moving next month.' },
-            { de: 'El apartamento tiene un balcón.', en: 'The apartment has a balcony.' }
+            { de: 'Nos mudamos el mes que viene.', en: 'We are moving next month.' }
           ]
         },
         {
-          id: 'esu14l2', title: 'El barrio',
+          id: 'esu14l2', title: 'El apartamento II',
           words: [
+            { de: 'mudarse', en: 'to move (house)' },
+            { de: 'amueblar', en: 'to furnish' },
             { de: 'barrio', art: 'el', en: 'neighbourhood' },
             { de: 'zona', art: 'la', en: 'area, zone' },
             { de: 'centro', art: 'el', en: 'centre' },
-            { de: 'agencia', art: 'la', en: 'agency' },
-            { de: 'caja', art: 'la', en: 'box' },
-            { de: 'visita', art: 'la', en: 'visit, viewing' },
-            { de: 'tranquilo', en: 'quiet' },
-            { de: 'encantar', en: 'to like very much' }
+            { de: 'agencia', art: 'la', en: 'agency' }
           ],
           sentences: [
-            { de: 'La zona es muy tranquila.', en: 'The area is very quiet.' },
-            { de: 'Hoy tenemos una visita del apartamento.', en: 'Today we have an apartment viewing.' },
-            { de: 'La agencia nos enseña tres pisos.', en: 'The agency shows us three apartments.' },
-            { de: 'Me encanta el barrio.', en: 'I love the neighbourhood.' }
+            { de: 'El apartamento tiene un balcón.', en: 'The apartment has a balcony.' },
+            { de: 'Hoy tenemos una visita del apartamento.', en: 'Today we have an apartment viewing.' }
           ]
         },
         {
-          id: 'esu14l3', title: 'Muebles y habitaciones',
+          id: 'esu14l3', title: 'El barrio',
           words: [
+            { de: 'caja', art: 'la', en: 'box' },
+            { de: 'visita', art: 'la', en: 'visit, viewing' },
+            { de: 'tranquilo', en: 'quiet' },
+            { de: 'encantar', en: 'to like very much' },
             { de: 'estante', art: 'el', en: 'shelf' },
             { de: 'armario', art: 'el', en: 'wardrobe, cupboard' },
+            { de: 'enseñar', en: 'to show; to teach' }
+          ],
+          sentences: [
+            { de: 'La agencia nos enseña tres pisos.', en: 'The agency shows us three apartments.' },
+            { de: 'Me encanta el barrio.', en: 'I love the neighbourhood.' },
+            { de: 'El estante está contra la pared.', en: 'The shelf is against the wall.' },
+            { de: 'La zona es muy tranquila.', en: 'The area is very quiet.' }
+          ]
+        },
+        {
+          id: 'esu14l4', title: 'Muebles y habitaciones',
+          words: [
             { de: 'sillón', art: 'el', en: 'armchair' },
             { de: 'lámpara', art: 'la', en: 'lamp' },
             { de: 'alfombra', art: 'la', en: 'carpet, rug' },
@@ -947,13 +1070,12 @@ window.COURSES.es = {
             { de: 'acogedor', en: 'cosy' }
           ],
           sentences: [
-            { de: 'El estante está contra la pared.', en: 'The shelf is against the wall.' },
             { de: 'El sillón está junto a la mesa.', en: 'The armchair is next to the table.' },
             { de: 'La lámpara está encima del sofá.', en: 'The lamp is above the sofa.' },
             { de: 'Ordeno mi cuarto cada sábado.', en: 'I tidy my room every Saturday.' }
           ]
         },
-        { id: 'esu14l4', title: 'Repaso', review: true }
+        { id: 'esu14l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -972,55 +1094,66 @@ window.COURSES.es = {
             { de: 'aire', art: 'el', en: 'air' },
             { de: 'naturaleza', art: 'la', en: 'nature' },
             { de: 'contaminar', en: 'to pollute' },
-            { de: 'proteger', en: 'to protect' },
-            { de: 'reciclar', en: 'to recycle' }
+            { de: 'plástico', art: 'el', en: 'plastic' }
           ],
           sentences: [
             { de: 'El aire de la ciudad está contaminado.', en: 'The air of the city is polluted.' },
-            { de: 'Debemos proteger la naturaleza.', en: 'We must protect nature.' },
-            { de: 'Reciclo el plástico y el vidrio.', en: 'I recycle plastic and glass.' },
-            { de: 'El mar ya no está tan limpio.', en: 'The sea is not as clean as before.' }
+            { de: 'Reciclo el plástico y el vidrio.', en: 'I recycle plastic and glass.' }
           ]
         },
         {
-          id: 'esu15l2', title: 'Energía limpia',
+          id: 'esu15l2', title: 'La naturaleza II',
           words: [
+            { de: 'proteger', en: 'to protect' },
+            { de: 'reciclar', en: 'to recycle' },
             { de: 'temperatura', art: 'la', en: 'temperature' },
             { de: 'cambio climático', art: 'el', en: 'climate change' },
             { de: 'subir', en: 'to rise, to go up' },
             { de: 'bajar', en: 'to fall, to go down' },
-            { de: 'energía', art: 'la', en: 'energy' },
-            { de: 'panel solar', art: 'el', en: 'solar panel' },
-            { de: 'electricidad', art: 'la', en: 'electricity' },
-            { de: 'ahorrar', en: 'to save' }
+            { de: 'problema', art: 'el', en: 'problem' }
           ],
           sentences: [
             { de: 'La temperatura sube cada verano.', en: 'The temperature rises every summer.' },
             { de: 'El cambio climático es un gran problema.', en: 'Climate change is a big problem.' },
-            { de: 'Usamos cada vez más paneles solares.', en: 'We use more and more solar panels.' },
-            { de: 'La electricidad del sol es limpia.', en: 'Electricity from the sun is clean.' }
+            { de: 'Debemos proteger la naturaleza.', en: 'We must protect nature.' }
           ]
         },
         {
-          id: 'esu15l3', title: 'Ideas verdes',
+          id: 'esu15l3', title: 'Energía limpia',
           words: [
+            { de: 'energía', art: 'la', en: 'energy' },
+            { de: 'panel solar', art: 'el', en: 'solar panel' },
+            { de: 'electricidad', art: 'la', en: 'electricity' },
+            { de: 'ahorrar', en: 'to save' },
             { de: 'bicicleta', art: 'la', en: 'bicycle' },
             { de: 'coche', art: 'el', en: 'car' },
+            { de: 'limpio', en: 'clean' }
+          ],
+          sentences: [
+            { de: 'Cada vez hay más paneles solares.', en: 'There are more and more solar panels.' },
+            { de: 'La electricidad del sol es limpia.', en: 'Electricity from the sun is clean.' },
+            { de: 'Voy en bicicleta más a menudo.', en: 'I go by bike more often.' },
+            { de: 'El mar ya no está tan limpio.', en: 'The sea is not as clean as before.' }
+          ]
+        },
+        {
+          id: 'esu15l4', title: 'Ideas verdes',
+          words: [
             { de: 'basura', art: 'la', en: 'trash' },
             { de: 'menos', en: 'less, fewer' },
             { de: 'más', en: 'more' },
             { de: 'decisión', art: 'la', en: 'decision' },
             { de: 'transformar', en: 'to change, to transform' },
-            { de: 'transporte público', art: 'el', en: 'public transport' }
+            { de: 'transporte público', art: 'el', en: 'public transport' },
+            { de: 'producir', en: 'to produce' }
           ],
           sentences: [
-            { de: 'Voy en bicicleta más a menudo.', en: 'I go by bike more often.' },
             { de: 'Queremos producir menos basura.', en: 'We want to produce less trash.' },
             { de: 'Cada decisión es importante.', en: 'Every decision is important.' },
             { de: 'El transporte público es mejor que el coche.', en: 'Public transport is better than the car.' }
           ]
         },
-        { id: 'esu15l4', title: 'Repaso', review: true }
+        { id: 'esu15l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -1039,40 +1172,49 @@ window.COURSES.es = {
             { de: 'televisión', art: 'la', en: 'television' },
             { de: 'informar', en: 'to report, to inform' },
             { de: 'actual', en: 'current, latest' },
-            { de: 'medio', art: 'el', en: 'medium' },
-            { de: 'programa', art: 'el', en: 'programme, show' }
+            { de: 'política', art: 'la', en: 'politics' }
           ],
           sentences: [
             { de: 'En las noticias hablan de política.', en: 'In the news they talk about politics.' },
             { de: 'El periódico llega cada mañana.', en: 'The newspaper arrives every morning.' },
-            { de: 'Ese es un tema muy actual.', en: 'That is a very current topic.' },
-            { de: 'El programa empieza a las ocho.', en: 'The programme starts at eight.' }
+            { de: 'Ese es un tema muy actual.', en: 'That is a very current topic.' }
           ]
         },
         {
-          id: 'esu16l2', title: 'En línea',
+          id: 'esu16l2', title: 'En las noticias II',
           words: [
+            { de: 'medio', art: 'el', en: 'medium' },
+            { de: 'programa', art: 'el', en: 'programme, show' },
             { de: 'internet', art: 'el', en: 'internet' },
             { de: 'página web', en: 'website' },
             { de: 'mensaje', art: 'el', en: 'message' },
-            { de: 'chatear', en: 'to chat' },
-            { de: 'descargar', en: 'to download' },
-            { de: 'compartir', en: 'to share' },
-            { de: 'seguir', en: 'to follow' },
-            { de: 'usuario', art: 'el', en: 'user, account' }
+            { de: 'chatear', en: 'to chat' }
           ],
           sentences: [
+            { de: 'El programa empieza a las ocho.', en: 'The programme starts at eight.' },
             { de: 'Leo las noticias siempre en línea.', en: 'I always read the news online.' },
-            { de: 'Ella chatea con sus amigos.', en: 'She chats with her friends.' },
-            { de: 'Sigo a muchos usuarios.', en: 'I follow many users.' },
-            { de: 'Él comparte el vídeo con nosotros.', en: 'He shares the video with us.' }
+            { de: 'Ella chatea con sus amigos.', en: 'She chats with her friends.' }
           ]
         },
         {
-          id: 'esu16l3', title: 'Opinión y crítica',
+          id: 'esu16l3', title: 'En línea',
           words: [
+            { de: 'descargar', en: 'to download' },
+            { de: 'compartir', en: 'to share' },
+            { de: 'seguir', en: 'to follow' },
+            { de: 'usuario', art: 'el', en: 'user, account' },
             { de: 'opinión', art: 'la', en: 'opinion' },
-            { de: 'discutir', en: 'to discuss' },
+            { de: 'discutir', en: 'to discuss' }
+          ],
+          sentences: [
+            { de: 'Sigo a muchos usuarios.', en: 'I follow many users.' },
+            { de: 'Él comparte el vídeo con nosotros.', en: 'He shares the video with us.' },
+            { de: 'Discutimos mucho sobre las noticias.', en: 'We discuss the news a lot.' }
+          ]
+        },
+        {
+          id: 'esu16l4', title: 'Opinión y crítica',
+          words: [
             { de: 'afirmar', en: 'to claim, to assert' },
             { de: 'contradecir', en: 'to contradict' },
             { de: 'prueba', art: 'la', en: 'proof, test' },
@@ -1081,13 +1223,12 @@ window.COURSES.es = {
             { de: 'dudar', en: 'to doubt' }
           ],
           sentences: [
-            { de: 'Discutimos mucho sobre las noticias.', en: 'We discuss the news a lot.' },
             { de: 'Estoy de acuerdo contigo.', en: 'I agree with you.' },
             { de: 'La fuente no es fiable.', en: 'The source is not reliable.' },
             { de: '¿Por qué afirmas eso?', en: 'Why do you claim that?' }
           ]
         },
-        { id: 'esu16l4', title: 'Repaso', review: true }
+        { id: 'esu16l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -1105,43 +1246,60 @@ window.COURSES.es = {
             { de: 'suspender', en: 'to fail (an exam)' },
             { de: 'examen', art: 'el', en: 'exam' },
             { de: 'carrera', art: 'la', en: 'degree' },
-            { de: 'campus', art: 'el', en: 'campus' },
-            { de: 'asignatura', art: 'la', en: 'subject' },
-            { de: 'beca', art: 'la', en: 'scholarship' },
-            { de: 'repasar', en: 'to review, to revise' }
+            { de: 'necesario', en: 'necessary' }
           ],
           sentences: [
             { de: 'Espero que apruebes el examen.', en: 'I hope you pass the exam.' },
             { de: 'Ojalá no suspendas matemáticas.', en: 'I hope you don\'t fail math.' },
-            { de: 'Es necesario que pidas la beca a tiempo.', en: 'It\'s necessary that you ask for the scholarship on time.' },
-            { de: 'El profesor quiere que repasemos la asignatura.', en: 'The teacher wants us to review the subject.' }
+            { de: 'Es necesario que pidas la beca a tiempo.', en: 'It\'s necessary that you ask for the scholarship on time.' }
           ]
         },
         {
-          id: 'esu17l2', title: 'Exámenes y resultados',
+          id: 'esu17l2', title: 'La escuela y la universidad II',
           words: [
+            { de: 'campus', art: 'el', en: 'campus' },
+            { de: 'asignatura', art: 'la', en: 'subject' },
+            { de: 'beca', art: 'la', en: 'scholarship' },
+            { de: 'repasar', en: 'to review, to revise' },
             { de: 'resultado', art: 'el', en: 'result' },
+            { de: 'posible', en: 'possible' }
+          ],
+          sentences: [
+            { de: 'El profesor quiere que repasemos la asignatura.', en: 'The teacher wants us to review the subject.' },
+            { de: 'Es posible que el examen sea mañana.', en: 'It\'s possible the exam is tomorrow.' },
+            { de: 'Dudo que el resultado sea bueno.', en: 'I doubt the result will be good.' }
+          ]
+        },
+        {
+          id: 'esu17l3', title: 'Exámenes y resultados',
+          words: [
             { de: 'corregir', en: 'to correct, to mark' },
             { de: 'dificultad', art: 'la', en: 'difficulty' },
             { de: 'complicado', en: 'complicated' },
             { de: 'esfuerzo', art: 'el', en: 'effort' },
-            { de: 'progresar', en: 'to progress, to make headway' },
-            { de: 'concentrarse', en: 'to concentrate' },
-            { de: 'repaso', art: 'el', en: 'review, revision' }
+            { de: 'progresar', en: 'to progress, to make headway' }
           ],
           sentences: [
-            { de: 'Es posible que el examen sea mañana.', en: 'It\'s possible the exam is tomorrow.' },
-            { de: 'Dudo que el resultado sea bueno.', en: 'I doubt the result will be good.' },
-            { de: 'Hay que concentrarse para mejorar el resultado.', en: 'One has to concentrate to improve the result.' },
             { de: 'Tengo que repasar un poco cada día.', en: 'I have to review a little every day.' }
           ]
         },
         {
-          id: 'esu17l3', title: 'Decidir y crecer',
+          id: 'esu17l4', title: 'Exámenes y resultados II',
           words: [
+            { de: 'concentrarse', en: 'to concentrate' },
+            { de: 'repaso', art: 'el', en: 'review, revision' },
             { de: 'decidir', en: 'to decide' },
             { de: 'determinación', art: 'la', en: 'determination' },
-            { de: 'crecer', en: 'to grow' },
+            { de: 'crecer', en: 'to grow' }
+          ],
+          sentences: [
+            { de: 'Creo que eres capaz de lograrlo.', en: 'I believe you are capable of achieving it.' },
+            { de: 'Hay que concentrarse para mejorar el resultado.', en: 'One has to concentrate to improve the result.' }
+          ]
+        },
+        {
+          id: 'esu17l5', title: 'Decidir y crecer',
+          words: [
             { de: 'desarrollo', art: 'el', en: 'development' },
             { de: 'capaz', en: 'capable, able' },
             { de: 'alcanzar', en: 'to reach, to achieve' },
@@ -1149,13 +1307,12 @@ window.COURSES.es = {
             { de: 'objetivo', art: 'el', en: 'goal' }
           ],
           sentences: [
-            { de: 'Quiero que logres tu objetivo.', en: 'I want you to achieve your goal.' },
-            { de: 'Creo que eres capaz de lograrlo.', en: 'I believe you are capable of achieving it.' },
             { de: 'Crecer y aprender lleva tiempo.', en: 'Growing and learning takes time.' },
-            { de: 'La decisión de estudiar Medicina no es fácil.', en: 'The decision to study medicine isn\'t easy.' }
+            { de: 'La decisión de estudiar Medicina no es fácil.', en: 'The decision to study medicine isn\'t easy.' },
+            { de: 'Quiero que logres tu objetivo.', en: 'I want you to achieve your goal.' }
           ]
         },
-        { id: 'esu17l4', title: 'Repaso', review: true }
+        { id: 'esu17l6', title: 'Repaso', review: true }
       ]
     },
     {
@@ -1174,40 +1331,48 @@ window.COURSES.es = {
             { de: 'papel', art: 'el', en: 'role, part' },
             { de: 'dirigir', en: 'to direct' },
             { de: 'estrella', art: 'la', en: 'star' },
-            { de: 'taquilla', art: 'la', en: 'box office' },
-            { de: 'función', art: 'la', en: 'show, screening' }
+            { de: 'recomendar', en: 'to recommend' }
           ],
           sentences: [
             { de: '¿Te gustaría ir al cine conmigo?', en: 'Would you like to go to the cinema with me?' },
             { de: '¿Qué película me recomendarías?', en: 'Which movie would you recommend to me?' },
-            { de: 'Me gustaría actuar en una película.', en: 'I would like to act in a movie.' },
-            { de: '¿Podrías darme dos entradas para la función?', en: 'Could you give me two tickets for the show?' }
+            { de: 'Me gustaría actuar en una película.', en: 'I would like to act in a movie.' }
           ]
         },
         {
-          id: 'esu18l2', title: 'Conciertos y obras',
+          id: 'esu18l2', title: 'Películas y entradas II',
           words: [
+            { de: 'taquilla', art: 'la', en: 'box office' },
+            { de: 'función', art: 'la', en: 'show, screening' },
             { de: 'escenario', art: 'el', en: 'stage' },
             { de: 'representar', en: 'to perform, to stage' },
             { de: 'obra', art: 'la', en: 'play, work' },
-            { de: 'artista', art: 'el', en: 'artist' },
-            { de: 'estrenar', en: 'to premiere, to release' },
-            { de: 'público', art: 'el', en: 'audience, public' },
-            { de: 'exposición', art: 'la', en: 'exhibition' },
-            { de: 'ópera', art: 'la', en: 'opera' }
+            { de: 'artista', art: 'el', en: 'artist' }
           ],
           sentences: [
-            { de: 'Podríamos ir al concierto el sábado.', en: 'We could go to the concert on Saturday.' },
-            { de: '¿Podríamos visitar la exposición mañana?', en: 'Could we visit the exhibition tomorrow?' },
-            { de: '¿Te gustaría una entrada para el estreno?', en: 'Would you like a ticket for the premiere?' },
-            { de: '¿Cómo describirías la obra?', en: 'How would you describe the play?' }
+            { de: '¿Podrías darme dos entradas para la función?', en: 'Could you give me two tickets for the show?' },
+            { de: 'Podríamos ir al concierto el sábado.', en: 'We could go to the concert on Saturday.' }
           ]
         },
         {
-          id: 'esu18l3', title: 'Cultura y géneros',
+          id: 'esu18l3', title: 'Conciertos y obras',
           words: [
+            { de: 'estrenar', en: 'to premiere, to release' },
+            { de: 'público', art: 'el', en: 'audience, public' },
+            { de: 'exposición', art: 'la', en: 'exhibition' },
+            { de: 'ópera', art: 'la', en: 'opera' },
             { de: 'cultura', art: 'la', en: 'culture' },
-            { de: 'cultural', en: 'cultural' },
+            { de: 'cultural', en: 'cultural' }
+          ],
+          sentences: [
+            { de: '¿Te gustaría una entrada para el estreno?', en: 'Would you like a ticket for the premiere?' },
+            { de: '¿Cómo describirías la obra?', en: 'How would you describe the play?' },
+            { de: '¿Podríamos visitar la exposición mañana?', en: 'Could we visit the exhibition tomorrow?' }
+          ]
+        },
+        {
+          id: 'esu18l4', title: 'Cultura y géneros',
+          words: [
             { de: 'tradicional', en: 'traditional' },
             { de: 'moderno', en: 'modern' },
             { de: 'famoso', en: 'famous' },
@@ -1216,13 +1381,13 @@ window.COURSES.es = {
             { de: 'género', art: 'el', en: 'genre' }
           ],
           sentences: [
-            { de: 'La cultura puede ser tradicional y moderna a la vez.', en: 'Culture can be traditional and modern at the same time.' },
             { de: 'Esta novela es famosa en toda Europa.', en: 'This novel is famous throughout Europe.' },
             { de: 'Me gustaría aprender más sobre otras culturas.', en: 'I would like to learn more about other cultures.' },
-            { de: '¿Y si la película fuera aburrida?', en: 'And what if the movie were boring?' }
+            { de: '¿Y si la película fuera aburrida?', en: 'And what if the movie were boring?' },
+            { de: 'La cultura puede ser tradicional y moderna a la vez.', en: 'Culture can be traditional and modern at the same time.' }
           ]
         },
-        { id: 'esu18l4', title: 'Repaso', review: true }
+        { id: 'esu18l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -1241,40 +1406,50 @@ window.COURSES.es = {
             { de: 'red', art: 'la', en: 'network' },
             { de: 'conectado', en: 'connected' },
             { de: 'seguridad', art: 'la', en: 'security' },
-            { de: 'antivirus', art: 'el', en: 'antivirus software' },
-            { de: 'contraseña', art: 'la', en: 'password' }
+            { de: 'conexión', art: 'la', en: 'connection' }
           ],
           sentences: [
             { de: 'Los dispositivos serán cada vez más pequeños.', en: 'Devices will be smaller and smaller.' },
             { de: 'En 2030 habrá conexiones mucho más rápidas.', en: 'In 2030 there will be much faster connections.' },
-            { de: 'Nadie podrá entrar sin la contraseña.', en: 'No one will be able to enter without the password.' },
-            { de: 'La invención del chip lo cambiará todo.', en: 'The invention of the chip will change everything.' }
+            { de: 'Nadie podrá entrar sin la contraseña.', en: 'No one will be able to enter without the password.' }
           ]
         },
         {
-          id: 'esu19l2', title: 'En casa y datos',
+          id: 'esu19l2', title: 'Internet y dispositivos II',
           words: [
+            { de: 'antivirus', art: 'el', en: 'antivirus software' },
+            { de: 'contraseña', art: 'la', en: 'password' },
             { de: 'cargar', en: 'to load, to upload' },
             { de: 'copiar', en: 'to copy' },
             { de: 'archivo', art: 'el', en: 'file' },
-            { de: 'actualizar', en: 'to update' },
-            { de: 'sensor', art: 'el', en: 'sensor' },
-            { de: 'automatizar', en: 'to automate' },
-            { de: 'dato', art: 'el', en: 'piece of data' },
-            { de: 'apagar', en: 'to turn off' }
+            { de: 'actualizar', en: 'to update' }
           ],
           sentences: [
+            { de: 'La invención del chip lo cambiará todo.', en: 'The invention of the chip will change everything.' },
             { de: 'Los archivos se guardarán en la nube.', en: 'The files will be saved in the cloud.' },
-            { de: '¿Actualizarás el software hoy?', en: 'Will you update the software today?' },
-            { de: 'Los sensores medirán la temperatura automáticamente.', en: 'The sensors will measure the temperature automatically.' },
-            { de: 'Descargaré los archivos antes de apagar el dispositivo.', en: 'I\'ll download the files before turning off the device.' }
+            { de: '¿Actualizarás el software hoy?', en: 'Will you update the software today?' }
           ]
         },
         {
-          id: 'esu19l3', title: 'Robots y predicciones',
+          id: 'esu19l3', title: 'En casa y datos',
           words: [
+            { de: 'sensor', art: 'el', en: 'sensor' },
+            { de: 'automatizar', en: 'to automate' },
+            { de: 'dato', art: 'el', en: 'piece of data' },
+            { de: 'apagar', en: 'to turn off' },
             { de: 'robot', art: 'el', en: 'robot' },
             { de: 'inteligente', en: 'intelligent' },
+            { de: 'automáticamente', en: 'automatically' }
+          ],
+          sentences: [
+            { de: 'Los sensores medirán la temperatura automáticamente.', en: 'The sensors will measure the temperature automatically.' },
+            { de: 'Descargaré los archivos antes de apagar el dispositivo.', en: 'I\'ll download the files before turning off the device.' },
+            { de: 'Los robots harán muchos trabajos del hogar.', en: 'Robots will do many household jobs.' }
+          ]
+        },
+        {
+          id: 'esu19l4', title: 'Robots y predicciones',
+          words: [
             { de: 'artificial', en: 'artificial' },
             { de: 'predecir', en: 'to predict' },
             { de: 'consecuencia', art: 'la', en: 'consequence' },
@@ -1283,13 +1458,12 @@ window.COURSES.es = {
             { de: 'predicción', art: 'la', en: 'prediction' }
           ],
           sentences: [
-            { de: 'Los robots harán muchos trabajos del hogar.', en: 'Robots will do many household jobs.' },
             { de: '¿Podremos predecir el futuro?', en: 'Will we be able to predict the future?' },
             { de: 'Cada invención tendrá también sus consecuencias.', en: 'Every invention will also have its consequences.' },
             { de: 'La inteligencia artificial traerá muchos retos.', en: 'AI will bring many challenges.' }
           ]
         },
-        { id: 'esu19l4', title: 'Repaso', review: true }
+        { id: 'esu19l5', title: 'Repaso', review: true }
       ]
     },
     {
@@ -1307,57 +1481,68 @@ window.COURSES.es = {
             { de: 'leal', en: 'loyal' },
             { de: 'alegrarse', en: 'to be glad' },
             { de: 'extrañar', en: 'to miss (someone)' },
-            { de: 'quedar', en: 'to meet up, to arrange to meet' },
-            { de: 'confiar', en: 'to trust' },
-            { de: 'apoyar', en: 'to support' }
+            { de: 'quedar', en: 'to meet up, to arrange to meet' }
           ],
           sentences: [
             { de: 'Mañana voy a quedar con mis amigos.', en: 'Tomorrow I\'m going to meet up with my friends.' },
             { de: '¿Qué estás haciendo este fin de semana?', en: 'What are you doing this weekend?' },
-            { de: 'Acabo de recibir un mensaje de mi mejor amigo.', en: 'I just received a message from my best friend.' },
-            { de: 'Los amigos verdaderos comparten y se apoyan.', en: 'True friends share and support each other.' }
+            { de: 'Acabo de recibir un mensaje de mi mejor amigo.', en: 'I just received a message from my best friend.' }
           ]
         },
         {
-          id: 'esu20l2', title: 'Intereses y actividades',
+          id: 'esu20l2', title: 'Amigos y planes II',
           words: [
+            { de: 'confiar', en: 'to trust' },
+            { de: 'apoyar', en: 'to support' },
             { de: 'interesarse por', en: 'to be interested in' },
             { de: 'pasatiempo', art: 'el', en: 'hobby' },
             { de: 'participar', en: 'to participate' },
             { de: 'organizar', en: 'to organize' },
-            { de: 'club', art: 'el', en: 'club' },
-            { de: 'grupo', art: 'el', en: 'group' },
-            { de: 'entretenido', en: 'entertaining' },
-            { de: 'actividad', art: 'la', en: 'activity' }
+            { de: 'verdadero', en: 'true; real' }
           ],
           sentences: [
-            { de: 'Él se interesa por organizar eventos.', en: 'He is interested in organizing events.' },
-            { de: 'El club está organizando una actividad entretenida.', en: 'The club is organizing an entertaining activity.' },
-            { de: 'Vamos a participar en el grupo de teatro.', en: 'We\'re going to participate in the theater group.' },
-            { de: 'Escuchar música es mi pasatiempo favorito.', en: 'Listening to music is my favorite hobby.' }
+            { de: 'Los amigos verdaderos comparten y se apoyan.', en: 'True friends share and support each other.' },
+            { de: 'Él se interesa por organizar eventos.', en: 'He is interested in organizing events.' }
           ]
         },
         {
-          id: 'esu20l3', title: 'Descanso y equilibrio',
+          id: 'esu20l3', title: 'Intereses y actividades',
           words: [
+            { de: 'club', art: 'el', en: 'club' },
+            { de: 'grupo', art: 'el', en: 'group' },
+            { de: 'entretenido', en: 'entertaining' },
+            { de: 'actividad', art: 'la', en: 'activity' },
             { de: 'ocio', art: 'el', en: 'leisure time' },
             { de: 'relajarse', en: 'to relax' },
+            { de: 'escuchar', en: 'to listen (to)' }
+          ],
+          sentences: [
+            { de: 'Vamos a participar en el grupo de teatro.', en: 'We\'re going to participate in the theater group.' },
+            { de: 'Escuchar música es mi pasatiempo favorito.', en: 'Listening to music is my favorite hobby.' },
+            { de: 'El domingo voy a pasear por el campo.', en: 'On Sunday I\'m going to walk in the countryside.' },
+            { de: 'El club está organizando una actividad entretenida.', en: 'The club is organizing an entertaining activity.' }
+          ]
+        },
+        {
+          id: 'esu20l4', title: 'Descanso y equilibrio',
+          words: [
             { de: 'caminata', art: 'la', en: 'walk, hike' },
             { de: 'descanso', art: 'el', en: 'rest' },
             { de: 'equilibrio', art: 'el', en: 'balance' },
             { de: 'humor', art: 'el', en: 'mood, humor' },
             { de: 'aprovechar', en: 'to make the most of' },
-            { de: 'agradable', en: 'pleasant, nice' }
+            { de: 'agradable', en: 'pleasant, nice' },
+            { de: 'momento', art: 'el', en: 'moment' }
           ],
           sentences: [
-            { de: 'El domingo voy a pasear por el campo.', en: 'On Sunday I\'m going to walk in the countryside.' },
             { de: 'Trato de relajarme todos los días.', en: 'I try to relax every day.' },
-            { de: 'Tengo que desconectar del trabajo para descansar.', en: 'I have to disconnect from work in order to rest.' },
+            { de: 'Tengo que descansar del trabajo.', en: 'I have to rest from work.' },
             { de: '¡Aprovecha cada momento!', en: 'Make the most of every moment!' }
           ]
         },
-        { id: 'esu20l4', title: 'Repaso', review: true }
+        { id: 'esu20l5', title: 'Repaso', review: true }
       ]
     }
+
   ]
 };

@@ -218,7 +218,8 @@
       'doy da damos dan ' +
       'sea sean fuera fuese tuviera tuviese pudiera podria couldrias ' +
       'ser estar haber ' +
-      'ya demasiado ir domingo fuimos a menudo'
+      'ya demasiado ir domingo fuimos a menudo ' +
+      'conmigo ojala estuviste encima ' // 2026-12: preterite form, interjection, position adverb (glue is normDe-folded: no accents!)
     ).split(/\s+/))
   };
   // Curated German irregular participles the generic ge-…-(e)t/en rule misses.
@@ -512,7 +513,7 @@
       const due = new Set(ST.dueWords());
       const dueInUnit = unitWords.filter(w => due.has(srsKey(w.de)));
       const rest = unitWords.filter(w => !due.has(srsKey(w.de)));
-      words = utils.shuffle(dueInUnit.concat(utils.shuffle(rest))).slice(0, 12);
+      words = utils.shuffle(dueInUnit.concat(utils.shuffle(rest))).slice(0, 9); // shorter sessions (2026-12)
       sentences = [];
       for (const l of unit.lessons) if (l.sentences) sentences.push(...l.sentences);
       sentences = utils.shuffle(sentences).slice(0, 2);
@@ -544,18 +545,20 @@
       const it = drillFor(w, i);
       if (it) seq.push(it);
       const g = itemGender(w);
-      if (g && i % 2 === 0) seq.push(g);
+      if (g && i % 3 === 0) seq.push(g); // every 3rd word (was every 2nd — shorter sessions, 2026-12)
       const batch = lesson.review ? 3 : 2;
       if (sentsLeft.length && (i + 1) % batch === 0) addSentenceExercises(seq, sentsLeft.shift(), pool, vocab);
     });
     // any leftover sentence (odd tail) goes at the end
     while (sentsLeft.length) addSentenceExercises(seq, sentsLeft.shift(), pool, vocab);
 
-    // New Duolingo-style exercises (2026-12): a cloze + a sentence-listening
-    // MC drawn from this lesson's sentences, plus a five-card Flashcards stack
-    // (Duolingo's Nov-2025 active-recall format) later in the session.
-    // Both prefer sentences NOT already exercised above, so one sentence no
-    // longer dominates the lesson in four different forms (2026-12).
+    // New Duolingo-style exercises (2026-12): a cloze drawn from this lesson's
+    // sentences plus a five-card Flashcards stack (Duolingo's Nov-2025
+    // active-recall format) later in the session. Shorter sessions (2026-12):
+    // the separate sentence-listening MC was dropped — word banks and
+    // speak-sentence already exercise each sentence by ear.
+    // Cloze prefers sentences NOT already exercised above, so one sentence no
+    // longer dominates the lesson in three different forms.
     if (sentences.length) {
       const unitSents = [];
       for (const l of unit.lessons) if (l.sentences) unitSents.push(...l.sentences);
@@ -582,18 +585,6 @@
         }
       }
       if (cz) seq.push(cz);
-      // Listening MC: also prefer a sentence not used yet (and not the cloze
-      // one); fall back to a random lesson sentence if nothing qualifies.
-      const czKey = cz ? cz.sentKey : null;
-      let ls = null;
-      for (const s of utils.shuffle(fresh.filter(s => utils.normDe(s.de) !== czKey))) {
-        ls = itemListenSent(s, unitSents);
-        if (ls) break;
-      }
-      if (!ls && sentences.length) {
-        ls = itemListenSent(sentences[(Math.random() * sentences.length) | 0], unitSents);
-      }
-      if (ls) seq.push(ls);
     }
     const fl = itemFlash(words);
     if (fl) seq.splice(Math.min(seq.length, Math.max(3, Math.floor(seq.length * 0.72))), 0, fl);
