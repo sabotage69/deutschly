@@ -18,26 +18,46 @@
 
     // Lazily create/resume the AudioContext. Must be called from (or near)
     // a user gesture on iOS/Telegram webviews — grading taps qualify.
+    // iOS can park the context in 'interrupted' after mic capture / TTS and
+    // resume() may never bring it back; a freshly built context is the only
+    // reliable recovery, so ensure() rebuilds in that state (2026-12 user
+    // report: completion sounds missing / level dropping after speaking).
     ensure() {
       if (!this.enabled()) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      if (!this.ctx) {
-        try {
-          this.ctx = new AC();
-          this.master = this.ctx.createGain();
-          this.master.gain.value = 0.5;
-          // Gentle lowpass so nothing gets shrill — keeps it "cute".
-          const lp = this.ctx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.value = 5200;
-          this.master.connect(lp);
-          lp.connect(this.ctx.destination);
-        } catch (e) { return null; }
+      if (!this.ctx) this._build(AC);
+      else if (this.ctx.state === 'interrupted') this._rebuild(AC);
+      if (this.ctx && this.ctx.state !== 'running') {
+        try { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ }
       }
-      if (this.ctx.state !== 'running') { try { this.ctx.resume(); } catch (e) { /* ignore */ } }
       return this.ctx;
     },
+
+    _build(AC) {
+      try {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.5;
+        // Gentle lowpass so nothing gets shrill — keeps it "cute".
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 5200;
+        this.master.connect(lp);
+        lp.connect(this.ctx.destination);
+      } catch (e) { this.ctx = null; this.master = null; }
+    },
+
+    _rebuild(AC) {
+      try { if (this.ctx && this.ctx.close) this.ctx.close(); } catch (e) { /* ignore */ }
+      this.ctx = null; this.master = null;
+      this._build(AC);
+    },
+
+    // Called after the iOS audio session is restored from play-and-record
+    // (mic capture over): nudge WebAudio back to full health so the NEXT
+    // feedback sound is not lost or quiet.
+    recover() { this.ensure(); },
 
     // One enveloped oscillator note. opts: {f, t(start offset s), d(dur s),
     // type, g(gain), glide(target freq), vib(vibrato depth Hz)}
@@ -100,6 +120,25 @@
       this.tone({ f: 392.0, t: 0.00, d: 0.18, type: 'sine', g: 0.20 });              // G4
       this.tone({ f: 311.1, t: 0.16, d: 0.28, type: 'sine', g: 0.17 });              // Eb4
       this.tone({ f: 233.1, t: 0.34, d: 0.34, type: 'sine', g: 0.11, glide: 208 });  // Bb3 droop
+    },
+
+    // Satisfying bright "pop-chime!" for locking a CORRECT pair in Matching
+    // (user 2026-12: match sounds were barely audible — deliberately loud,
+    // well above the tap tick, still under the lowpass so it never shrills).
+    _pair() {
+      this.tone({ f: 659.3, t: 0.00, d: 0.09, type: 'triangle', g: 0.38 });   // E5 pop
+      this.tone({ f: 987.8, t: 0.05, d: 0.13, type: 'triangle', g: 0.34 });   // B5
+      this.tone({ f: 1318.5, t: 0.11, d: 0.18, type: 'sine', g: 0.20 });      // E6 chime
+      this.tone({ f: 1975.5, t: 0.15, d: 0.16, type: 'sine', g: 0.08 });      // B6 shimmer
+    },
+
+    // Soft surprised "oh?!" for a WRONG pair in Matching — a gentle two-step
+    // rise-fall, quiet enough to stay friendly but distinct from the tap tick
+    // and from the full 'wrong' answer sound (user 2026-12).
+    _oops() {
+      this.tone({ f: 493.9, t: 0.00, d: 0.11, type: 'sine', g: 0.13, glide: 587.3 }); // hmm, up (B4→D5)
+      this.tone({ f: 587.3, t: 0.10, d: 0.09, type: 'sine', g: 0.12 });               // held "oh?"
+      this.tone({ f: 440.0, t: 0.19, d: 0.20, type: 'sine', g: 0.10, glide: 392.0 }); // soft fall (A4→G4)
     },
 
     // Playful "hm? boing!" wobble followed by an encouraging up-blip —

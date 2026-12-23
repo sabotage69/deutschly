@@ -26,6 +26,11 @@
       try {
         if (this.pinned) { navigator.audioSession.type = 'playback'; this.pinned = false; }
       } catch (e) { /* ignore */ }
+      // The session flip can leave the WebAudio context ducked or 'interrupted'
+      // (iOS) — nudge SFX back to health HERE, before any feedback sound is
+      // scheduled, or the completion ding plays quiet/never (user report
+      // 2026-12: "I don't hear sounds for completing tasks after using the mic").
+      try { if (window.SFX && SFX.recover) SFX.recover(); } catch (e) { /* ignore */ }
     }
   };
   // The SpeechRecognition currently capturing (if any). Item transitions and
@@ -787,7 +792,7 @@
       this.render();
     },
 
-    abort() { releaseMic(); this.current = null; this.stopSpeaking(); },
+    abort() { releaseMic(); const rt = this.current; if (rt) { if (rt.autoNext) clearTimeout(rt.autoNext); if (rt.flashCleanup) rt.flashCleanup(); } this.current = null; this.stopSpeaking(); },
     stopSpeaking() { TTS.stop(); },
 
     progress() {
@@ -798,6 +803,10 @@
 
     render() {
       const rt = this.current;
+      // Leaving the previous item: cancel any pending auto-continue and tear
+      // down the flashcard keyboard-stable layout if it was active.
+      if (rt.autoNext) { clearTimeout(rt.autoNext); rt.autoNext = null; }
+      if (rt.flashCleanup) { rt.flashCleanup(); rt.flashCleanup = null; }
       releaseMic(); // any capture left over from the previous item is released
       const s = rt.session;
       const item = s.items[rt.idx];
@@ -922,10 +931,21 @@
       fb.innerHTML = html;
       const btn = $('.fb-continue', fb);
       btn.onclick = () => {
+        if (rt.autoNext) { clearTimeout(rt.autoNext); rt.autoNext = null; }
         fb.className = 'fb';
         if (rt.stopAfterFeedback) { rt.stopAfterFeedback = false; this.finish(); }
         else rt.next();
       };
+      // Auto-advance 1 s after a CORRECT answer so clean runs keep their
+      // tempo without a tap per question (user request 2026-12). Wrong
+      // answers always wait for the learner (they need to read the fix);
+      // tapping Continue manually cancels the timer.
+      if (ok) {
+        rt.autoNext = setTimeout(() => {
+          rt.autoNext = null;
+          if (fb.classList.contains('show') && this.current === rt && !rt.finished) btn.click();
+        }, 1000);
+      }
       const fbSpeak = item.feedbackSpeak || item.answer;
       if (!ok && fbSpeak) setTimeout(() => TTS.speak(String(fbSpeak)), 350);
     },
@@ -934,6 +954,8 @@
       const rt = this.current;
       if (!rt || rt.finished) return;
       rt.finished = true;
+      if (rt.autoNext) { clearTimeout(rt.autoNext); rt.autoNext = null; }
+      if (rt.flashCleanup) { rt.flashCleanup(); rt.flashCleanup = null; }
       const gradedTotal = rt.answered;
       const summary = {
         mode: rt.session.mode, kind: rt.session.kind, lessonId: rt.session.lessonId,
@@ -1236,6 +1258,13 @@
         stopFn = null;
         stopWatchdog();
         try { if (rec) rec.stop(); } catch (e) { /* release the mic */ }
+        // Restore the iOS audio session BEFORE grading: finals can grade
+        // synchronously from onresult/watchdog while onend (which restores
+        // the session) has not fired yet — the 'correct' ding / feedback clip
+        // would then play at call-level volume or be swallowed entirely
+        // (user report 2026-12: sounds missing after mic exercises). exit()
+        // is idempotent, so onend's later call is a harmless no-op.
+        AudioSession.exit();
         body.dataset.locked = '1';
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
@@ -1300,6 +1329,7 @@
         // misheard? give the mic another go (up to MAX_HINT_TRIES), then fail
         if (tries < MAX_HINT_TRIES) {
           tries++;
+          AudioSession.exit(); // capture is over — restore level BEFORE the 'near' cue
           SFX.play('near');
           statusEl.textContent = t('micNoCatch');
           const nm = utils.wordNear(variants[0].split(/\s+/), target.split(' '));
@@ -1464,6 +1494,27 @@
     renderFlash(body, item, next) {
       const self = this;
       const rt = this.current;
+      // Keyboard-stable screen (user complaint 2026-12: "opening the keyboard
+      // moves the screen, twice"). The flash item renders into a FIXED,
+      // non-scrolling flex column (.play.flash-mode): the input row is pinned
+      // to the bottom of the visible area, so focusing it / opening the
+      // keyboard can never scroll-jump the page. On webviews that OVERLAY the
+      // keyboard instead of resizing (iOS), visualViewport reports the real
+      // visible height — keep the box glued to it while the item is alive.
+      self.container.classList.add('flash-mode');
+      const aliveFlash = () => self.current === rt && rt.session.items[rt.idx] === item;
+      const vv = window.visualViewport;
+      const fitBox = () => {
+        if (!aliveFlash()) return; // flashCleanup removes the listeners
+        if (vv && vv.height) self.container.style.height = vv.height + 'px';
+      };
+      rt.flashCleanup = () => {
+        if (vv) { vv.removeEventListener('resize', fitBox); vv.removeEventListener('scroll', fitBox); }
+        self.container.classList.remove('flash-mode');
+        self.container.style.height = '';
+      };
+      if (vv) { vv.addEventListener('resize', fitBox); vv.addEventListener('scroll', fitBox); }
+      fitBox();
       const stack = item.words.map(w => ({ w: w, tries: 0 }));
       const total = stack.length;
       let cleared = 0, locked = false, rec = null, flashWd = null;
@@ -1664,12 +1715,16 @@
           '<div class="flash-front" id="flashFront"><div class="flash-en">' + esc(w.en) + '</div></div>' +
           '<div class="flash-back" id="flashBack" hidden></div>' +
           '</div>' +
+          // Pinned bottom cluster (keyboard-stable layout): card on top,
+          // mic/status/input always anchored to the bottom of the visible
+          // area — opening the keyboard never moves them or the page.
+          '<div class="flash-bottom">' +
           (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button></div>' : '') +
           '<div class="mic-status" id="flashStatus">' + esc(SR ? t('flashSay') : t('flashTypeOnly')) + '</div>' +
           '<div class="flash-type-row">' +
           '<input class="ainput" id="flashInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite', { lang: langName() })) + '">' +
           '<button class="btn btn-green btn-small" id="flashCheck">' + esc(t('btnCheck')) + '</button>' +
-          '</div>';
+          '</div></div>';
         drawProg();
         const input = $('#flashInput', body);
         if (input) input.focus({ preventScroll: true });
@@ -1738,6 +1793,9 @@
               selDe.classList.remove('sel');
               selDe.classList.add('done'); cell.classList.add('done');
               selDe = null; matched++;
+              // Loud, satisfying "pop-chime" the moment a pair locks in
+              // (user 2026-12: match sounds were barely audible).
+              SFX.play('pair');
               if (matched === item.pairs.length) {
                 if (!wrongOnce) { /* clean match: count as correct, no penalty */ }
                 setTimeout(() => { self.grade(true, null); }, 350);
@@ -1750,7 +1808,9 @@
               selDe = null;
               self.mistakes++;
               if (self.current && self.current.handlers.onMatchWrong) self.current.handlers.onMatchWrong();
-              SFX.play('near');
+              // Soft surprised "oh?!" — gentle, distinct from the full wrong
+              // answer sound (user 2026-12).
+              SFX.play('oops');
               haptic(false);
             }
           }
@@ -1771,6 +1831,9 @@
       const retryBox = $('#retry', body);
       const chosen = [];
       let tries = 0;
+      // Set once `check` exists: fires the auto-accept below whenever the
+      // placed arrangement changes (tile tap or drag-reorder).
+      let autoHook = null;
 
       // Placed tiles: TAP removes them, DRAG repositions them inside the
       // answer row (so a wrong order can be fixed without rebuilding the
@@ -1835,6 +1898,7 @@
           // keep `chosen` in sync with the (possibly reordered) DOM
           chosen.length = 0;
           Array.from(bang.children).forEach(x => chosen.push(x));
+          if (autoHook) autoHook(); // drag may have completed the sentence
         };
         t.addEventListener('pointerup', up);
         t.addEventListener('pointercancel', up);
@@ -1853,6 +1917,7 @@
           wirePlaced(t, tile);
           bang.appendChild(t);
           chosen.push(t);
+          if (autoHook) autoHook(); // first-try correct spelling accepts instantly
         };
       });
 
@@ -1934,6 +1999,15 @@
         setTimeout(() => self.grade(false, null), 250);
       };
       $('#check', body).onclick = check;
+      // Auto-accept (user request 2026-12): when the placed tiles spell the
+      // sentence EXACTLY, grade immediately — no Check press needed. Covers
+      // the first-try case and drag-to-fix alike; check() still applies its
+      // usual retryFixed note when a hint came before.
+      autoHook = () => {
+        if (body.dataset.locked || !chosen.length) return;
+        const val = chosen.map(x => x.textContent).join(' ');
+        if (val && utils.normEq(val, item.answer)) check();
+      };
       // Escape hatch (user request 2026-12): never get stuck waiting for the
       // "right" words. Shows the correct sentence in the answer row, then
       // grades as a miss so the feedback panel teaches it and Continue moves on.

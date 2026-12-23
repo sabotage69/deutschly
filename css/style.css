@@ -700,3 +700,46 @@ body {
 .badge b { font-size: 13px; }
 .badge .badge-d { color: var(--sub); font-size: 11px; font-weight: 600; line-height: 1.35; }
 .badge.locked { opacity: .45; filter: grayscale(1); }
+
+/* ---------- Collapsible completed units (2026-12) ---------- */
+/* Finished units render as one compact card (header only) so the learning
+   path scrolls fast; tapping the header expands the lesson list again. */
+.unit.collapsed { margin: 14px 0 6px; }
+.unit.collapsed .nodes { display: none; }
+.unit[data-collapsible] .unit-head { cursor: pointer; }
+.unit-chev { font-size: 13px; font-weight: 800; opacity: .95; margin-left: 2px; }
+
+/* ---------- Flashcards: keyboard-stable screen (2026-12 user complaint) ---- */
+/* "Opening the keyboard moves the screen, twice." While a flash item is on
+   screen, .play becomes a FIXED, non-scrolling flex column (class applied by
+   renderFlash, torn down by EX.render): the mic/status/input cluster pins to
+   the bottom of the visible area, so focusing the input and the keyboard
+   opening can never scroll-jump the page. The box is glued to visualViewport
+   for webviews that overlay the keyboard instead of resizing (iOS). */
+.play.flash-mode {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.play.flash-mode .play-head { padding: 8px 12px; }
+.play.flash-mode .play-body {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  overflow-y: auto; /* only ever scrolls if the visible area is truly too short */
+  padding: 4px 20px 16px;
+}
+.play.flash-mode .q { font-size: 19px; margin: 6px 0 2px; }
+.play.flash-mode .q-sub { font-size: 13px; margin-bottom: 4px; }
+.play.flash-mode #flashZone {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  margin-top: 6px;
+}
+.play.flash-mode .flash-card { min-height: 104px; padding: 14px 14px 12px; }
+.play.flash-mode .flash-en { font-size: 25px; }
+.play.flash-mode .flash-bottom { margin-top: auto; padding-top: 6px; }
+.play.flash-mode .mic-btn { width: 58px; height: 58px; font-size: 24px; }
+.play.flash-mode #flashStatus { min-height: 20px; margin-top: 6px; font-size: 14px; }
+.play.flash-mode .flash-type-row { margin-top: 8px; }
+.play.flash-mode .flash-progress { margin-top: 8px; }

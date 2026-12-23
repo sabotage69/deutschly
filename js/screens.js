@@ -58,6 +58,9 @@
       const st = ST.state;
       const open = ST.firstOpenLesson();
       const pct = st.goal ? Math.min(100, Math.round(100 * ST.xpToday() / st.goal)) : 0;
+      // Units the learner manually expanded (persist across re-renders in
+      // this session so a tap-to-expand survives tab switches).
+      this._expandedUnits = this._expandedUnits || new Set();
 
       let unitsHtml = '';
       let lastLevel = null;
@@ -95,11 +98,18 @@
         const storyBtn = u.story
           ? '<button class="story-btn' + (sRead ? ' read' : '') + '" data-story="' + esc(u.id) + '" title="' + esc(t('storyTitle')) + '">📚' + (sRead ? '✓' : '') + '</button>'
           : '';
+        // Completed units COLLAPSE into a compact card (user request
+        // 2026-12: "collapse the completed units into smaller cards for
+        // faster scrolling") — the lesson list is tap-to-expand. Partially
+        // done units always stay open (their remaining nodes are the point).
+        const unitDone = u.lessons.length > 0 && doneCount === u.lessons.length;
+        const collapsed = unitDone && !this._expandedUnits.has(u.id);
+        const chev = unitDone ? '<span class="unit-chev">' + (collapsed ? '▸' : '▾') + '</span>' : '';
         unitsHtml +=
-          '<section class="unit" style="--uc:' + u.color + '">' +
+          '<section class="unit' + (collapsed ? ' collapsed' : '') + '" style="--uc:' + u.color + '"' + (unitDone ? ' data-collapsible="1"' : '') + '>' +
           '<header class="unit-head" data-unit="' + esc(u.id) + '"><div><h2>' + u.emoji + ' ' + esc(u.title) + '</h2><p>' + esc(u.subtitle) + '</p></div>' +
           '<div class="unit-head-right">' + storyBtn +
-          '<div class="unit-prog">' + doneCount + '/' + u.lessons.length + '</div></div>' +
+          '<div class="unit-prog">' + doneCount + '/' + u.lessons.length + '</div>' + chev + '</div>' +
           '<div class="hold-bar"></div></header>' +
           '<div class="nodes">' + nodes + '</div></section>';
       }
@@ -169,6 +179,7 @@
           timer = setTimeout(() => {
             timer = null;
             head.classList.remove('holding');
+            head._solvedByHold = true; // suppress the tap-toggle click after a solved hold
             this.solveUnit(head.dataset.unit);
           }, 5000);
         });
@@ -178,6 +189,23 @@
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => head.addEventListener(ev, cancelHold));
         head.addEventListener('contextmenu', e => {
           if (head.classList.contains('holding')) { e.preventDefault(); cancelHold(); }
+        });
+      });
+      // Completed units collapse into compact cards (user request 2026-12):
+      // tapping the header expands/collapses the lesson list. The hold-to-solve
+      // gesture and the 📚 story button keep their own behavior (buttons are
+      // excluded here; a header that just solved-by-hold skips its toggle).
+      $all('.unit[data-collapsible="1"] .unit-head').forEach(head => {
+        head.addEventListener('click', e => {
+          if (e.target.closest('button')) return;
+          if (head._solvedByHold) { head._solvedByHold = false; return; }
+          const sec = head.closest('.unit');
+          const nowCollapsed = !sec.classList.contains('collapsed');
+          sec.classList.toggle('collapsed', nowCollapsed);
+          if (nowCollapsed) this._expandedUnits.delete(head.dataset.unit);
+          else this._expandedUnits.add(head.dataset.unit);
+          const chev = $('.unit-chev', head);
+          if (chev) chev.textContent = nowCollapsed ? '▸' : '▾';
         });
       });
       $all('.node').forEach(n => {
