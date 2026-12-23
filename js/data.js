@@ -190,9 +190,14 @@ window.COURSES.de = {
             { de: 'essen', en: 'to eat' }
           ],
           sentences: [
-            { de: 'Ich esse gern Brot.', en: 'I like eating bread.' },
-            { de: 'Ich möchte eine Pizza, bitte.', en: 'I would like a pizza, please.' },
-            { de: 'Ich trinke Kaffee mit Milch.', en: 'I drink coffee with milk.' }
+            // clozeAlts (2026-12 user request: "if multiple options are possible,
+            // both should be accepted"): other target words that ALSO complete the
+            // sentence in the "choose the missing word" exercise. Keys = the
+            // blanked word, values ASCII-folded (normDe folds umlauts/accents at
+            // build time). Only matters when the alt is among the offered options.
+            { de: 'Ich esse gern Brot.', en: 'I like eating bread.', clozeAlts: { brot: ['kaese', 'muesli', 'apfel', 'banane', 'butter', 'ei', 'fleisch', 'obst', 'gemuese'] } },
+            { de: 'Ich möchte eine Pizza, bitte.', en: 'I would like a pizza, please.', clozeAlts: { pizza: ['banane'] } },
+            { de: 'Ich trinke Kaffee mit Milch.', en: 'I drink coffee with milk.', clozeAlts: { kaffee: ['tee'] } }
           ]
         },
         {
@@ -219,7 +224,7 @@ window.COURSES.de = {
             { de: 'Obst', art: 'das', en: 'fruit' }
           ],
           sentences: [
-            { de: 'Das Wasser, bitte.', en: 'The water, please.' },
+            { de: 'Das Wasser, bitte.', en: 'The water, please.', clozeAlts: { wasser: ['bier', 'brot', 'ei', 'muesli', 'obst', 'gemuese'] } },
             { de: 'Ich kaufe Obst und Gemüse.', en: 'I buy fruit and vegetables.' }
           ]
         },
@@ -233,8 +238,8 @@ window.COURSES.de = {
             { de: 'Käse', art: 'der', en: 'cheese' }
           ],
           sentences: [
-            { de: 'Der Apfel ist sehr gut.', en: 'The apple is very good.' },
-            { de: 'Wir kaufen Käse und Brot.', en: 'We buy cheese and bread.' },
+            { de: 'Der Apfel ist sehr gut.', en: 'The apple is very good.', clozeAlts: { apfel: ['kaese', 'tee', 'kaffee', 'wein', 'saft'] } },
+            { de: 'Wir kaufen Käse und Brot.', en: 'We buy cheese and bread.', clozeAlts: { kaese: ['obst', 'gemuese', 'fleisch', 'apfel', 'banane'], brot: ['obst', 'gemuese', 'fleisch', 'apfel', 'banane'] } },
             { de: 'Das Brot ist frisch.', en: 'The bread is fresh.' }
           ]
         },

@@ -61,11 +61,49 @@
       // Units the learner manually expanded (persist across re-renders in
       // this session so a tap-to-expand survives tab switches).
       this._expandedUnits = this._expandedUnits || new Set();
+      // Levels the learner manually expanded — same persistence story (they
+      // became collapsible 2026-12: "allow to collapse completed levels the
+      // same way units can be collapsed").
+      this._expandedLevels = this._expandedLevels || new Set();
+
+      // Per-level completion tallies: a level is collapsible only when EVERY
+      // unit of it is fully done (mirrors the unit rule — partial progress
+      // must stay visible).
+      const lvlStats = {};
+      for (const u of DATA.units) {
+        if (!u.level) continue;
+        const ls = lvlStats[u.level] = lvlStats[u.level] || { units: 0, done: 0 };
+        ls.units++;
+        const dc = u.lessons.filter(l => ST.isDone(l.id)).length;
+        if (u.lessons.length > 0 && dc === u.lessons.length) ls.done++;
+      }
 
       let unitsHtml = '';
       let lastLevel = null;
+      let gHtml = '';    // unit cards buffered for the level group being built
+      let gBanner = '';  // banner (name + desc) of that group
+      // Close the open level group: completed levels render as a collapsible
+      // section (banner header + chevron + progress chip), others stay plain.
+      const flushGroup = () => {
+        if (lastLevel == null) return;
+        const ls = lvlStats[lastLevel];
+        const allDone = !!(ls && ls.units > 0 && ls.done === ls.units);
+        const collapsed = allDone && !this._expandedLevels.has(lastLevel);
+        let bannerHtml;
+        if (allDone) {
+          const chev = '<span class="unit-chev">' + (collapsed ? '▸' : '▾') + '</span>';
+          bannerHtml = '<div class="level-banner level-head" data-lvl="' + esc(lastLevel) + '">' + gBanner +
+            '<div class="lb-meta"><span class="unit-prog">' + ls.done + '/' + ls.units + ' units ✓</span>' + chev + '</div></div>';
+        } else {
+          bannerHtml = '<div class="level-banner">' + gBanner + '</div>';
+        }
+        unitsHtml += '<section class="level-group' + (collapsed ? ' collapsed' : '') + '" data-level="' + esc(lastLevel) + '"' +
+          (allDone ? ' data-collapsible="1"' : '') + '>' + bannerHtml + gHtml + '</section>';
+        gHtml = ''; gBanner = ''; lastLevel = null;
+      };
       for (const u of DATA.units) {
         if (u.level && u.level !== lastLevel) {
+          flushGroup();
           lastLevel = u.level;
           const lvl = u.level === 'B2'
             ? { name: t('lvlB2Name'), desc: t('lvlB2Desc') }
@@ -74,9 +112,9 @@
               : u.level === 'A2'
                 ? { name: t('lvlA2Name'), desc: t('lvlA2Desc') }
                 : { name: t('lvlA1Name'), desc: t('lvlA1Desc') };
-          unitsHtml +=
-            '<div class="level-banner"><div class="lb-name">' + esc(lvl.name) + '</div>' +
-            '<div class="lb-desc">' + esc(lvl.desc) + '</div></div>';
+          gBanner =
+            '<div class="lb-name">' + esc(lvl.name) + '</div>' +
+            '<div class="lb-desc">' + esc(lvl.desc) + '</div>';
         }
         const doneCount = u.lessons.filter(l => ST.isDone(l.id)).length;
         const nodes = u.lessons.map((l, i) => {
@@ -105,14 +143,17 @@
         const unitDone = u.lessons.length > 0 && doneCount === u.lessons.length;
         const collapsed = unitDone && !this._expandedUnits.has(u.id);
         const chev = unitDone ? '<span class="unit-chev">' + (collapsed ? '▸' : '▾') + '</span>' : '';
-        unitsHtml +=
+        const unitHtml =
           '<section class="unit' + (collapsed ? ' collapsed' : '') + '" style="--uc:' + u.color + '"' + (unitDone ? ' data-collapsible="1"' : '') + '>' +
           '<header class="unit-head" data-unit="' + esc(u.id) + '"><div><h2>' + u.emoji + ' ' + esc(u.title) + '</h2><p>' + esc(u.subtitle) + '</p></div>' +
           '<div class="unit-head-right">' + storyBtn +
           '<div class="unit-prog">' + doneCount + '/' + u.lessons.length + '</div>' + chev + '</div>' +
           '<div class="hold-bar"></div></header>' +
           '<div class="nodes">' + nodes + '</div></section>';
+        if (u.level) gHtml += unitHtml;
+        else { flushGroup(); unitsHtml += unitHtml; } // level-less unit (safety): never inside a group
       }
+      flushGroup();
 
       const curLang = st.lang || 'de';
       const langSel =
@@ -205,6 +246,24 @@
           if (nowCollapsed) this._expandedUnits.delete(head.dataset.unit);
           else this._expandedUnits.add(head.dataset.unit);
           const chev = $('.unit-chev', head);
+          if (chev) chev.textContent = nowCollapsed ? '▸' : '▾';
+        });
+      });
+      // Completed LEVELS collapse the same way completed units do (user request
+      // 2026-12): tapping the level banner folds/unfolds every unit of that
+      // level. Only fully-done levels get data-collapsible (homeHtml), and the
+      // hold-to-solve gesture lives on .unit-head only — no conflict here.
+      this._expandedLevels = this._expandedLevels || new Set();
+      $all('.level-group[data-collapsible="1"] .level-banner').forEach(banner => {
+        banner.addEventListener('click', () => {
+          const grp = banner.closest('.level-group');
+          if (!grp) return;
+          const nowCollapsed = !grp.classList.contains('collapsed');
+          grp.classList.toggle('collapsed', nowCollapsed);
+          const lvl = banner.dataset.lvl;
+          if (nowCollapsed) this._expandedLevels.delete(lvl);
+          else this._expandedLevels.add(lvl);
+          const chev = $('.unit-chev', banner);
           if (chev) chev.textContent = nowCollapsed ? '▸' : '▾';
         });
       });

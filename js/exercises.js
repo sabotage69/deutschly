@@ -30,7 +30,26 @@
       // (iOS) — nudge SFX back to health HERE, before any feedback sound is
       // scheduled, or the completion ding plays quiet/never (user report
       // 2026-12: "I don't hear sounds for completing tasks after using the mic").
-      try { if (window.SFX && SFX.recover) SFX.recover(); } catch (e) { /* ignore */ }
+      const nudge = () => {
+        try {
+          // If WebKit/Telegram flipped the session BACK to play-and-record after
+          // our restore — the async mic release that iOS/Telegram marks with its
+          // own "mic off" chime (user report 2026-12-23: "I hear the mic-off
+          // sound and exactly after that the sound levels get broken") — put it
+          // back. Stuck play-and-record = half-volume output, exactly the
+          // reported broken state. Skipped while a new capture is pinned.
+          if (navigator.audioSession && !this.pinned && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (e) { /* ignore */ }
+        try { if (window.SFX && SFX.recover) SFX.recover(); } catch (e) { /* ignore */ }
+      };
+      nudge();
+      // One immediate recovery can land BEFORE WebKit finishes the flip, so
+      // nudge twice more on a delay — cheap and idempotent. Previous pending
+      // nudges are cleared so rapid mic toggling can't stack timers.
+      if (this._nudges) this._nudges.forEach(clearTimeout);
+      this._nudges = [setTimeout(nudge, 400), setTimeout(nudge, 1200)];
     }
   };
   // The SpeechRecognition currently capturing (if any). Item transitions and
@@ -488,6 +507,17 @@
     // SRS hook: blanked word is course vocab (raw or by normalization)?
     let wordKey = window.WORD_INDEX && window.WORD_INDEX[answer] ? srsKey(answer) : null;
     if (!wordKey) for (const w of (pool || [])) if (w && utils.normDe(w.de) === na) { wordKey = srsKey(w.de); break; }
+    // Alternative answers (user request 2026-12: "if multiple options are
+    // possible, both should be accepted, not just one"): a sentence may list
+    // other words that ALSO complete it in `clozeAlts`. Keyed by the blanked
+    // word, so the alts only apply when THIS run blanks exactly that word;
+    // alts that never end up among the offered options are simply inert.
+    let alts = null;
+    if (s.clozeAlts) {
+      for (const k in s.clozeAlts) {
+        if (utils.normDe(k) === na) { alts = s.clozeAlts[k].map(x => utils.normDe(x)); break; }
+      }
+    }
     const seen = new Set();
     toks.forEach(tk => seen.add(utils.normDe(strip(tk))));
     const opts = [];
@@ -502,7 +532,7 @@
     return {
       kind: 'cloze', prompt: t('qCloze'), sub: t('subCloze'), sentKey: utils.normDe(s.de),
       parts: toks, at: at, answer: answer, options: utils.shuffle([answer].concat(opts)),
-      feedbackSpeak: s.de, wordKey: wordKey, graded: true
+      alts: alts, feedbackSpeak: s.de, wordKey: wordKey, graded: true
     };
   }
   // Sentence listening comprehension (Duolingo "listen and choose"): hear a
@@ -1460,6 +1490,12 @@
       const partsHtml = item.parts.map((p, i) =>
         i === item.at ? '<span class="cloze-blank" id="clozeBlank">______</span>' : esc(p)
       ).join(' ');
+      // Accepted answers: the sentence's word PLUS any curated alternatives
+      // that also complete it (user request 2026-12: "if multiple options are
+      // possible, both should be accepted, not just one"). normEq comparison
+      // keeps case/punctuation/umlaut-spelling tolerance.
+      const accList = [item.answer].concat(item.alts || []);
+      const accepted = v => accList.some(a => utils.normEq(v, a));
       body.innerHTML =
         '<div class="q">' + esc(item.prompt) + '</div>' +
         (item.sub ? '<div class="q-sub">' + esc(item.sub) + '</div>' : '') +
@@ -1471,11 +1507,15 @@
           if (body.dataset.locked) return;
           SFX.play('tap');
           body.dataset.locked = '1';
-          const ok = btn.dataset.v === item.answer;
+          const v = btn.dataset.v;
+          const ok = accepted(v);
           const blank = $('#clozeBlank', body);
-          if (blank) { blank.textContent = item.answer; blank.classList.add(ok ? 'ok' : 'bad'); }
+          // The blank fills with the learner's OWN word when accepted (an alt
+          // completes the sentence just as validly); a wrong pick shows the
+          // sentence's real word.
+          if (blank) { blank.textContent = ok ? v : item.answer; blank.classList.add(ok ? 'ok' : 'bad'); }
           $all('.choice', body).forEach(b => {
-            if (b.dataset.v === item.answer) b.classList.add('ok');
+            if (accepted(b.dataset.v)) b.classList.add('ok'); // every valid completion lights up green
             else if (b === btn && !ok) b.classList.add('bad');
             b.disabled = true;
           });
@@ -1494,13 +1534,18 @@
     renderFlash(body, item, next) {
       const self = this;
       const rt = this.current;
-      // Keyboard-stable screen (user complaint 2026-12: "opening the keyboard
-      // moves the screen, twice"). The flash item renders into a FIXED,
-      // non-scrolling flex column (.play.flash-mode): the input row is pinned
-      // to the bottom of the visible area, so focusing it / opening the
-      // keyboard can never scroll-jump the page. On webviews that OVERLAY the
-      // keyboard instead of resizing (iOS), visualViewport reports the real
-      // visible height — keep the box glued to it while the item is alive.
+      // Keyboard-stable screen (user complaints 2026-12: "opening the keyboard
+      // moves the screen, twice" → bottom-pinned cluster; then "bring the block
+      // with text field and microphone button to the top, so that it does not
+      // move at all when keyboard is opened"). The flash item renders into a
+      // FIXED, non-scrolling flex column (.play.flash-mode) with the
+      // mic/status/input cluster TOP-anchored right under the prompt: the iOS
+      // keyboard only covers the bottom, and top-anchored content cannot shift
+      // when visualViewport shrinks — unlike a bottom-pinned row, which rode
+      // the shrinking viewport upward. The card zone takes the remaining space.
+      // On webviews that OVERLAY the keyboard instead of resizing (iOS),
+      // visualViewport reports the real visible height — keep the box glued to
+      // it while the item is alive.
       self.container.classList.add('flash-mode');
       const aliveFlash = () => self.current === rt && rt.session.items[rt.idx] === item;
       const vv = window.visualViewport;
@@ -1522,13 +1567,26 @@
       // user request 2026-12). Set while a recording is live, else null.
       let flashStop = null;
 
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      // Prompt → controls cluster → progress → card zone. The cluster is built
+      // ONCE and persists across the cards of this item (showCard only resets
+      // it), so nothing below the keyboard line ever re-renders or shifts.
       body.innerHTML =
         '<div class="q">' + esc(item.prompt) + '</div>' +
         '<div class="q-sub">' + esc(item.sub || '') + '</div>' +
-        '<div class="flash-zone" id="flashZone"></div>' +
-        '<div class="flash-progress" id="flashProg"></div>';
+        '<div class="flash-controls" id="flashControls">' +
+        (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button></div>' : '') +
+        '<div class="mic-status" id="flashStatus">' + esc(SR ? t('flashSay') : t('flashTypeOnly')) + '</div>' +
+        '<div class="flash-type-row">' +
+        '<input class="ainput" id="flashInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite', { lang: langName() })) + '">' +
+        '<button class="btn btn-green btn-small" id="flashCheck">' + esc(t('btnCheck')) + '</button>' +
+        '</div></div>' +
+        '<div class="flash-progress" id="flashProg"></div>' +
+        '<div class="flash-zone" id="flashZone"></div>';
       const zone = $('#flashZone', body), prog = $('#flashProg', body);
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const ctl = $('#flashControls', body);
+      const input = $('#flashInput', body);
+      const statusEl = $('#flashStatus', body);
 
       const alive = () => self.current === rt && rt.session.items[rt.idx] === item;
       const stopFlashWatchdog = () => { if (flashWd) { clearInterval(flashWd); flashWd = null; } };
@@ -1548,6 +1606,10 @@
       const finishStack = () => {
         stopRec();
         locked = true;
+        // Summary screen: fold the controls away (also drops focus, closing an
+        // open keyboard) so only the celebration + Continue remain.
+        ctl.style.display = 'none';
+        try { input.blur(); } catch (e) { /* ignore */ }
         zone.innerHTML =
           '<div class="flash-summary">' +
           '<div class="card-emoji">\uD83C\uDCCF</div>' +
@@ -1714,30 +1776,26 @@
           '<div class="flash-card" id="flashCard">' +
           '<div class="flash-front" id="flashFront"><div class="flash-en">' + esc(w.en) + '</div></div>' +
           '<div class="flash-back" id="flashBack" hidden></div>' +
-          '</div>' +
-          // Pinned bottom cluster (keyboard-stable layout): card on top,
-          // mic/status/input always anchored to the bottom of the visible
-          // area — opening the keyboard never moves them or the page.
-          '<div class="flash-bottom">' +
-          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button></div>' : '') +
-          '<div class="mic-status" id="flashStatus">' + esc(SR ? t('flashSay') : t('flashTypeOnly')) + '</div>' +
-          '<div class="flash-type-row">' +
-          '<input class="ainput" id="flashInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite', { lang: langName() })) + '">' +
-          '<button class="btn btn-green btn-small" id="flashCheck">' + esc(t('btnCheck')) + '</button>' +
-          '</div></div>';
+          '</div>';
+        // Reset the persistent TOP controls for the next card (they live
+        // outside #flashZone now, so only their contents change).
+        input.value = '';
+        statusEl.textContent = SR ? t('flashSay') : t('flashTypeOnly');
         drawProg();
-        const input = $('#flashInput', body);
         if (input) input.focus({ preventScroll: true });
-        const submit = () => {
-          const v = input.value.trim();
-          if (v && !locked) answerFlash(v);
-        };
-        $('#flashCheck', body).onclick = submit;
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
-        const micBtn = $('#flashMic', body);
-        // tap = start; tap again while listening = stop & grade immediately
-        if (micBtn) micBtn.onclick = () => { if (flashStop) flashStop(); else startRec(); };
       };
+
+      // Top controls are wired ONCE for the whole item — they persist across
+      // cards (layout note at the top of renderFlash).
+      const submit = () => {
+        const v = input.value.trim();
+        if (v && !locked) answerFlash(v);
+      };
+      $('#flashCheck', body).onclick = submit;
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+      const micBtn = $('#flashMic', body);
+      // tap = start; tap again while listening = stop & grade immediately
+      if (micBtn) micBtn.onclick = () => { if (flashStop) flashStop(); else startRec(); };
 
       showCard();
     },

@@ -709,13 +709,27 @@ body {
 .unit[data-collapsible] .unit-head { cursor: pointer; }
 .unit-chev { font-size: 13px; font-weight: 800; opacity: .95; margin-left: 2px; }
 
-/* ---------- Flashcards: keyboard-stable screen (2026-12 user complaint) ---- */
-/* "Opening the keyboard moves the screen, twice." While a flash item is on
-   screen, .play becomes a FIXED, non-scrolling flex column (class applied by
-   renderFlash, torn down by EX.render): the mic/status/input cluster pins to
-   the bottom of the visible area, so focusing the input and the keyboard
-   opening can never scroll-jump the page. The box is glued to visualViewport
-   for webviews that overlay the keyboard instead of resizing (iOS). */
+/* ---------- Collapsible completed levels (2026-12) ---------- */
+/* Same pattern one tier up (user request: "allow to collapse completed levels
+   the same way units can be collapsed"): when EVERY unit of a level is done,
+   its banner becomes a tap target that folds the whole group of units away. */
+.level-group.collapsed .unit { display: none; }
+.level-banner.level-head { cursor: pointer; }
+.lb-meta {
+  display: flex; justify-content: center; align-items: center;
+  gap: 8px; margin-top: 10px;
+}
+
+/* ---------- Flashcards: keyboard-stable screen (2026-12 user complaints) ---- */
+/* "Opening the keyboard moves the screen, twice." → fixed non-scrolling column.
+   "Bring the block with text field and microphone button to the top, so that it
+   does not move at all when keyboard is opened." (2026-12-23) → the
+   mic/status/input cluster (.flash-controls, class applied by renderFlash, torn
+   down by EX.render) is TOP-anchored under the prompt: the iOS keyboard covers
+   only the bottom and top-anchored content cannot shift when visualViewport
+   shrinks — a bottom-pinned row used to ride the shrinking viewport upward.
+   The box stays glued to visualViewport for webviews that overlay the keyboard
+   instead of resizing (iOS). */
 .play.flash-mode {
   position: fixed; inset: 0;
   display: flex; flex-direction: column;
@@ -738,7 +752,12 @@ body {
 }
 .play.flash-mode .flash-card { min-height: 104px; padding: 14px 14px 12px; }
 .play.flash-mode .flash-en { font-size: 25px; }
-.play.flash-mode .flash-bottom { margin-top: auto; padding-top: 6px; }
+.play.flash-mode .flash-controls {
+  padding-top: 2px;
+  /* Insurance for "does not move AT ALL": if the visible area ever gets too
+     short to scroll, the cluster stays pinned while the rest scrolls. */
+  position: sticky; top: 0; z-index: 2; background: var(--bg);
+}
 .play.flash-mode .mic-btn { width: 58px; height: 58px; font-size: 24px; }
 .play.flash-mode #flashStatus { min-height: 20px; margin-top: 6px; font-size: 14px; }
 .play.flash-mode .flash-type-row { margin-top: 8px; }

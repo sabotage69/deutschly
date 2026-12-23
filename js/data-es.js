@@ -188,8 +188,10 @@ window.COURSES.es = {
             { de: 'comer', en: 'to eat' }
           ],
           sentences: [
-            { de: 'Me gusta comer pan.', en: 'I like eating bread.' },
-            { de: 'Quisiera una pizza, por favor.', en: 'I would like a pizza, please.' },
+            // clozeAlts — see the note in the German course (unit 3): words that
+            // ALSO complete the sentence are accepted in the missing-word exercise.
+            { de: 'Me gusta comer pan.', en: 'I like eating bread.', clozeAlts: { pan: ['queso', 'carne', 'manzana', 'platano', 'fruta', 'verduras'] } },
+            { de: 'Quisiera una pizza, por favor.', en: 'I would like a pizza, please.', clozeAlts: { pizza: ['manzana'] } },
             { de: 'Bebo café con leche.', en: 'I drink coffee with milk.' }
           ]
         },
@@ -216,7 +218,7 @@ window.COURSES.es = {
             { de: 'fruta', art: 'la', en: 'fruit' }
           ],
           sentences: [
-            { de: 'El agua, por favor.', en: 'The water, please.' },
+            { de: 'El agua, por favor.', en: 'The water, please.', clozeAlts: { agua: ['pan', 'cafe', 'te', 'jugo', 'vino'] } },
             { de: 'La cuenta, por favor.', en: 'The bill, please.' }
           ]
         },
@@ -231,7 +233,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'La manzana está muy buena.', en: 'The apple is very good.' },
-            { de: 'Compramos queso y pan.', en: 'We buy cheese and bread.' },
+            { de: 'Compramos queso y pan.', en: 'We buy cheese and bread.', clozeAlts: { queso: ['fruta', 'carne', 'manzana', 'verduras'], pan: ['fruta', 'carne', 'manzana', 'verduras'] } },
             { de: '¿Quieres té?', en: 'Would you like some tea?' },
             { de: 'Compro fruta y verduras.', en: 'I buy fruit and vegetables.' }
           ]
