@@ -65,12 +65,22 @@
   // Mobile webviews (iOS/Telegram) only raise the soft keyboard when an input
   // gains focus from INSIDE a user gesture; a programmatic focus() (timer,
   // re-render) places the caret but not the keyboard. So every typing exercise
-  // focuses its input on each card AND keeps a guard armed: the next touch on
+  // focuses its input on each card AND keeps a guard armed: the next tap on
   // the play surface that is not on a control re-focuses the input inside the
-  // gesture, popping the keyboard up. Disarmed centrally by render/finish/abort.
+  // gesture, popping the keyboard up; taps never take focus off the input, so
+  // an open keyboard stays open. Disarmed centrally by render/finish/abort.
   let kbdGuard = null;
+  let fullH = window.innerHeight; // height without keyboard (some webviews shrink innerHeight too)
+  window.addEventListener('resize', () => { fullH = Math.max(fullH, window.innerHeight); });
+  function keyboardOpen() {
+    const vv = window.visualViewport;
+    return !!vv && vv.height < fullH - 120;
+  }
   function disarmKbdGuard() {
-    if (kbdGuard) { kbdGuard.el.removeEventListener('pointerdown', kbdGuard.fn, true); kbdGuard = null; }
+    if (!kbdGuard) return;
+    kbdGuard.el.removeEventListener('click', kbdGuard.fn, true);
+    kbdGuard.el.removeEventListener('mousedown', kbdGuard.keep, true);
+    kbdGuard = null;
   }
   function armKeyboardGuard(container, getInput) {
     disarmKbdGuard();
@@ -82,12 +92,14 @@
       const tg = ev.target;
       if (tg && tg.closest && tg.closest('button,input,textarea,select,a,label')) return;
       if (!input.getClientRects().length) return; // hidden (e.g. flash summary)
-      if (document.activeElement !== input) {
-        try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-      }
+      // Already focused by a timer but no keyboard: focus() alone is a no-op.
+      if (document.activeElement === input && !keyboardOpen()) input.blur();
+      input.focus({ preventScroll: true });
     };
-    container.addEventListener('pointerdown', fn, true);
-    kbdGuard = { el: container, fn: fn };
+    const keep = ev => { if (ev.target !== getInput()) ev.preventDefault(); };
+    container.addEventListener('click', fn, true);
+    container.addEventListener('mousedown', keep, true);
+    kbdGuard = { el: container, fn: fn, keep: keep };
   }
   function focusTyping(input) {
     if (!input) return;
@@ -1015,8 +1027,11 @@
       // Auto-advance 1 s after a CORRECT answer so clean runs keep their
       // tempo without a tap per question (user request 2026-12). Wrong
       // answers always wait for the learner (they need to read the fix);
-      // tapping Continue manually cancels the timer.
-      if (ok) {
+      // tapping Continue manually cancels the timer. Exception: before
+      // flashcards on touch screens, where only a real tap opens the keyboard.
+      const upcoming = rt.session.items[rt.idx + 1];
+      const needsTap = upcoming && upcoming.kind === 'flash' && matchMedia('(pointer: coarse)').matches;
+      if (ok && !needsTap) {
         rt.autoNext = setTimeout(() => {
           rt.autoNext = null;
           if (fb.classList.contains('show') && this.current === rt && !rt.finished) btn.click();
