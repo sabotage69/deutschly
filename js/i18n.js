@@ -93,6 +93,24 @@
       lvlB2Name: 'Level B2', lvlB2Desc: 'Upper intermediate · Future I, reflexive verbs with prepositions',
       langSwitched: 'Course switched to {lang} ✓',
 
+      // Retention (2026-12): streak freezes, repair, badges, unit stories.
+      // en-only on purpose — resolution falls back to en for de/es users.
+      conjSub: 'Conjugation — {lang}, present tense',
+      conjFormsBtn: 'Show forms',
+      freezeStat: 'Streak freezes', tileFreezes: 'Freezes',
+      toastFreezeUsed: '❄️ Streak freeze used — your streak is safe!',
+      toastFreezeEarned: '❄️ +1 streak freeze earned!',
+      repairTitle: 'Your {n}-day streak broke!',
+      repairSub: 'You earned it — bring it back with one tap.',
+      repairBtn: '🔧 Repair streak', repairNo: 'No thanks',
+      toastRepaired: 'Streak repaired — 🔥 {n} days!',
+      badgesTitle: 'Achievements',
+      badgeUnlocked: 'Badge unlocked: {name}!',
+      storyTitle: 'Unit story', storyPlay: 'Play story', storyStop: 'Stop',
+      storyHint: 'Tap a sentence to hear it and see the translation.',
+      storyRead: 'Read', storyDone: 'Done — +15 XP', storyDoneAgain: 'Close',
+      storyXpToast: '+15 XP — story read! 📚',
+
       sheetReview: '· review what you learned',
       sheetNewWords: '{n} new words',
       btnLetsGo: 'Let’s go', btnLater: 'Later',

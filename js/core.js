@@ -242,6 +242,15 @@
       _ts: Date.now(),
       xp: { total: 0, byDate: {} },
       streak: { count: 0, last: null, best: 0 },
+      freezes: 2,           // streak freezes (2026-12): auto-consume a missed day;
+                            // +1 earned every 7-day streak milestone, max 3 held
+      repairsUsed: 0,       // how many streak repairs were used (badge tracking)
+      freezeUsed: 0,        // how many freezes were consumed (badge tracking)
+      streakRepair: null,   // offered repair amount (broken streak >= 5 days)
+      repairDismissedFor: 0,// repair offer already dismissed for this count
+      badges: {},           // achievement id -> timestamp (2026-12)
+      stories: {},          // "lang:unitId" -> timestamp of first completion (2026-12)
+      perfects: 0,          // flawless lessons completed (2026-12, badge tracking)
       goal: 20,
       lessons: {},
       srs: {},
@@ -287,11 +296,84 @@
     },
     touchStreak() {
       const s = this.state.streak; const t = todayKey();
-      if (s.last === t) return false;
+      if (s.last === t) return { changed: false, freezeAwarded: false };
       s.count = (s.last === yesterdayKey()) ? s.count + 1 : 1;
       s.best = Math.max(s.best || 0, s.count);
       s.last = t;
+      // Freeze award (2026-12): +1 freeze at every new 7-day milestone, max 3 held.
+      let freezeAwarded = false;
+      if (s.count > 0 && s.count % 7 === 0 && (this.state.freezes || 0) < 3) {
+        this.state.freezes = (this.state.freezes || 0) + 1;
+        freezeAwarded = true;
+      }
+      return { changed: true, freezeAwarded };
+    },
+
+    // Parse a 'YYYY-MM-DD' key as a LOCAL date (new Date('...') would be UTC).
+    _keyDate(k) {
+      const p = String(k).split('-').map(Number);
+      return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+    },
+
+    // Streak freezes (2026-12): called on boot (and after a cloud adopt).
+    // If the last practice day is not today/yesterday, bridge the gap with
+    // held freezes — one freeze advances `streak.last` by one calendar day.
+    // When freezes run out and days are still missed, the streak is broken:
+    // a lost streak of >= 5 days raises a one-time repair offer instead.
+    checkFreeze() {
+      const st = this.state; const s = st.streak;
+      if (!s || !s.last || !s.count) return null;
+      if (s.last === todayKey()) return null;
+      // Count missed days strictly between the last practice day and today.
+      let missed = 0;
+      const d = this._keyDate(s.last);
+      const tk = todayKey();
+      while (true) {
+        d.setDate(d.getDate() + 1);
+        if (utils.dateKey(d) === tk) break;
+        missed++;
+      }
+      if (missed <= 0) return null; // alive (last === yesterday)
+      // A freeze only bridges a FULLY coverable gap — never consume one for a
+      // streak that would die anyway.
+      if (missed <= (st.freezes || 0)) {
+        st.freezes = (st.freezes || 0) - missed;
+        st.freezeUsed = (st.freezeUsed || 0) + missed;
+        s.last = yesterdayKey(); // gap closed — streak continues from yesterday
+        this.save();
+        return { used: missed };
+      }
+      // No freezes left: the streak is broken → offer a repair once for losses
+      // of >= 5 days (unless that exact offer was already dismissed).
+      if (s.count >= 5 && !st.streakRepair && st.repairDismissedFor !== s.count) {
+        st.streakRepair = s.count;
+        this.save();
+        return { broken: true, offer: s.count };
+      }
+      return null;
+    },
+
+    // Restore a broken streak (>= 5 days) via the home banner. One-tap: the
+    // count comes back and `last` becomes yesterday, so today's practice
+    // continues from there.
+    repairStreak() {
+      const st = this.state; const n = st.streakRepair;
+      if (!n) return false;
+      st.streak.count = Math.max(st.streak.count || 0, n);
+      st.streak.best = Math.max(st.streak.best || 0, n);
+      st.streak.last = yesterdayKey();
+      st.repairsUsed = (st.repairsUsed || 0) + 1;
+      st.streakRepair = null;
+      this.save();
       return true;
+    },
+
+    dismissRepair() {
+      const st = this.state;
+      if (!st.streakRepair) return;
+      st.repairDismissedFor = st.streakRepair; // don't re-offer the same streak
+      st.streakRepair = null;
+      this.save();
     },
 
     // lessons

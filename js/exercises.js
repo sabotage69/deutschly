@@ -55,6 +55,43 @@
     const options = utils.shuffle([w.en].concat(es.map(x => x.en)));
     return { kind: 'listen', prompt: t('listenPickMeaning'), sub: '', answer: w.en, options, speak: wordLabel(w), feedbackSpeak: wordLabel(w), autoSpeak: true, wordKey: srsKey(w.de), graded: true };
   }
+  function itemConj(w, precomputed) {
+    // Conjugation drill (2026-12): "er — sprechen" → type "sprichst".
+    // Reuses the 'type' renderer/grader wholesale (typo tolerance, umlaut
+    // folding, retry hints); grades the LEMMA's SRS card so form practice
+    // strengthens the word itself. Nouns (art) are never conjugated.
+    if (!w || w.art || !window.CONJ) return null;
+    const lang = (window.DATA && DATA.lang) || 'de';
+    const f = precomputed || CONJ.forms(lang, w.de);
+    if (!f) return null;
+    const row = f.rows[Math.floor(Math.random() * f.rows.length)];
+    return {
+      kind: 'type',
+      prompt: row.p + ' — ' + w.de,
+      sub: t('conjSub', { lang: langName() }),
+      answer: row.f,
+      speak: w.de, // 🔊 replays the infinitive — never spoils the answer
+      feedbackSpeak: row.f, // hear the correct form after a miss
+      wordKey: srsKey(w.de),
+      graded: true
+    };
+  }
+
+  // Pick conjugation-drill candidates from a word list: simple forms first
+  // (no prefix/reflexive/phrase machinery), random order. Returns [{w, f}].
+  function conjCandidates(words) {
+    if (!window.CONJ || !words || !words.length) return [];
+    const lang = (window.DATA && DATA.lang) || 'de';
+    const out = [];
+    for (const w of words) {
+      if (!w || w.art) continue;
+      const f = CONJ.forms(lang, w.de);
+      if (f) out.push({ w, f });
+    }
+    const simple = out.filter(c => c.f.simple);
+    return utils.shuffle(simple.length ? simple : out);
+  }
+
   function itemHearType(w) {
     // Dictation: the audio says the FULL label ("der Apfel"), so the expected
     // writing includes the article for German nouns (same rule as itemType).
@@ -552,6 +589,17 @@
     // any leftover sentence (odd tail) goes at the end
     while (sentsLeft.length) addSentenceExercises(seq, sentsLeft.shift(), pool, vocab);
 
+    // Conjugation drill (2026-12): ONE form drill per lesson from this
+    // lesson's verbs — deepens every word card session without inflating the
+    // (deliberately shortened) lesson size by more than one item.
+    {
+      const cands = conjCandidates(words);
+      if (cands.length) {
+        const it = itemConj(cands[0].w, cands[0].f);
+        if (it) seq.push(it);
+      }
+    }
+
     // New Duolingo-style exercises (2026-12): a cloze drawn from this lesson's
     // sentences plus a five-card Flashcards stack (Duolingo's Nov-2025
     // active-recall format) later in the session. Shorter sessions (2026-12):
@@ -668,6 +716,9 @@
       const m = itemMatch(words);
       if (m) items.splice(Math.min(3, items.length), 0, m);
       if (kind === 'all') {
+        // one conjugation drill from the mixed pool (2026-12)
+        const cc = conjCandidates(words);
+        if (cc.length) { const ci = itemConj(cc[0].w, cc[0].f); if (ci) items.push(ci); }
         // speaking practice: say a couple of words + repeat one full sentence
         utils.shuffle(words).slice(0, 2).forEach(w => {
           const it = itemSpeakWord(w); if (it) items.push(it);
@@ -887,6 +938,10 @@
 
     renderCard(body, item, next) {
       const w = item.word;
+      // Verb cards get a "show forms" expander (2026-12): the full present
+      // paradigm, every form tappable for its own audio clip. Noun cards
+      // (art) and verbs the engine declines are skipped silently.
+      const conj = (!w.art && window.CONJ) ? CONJ.forms((window.DATA && DATA.lang) || 'de', w.de) : null;
       body.innerHTML =
         '<div class="card-big">' +
         '<div class="card-emoji">' + (w.art ? articleEmoji(w.art) : '💬') + '</div>' +
@@ -894,8 +949,23 @@
         '<div class="card-en">' + esc(w.en) + '</div>' +
         '<button class="speak-btn card-speak" id="q-speak">🔊</button>' +
         '</div>' +
+        (conj ?
+          '<button class="btn btn-ghost conj-toggle" id="conj-toggle">🔤 ' + esc(t('conjFormsBtn')) + '</button>' +
+          '<div class="conj-table" id="conj-table" hidden></div>' : '') +
         '<button class="btn btn-green card-next" style="margin-top:34px">' + esc(t('cardUnderstood')) + '</button>';
       $('#q-speak', body).onclick = () => TTS.speak(wordLabel(w));
+      if (conj) {
+        $('#conj-toggle', body).onclick = () => {
+          SFX.play('tap');
+          const tb = $('#conj-table', body);
+          if (!tb.hidden) { tb.hidden = true; return; }
+          tb.innerHTML = conj.rows.map(r =>
+            '<div class="conj-row"><span class="conj-p">' + esc(r.p) + '</span>' +
+            '<button class="conj-f" data-f="' + esc(r.f) + '">' + esc(r.f) + ' 🔊</button></div>').join('');
+          tb.hidden = false;
+          $all('.conj-f', tb).forEach(b => { b.onclick = () => TTS.speak(b.dataset.f); });
+        };
+      }
       $('.card-next', body).onclick = next;
     },
 

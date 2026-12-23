@@ -87,6 +87,25 @@ for (const lang in window.COURSES) {
     }
   }
 }
+// Conjugation forms (2026-12): every form of every verb card — the 🔤 table
+// buttons and the conj drills speak them. Node-safe: conj.js is an IIFE.
+require(__dirname + '/../js/conj.js');
+require(__dirname + '/../js/stories.js');
+if (window.CONJ) {
+  for (const lang of ['de', 'es']) {
+    for (const v of window.CONJ.courseVerbs(lang, window.COURSES[lang].units)) {
+      for (const r of v.forms.rows) add(r.f, lang);
+    }
+  }
+}
+// Unit stories (2026-12): every sentence of every story, target language only.
+if (window.STORIES) {
+  for (const lang in window.STORIES) {
+    for (const uid in window.STORIES[lang]) {
+      for (const s of window.STORIES[lang][uid].sentences) add(s.t, lang);
+    }
+  }
+}
 // settings sound/rate test strings — one pair per course language
 add('Hallo!', 'de');
 add('Das ist eine Testgeschwindigkeit.', 'de');

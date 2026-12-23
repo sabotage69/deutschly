@@ -90,10 +90,16 @@
             '<button class="node ' + cls + '" data-lesson="' + l.id + '" style="--uc:' + u.color + '">' + icon + '</button>' +
             '<div class="node-label">' + esc(l.title) + '</div></div>';
         }).join('');
+        const sKey = (st.lang || 'de') + ':' + u.id;
+        const sRead = !!(st.stories && st.stories[sKey]);
+        const storyBtn = u.story
+          ? '<button class="story-btn' + (sRead ? ' read' : '') + '" data-story="' + esc(u.id) + '" title="' + esc(t('storyTitle')) + '">📚' + (sRead ? '✓' : '') + '</button>'
+          : '';
         unitsHtml +=
           '<section class="unit" style="--uc:' + u.color + '">' +
           '<header class="unit-head"><div><h2>' + u.emoji + ' ' + esc(u.title) + '</h2><p>' + esc(u.subtitle) + '</p></div>' +
-          '<div class="unit-prog">' + doneCount + '/' + u.lessons.length + '</div></header>' +
+          '<div class="unit-head-right">' + storyBtn +
+          '<div class="unit-prog">' + doneCount + '/' + u.lessons.length + '</div></div></header>' +
           '<div class="nodes">' + nodes + '</div></section>';
       }
 
@@ -106,6 +112,15 @@
           (l === 'de' ? '🇩🇪' : '🇪🇸') + '</button>').join('') +
         '</div>';
 
+      const repairHtml = st.streakRepair
+        ? '<div class="repair-banner"><b>🔧 ' + esc(t('repairTitle', { n: st.streakRepair })) + '</b>' +
+        '<p>' + esc(t('repairSub')) + '</p>' +
+        '<div class="repair-row">' +
+        '<button class="btn btn-small btn-green" id="repair-yes">' + esc(t('repairBtn')) + '</button>' +
+        '<button class="btn btn-small btn-white" id="repair-no">' + esc(t('repairNo')) + '</button>' +
+        '</div></div>'
+        : '';
+
       return '' +
         '<div class="topbar">' +
         '<div class="brand">🦜 <b>Deutschly</b></div>' +
@@ -113,8 +128,9 @@
         '<div class="topstats">' +
         '<span class="stat" title="Daily goal">🎯 ' + ST.xpToday() + '/' + st.goal + '</span>' +
         '<span class="stat streak" title="Streak">🔥 ' + (st.streak.count || 0) + '</span>' +
+        ((st.freezes || 0) > 0 ? '<span class="stat freeze" title="' + esc(t('freezeStat')) + '">❄️ ' + st.freezes + '</span>' : '') +
         '</div></div>' +
-        '<div class="wrap">' + unitsHtml +
+        '<div class="wrap">' + repairHtml + unitsHtml +
         '<p class="foot-note">' + esc(t('footNote')) + '</p>' +
         '</div>';
     },
@@ -124,6 +140,17 @@
       if (ls) $all('.langbtn', ls).forEach(b => {
         b.onclick = () => { if (window.App) App.setLang(b.dataset.lang); };
       });
+      // Unit stories (2026-12): 📚 button opens the reader overlay.
+      $all('.story-btn').forEach(b => {
+        b.onclick = () => {
+          const u = DATA.units.find(x => x.id === b.dataset.story);
+          if (u) this.openStory(u);
+        };
+      });
+      // Streak-repair banner (2026-12).
+      const rY = $('#repair-yes'), rN = $('#repair-no');
+      if (rY) rY.onclick = () => { if (window.App) App.repairStreak(); };
+      if (rN) rN.onclick = () => { ST.dismissRepair(); this.show('learn'); };
       $all('.node').forEach(n => {
         n.onclick = () => {
           const id = n.dataset.lesson;
@@ -157,6 +184,129 @@
       // emoji metrics, CloudStorage re-render) and a missed centering reads
       // as "the app doesn't focus where I left off".
       setTimeout(centerOn, 1000);
+    },
+
+    // ---------- UNIT STORY (2026-12) ----------
+    // A short reading per unit: every sentence taps to hear + reveal its
+    // translation, "Play story" narrates sequentially, Done awards +15 XP once.
+    openStory(unit) {
+      const story = unit.story;
+      if (!story) return;
+      this.closeStory();
+      this._storyStop = false;
+      const st = ST.state;
+      const read = !!(st.stories && st.stories[(st.lang || 'de') + ':' + unit.id]);
+      const back = document.createElement('div');
+      back.className = 'backdrop'; back.id = 'story-back';
+      back.onclick = () => this.closeStory();
+      const view = document.createElement('div');
+      view.className = 'story-view'; view.id = 'story-view';
+      view.innerHTML =
+        '<div class="story-top"><button class="icon-btn" id="story-close" aria-label="Close">✕</button>' +
+        '<div class="story-headings"><h2>' + unit.emoji + ' ' + esc(story.title) + '</h2>' +
+        '<p>' + esc(story.titleEn) + '</p></div></div>' +
+        '<div class="story-tools">' +
+        '<button class="btn btn-small btn-blue" id="story-play">▶ ' + esc(t('storyPlay')) + '</button>' +
+        (read ? '<span class="story-read-badge">✓ ' + esc(t('storyRead')) + '</span>' : '') +
+        '</div>' +
+        '<p class="story-hint">' + esc(t('storyHint')) + '</p>' +
+        '<div class="story-body">' + story.sentences.map((s, i) =>
+          '<div class="story-sent" data-i="' + i + '"><span class="story-t">' + esc(s.t) + '</span>' +
+          '<span class="story-en" hidden>' + esc(s.en) + '</span></div>').join('') + '</div>' +
+        '<button class="btn btn-green" id="story-done" style="margin-top:18px">✓ ' +
+        esc(read ? t('storyDoneAgain') : t('storyDone')) + '</button>';
+      document.body.appendChild(back);
+      document.body.appendChild(view);
+      $all('.story-sent', view).forEach(el => {
+        el.onclick = () => {
+          SFX.play('tap');
+          const s = story.sentences[parseInt(el.dataset.i, 10)];
+          if (s) TTS.speak(s.t);
+          const en = $('.story-en', el);
+          if (en) en.hidden = !en.hidden;
+        };
+      });
+      $('#story-close', view).onclick = () => this.closeStory();
+      $('#story-play', view).onclick = () => this.playStory(story);
+      $('#story-done', view).onclick = () => {
+        if (window.App) App.completeStory(unit.id);
+        this.closeStory();
+        this.show('learn'); // re-render home: ✓ on the button, badge toasts
+      };
+    },
+
+    closeStory() {
+      this._storyStop = true;
+      TTS.stop();
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+      const b = $('#story-back'), v = $('#story-view');
+      if (b) b.remove(); if (v) v.remove();
+    },
+
+    // Sequential narration: sentence clips in order with a short pause, the
+    // current sentence highlighted. English translations are never spoken.
+    playStory(story) {
+      if (!ST.state.settings.sound) return; // sound off = silent reader
+      const self = this;
+      this._storyStop = false;
+      TTS.stop();
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+      const btn = $('#story-play');
+      const resetBtn = () => {
+        if (!btn) return;
+        btn.innerHTML = '▶ ' + esc(t('storyPlay'));
+        btn.onclick = () => self.playStory(story);
+      };
+      if (btn) {
+        btn.innerHTML = '⏹ ' + esc(t('storyStop'));
+        btn.onclick = () => {
+          self._storyStop = true;
+          TTS.stop();
+          try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+          resetBtn();
+          $all('.story-sent').forEach(el => el.classList.remove('speaking'));
+        };
+      }
+      const texts = story.sentences.map(s => s.t);
+      let i = 0;
+      const step = () => {
+        if (self._storyStop) return;
+        if (i >= texts.length) { resetBtn(); $all('.story-sent').forEach(el => el.classList.remove('speaking')); return; }
+        const txt = texts[i];
+        $all('.story-sent').forEach((el, j) => el.classList.toggle('speaking', j === i));
+        i++;
+        const url = TTS.fileUrl(txt);
+        if (url) {
+          try {
+            const a = new Audio(url);
+            a.playbackRate = ST.state.settings.rate || 1;
+            TTS.currentAudio = a;
+            a.onended = () => setTimeout(step, 300);
+            a.onerror = () => self._storySpeak(txt, step);
+            const p = a.play();
+            if (p && p.catch) p.catch(() => self._storySpeak(txt, step));
+            return;
+          } catch (e) { /* fall through to Web Speech */ }
+        }
+        self._storySpeak(txt, step);
+      };
+      step();
+    },
+
+    // Web Speech fallback chain-step (TTS._speakWeb has no completion callback).
+    _storySpeak(txt, cb) {
+      try {
+        if (!('speechSynthesis' in window)) { setTimeout(cb, 400); return; }
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = (window.DATA && DATA.speechLang) || 'de-DE';
+        u.rate = ST.state.settings.rate || 1;
+        const voice = TTS.voice;
+        if (voice) u.voice = voice;
+        u.onend = () => setTimeout(cb, 300);
+        u.onerror = () => setTimeout(cb, 200);
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      } catch (e) { setTimeout(cb, 400); }
     },
 
     openSheet(entry) {
@@ -245,6 +395,20 @@
       const initial = (st.name || '?').trim().charAt(0).toUpperCase() || '?';
       const acc = ST.accuracy();
       const lg = ST.league();
+      // Achievements (2026-12): earned badges light up, locked ones show greyed.
+      let badgesHtml = '';
+      if (window.BADGES && BADGES.list) {
+        const earned = (st.badges && Object.keys(st.badges).length) || 0;
+        badgesHtml =
+          '<div class="sec-head">🏆 ' + esc(t('badgesTitle')) +
+          '<span class="sec-count">' + earned + '/' + BADGES.list.length + '</span></div>' +
+          '<div class="badge-grid">' + BADGES.list.map(b => {
+            const got = !!(st.badges && st.badges[b.id]);
+            return '<div class="badge' + (got ? '' : ' locked') + '" title="' + esc(b.desc) + '">' +
+              '<span class="badge-ic">' + b.icon + '</span><b>' + esc(b.title) + '</b>' +
+              '<span class="badge-d">' + esc(b.desc) + '</span></div>';
+          }).join('') + '</div>';
+      }
       return '' +
         '<div class="topbar"><div class="brand">👤 <b>' + esc(t('tabProfile')) + '</b></div></div>' +
         '<div class="wrap">' +
@@ -257,7 +421,9 @@
         tile('📚', ST.learnedCount(), t('tileWords')) +
         tile('🎯', acc === null ? '–' : acc + '%', t('tileAcc')) +
         tile('🏆', '#' + lg.myRank, t('tileRank')) +
+        tile('❄️', st.freezes || 0, t('tileFreezes')) +
         '</div>' +
+        badgesHtml +
         '<button class="btn btn-white" id="go-settings" style="margin-top:18px">' + esc(t('btnSettings')) + '</button>' +
         '</div>';
       function tile(ic, val, label) {

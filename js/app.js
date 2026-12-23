@@ -18,6 +18,15 @@
       // Retroactively apply the "completed repetition solves its unit" rule to
       // review lessons finished BEFORE that rule existed (idempotent).
       ST.migrateReviewUnits();
+      // Streak freezes (2026-12): a held freeze bridges one fully-missed day
+      // automatically; an unsaveable long streak raises the repair offer on home.
+      const fz = ST.checkFreeze();
+      if (fz && fz.used) {
+        setTimeout(() => SCR.toast(t('toastFreezeUsed')), 500);
+        this.awardBadges(1600);
+      } else if (fz && fz.broken) {
+        this.awardBadges(800); // banner shows; badges still worth a check
+      }
       TTS.init();
       this.initTelegram();
 
@@ -35,6 +44,8 @@
           ST.load(); // reload merged state from localStorage (cloudLoad wrote it)
           applyCourse(ST.state.lang || 'de');
           ST.migrateReviewUnits(); // adopted state may predate the review-solves-unit rule
+          const fz2 = ST.checkFreeze(); // adopted state may carry a fresh gap
+          if (fz2 && fz2.used) setTimeout(() => SCR.toast(t('toastFreezeUsed')), 1300);
           SCR.show(SCR.tab);
           SCR.toast(t('toastCloudLoaded'));
         }
@@ -215,7 +226,10 @@
     finishLesson(sum, entry) {
       const xp = 10 + (sum.mistakes === 0 ? 5 : 0);
       ST.addXp(xp);
-      ST.touchStreak();
+      const tr = ST.touchStreak();
+      if (entry && entry.lesson && sum.mistakes === 0) {
+        ST.state.perfects = (ST.state.perfects || 0) + 1; // flawless-five badge
+      }
       if (entry && entry.lesson) {
         if (entry.lesson.review && entry.unit) {
           // A completed repetition/review lesson fully solves the unit:
@@ -231,6 +245,8 @@
         ST.migrateReviewUnits();
       }
       ST.save();
+      if (tr && tr.freezeAwarded) setTimeout(() => SCR.toast(t('toastFreezeEarned')), 1500);
+      this.awardBadges(1900);
       this.showResults(sum, xp);
     },
 
@@ -238,8 +254,10 @@
       const xp = Math.min(25, sum.correct); // 1 XP per correct answer, capped
       if (xp > 0) {
         ST.addXp(xp);
-        ST.touchStreak();
+        const tr = ST.touchStreak();
         ST.save();
+        if (tr && tr.freezeAwarded) setTimeout(() => SCR.toast(t('toastFreezeEarned')), 1500);
+        this.awardBadges(1900);
       }
       this.showResults(sum, xp);
     },
@@ -256,6 +274,43 @@
       setTimeout(() => {
         if (ST.state.streak.count > 0) SCR.toast(t('toastStreak', { n: ST.state.streak.count }));
       }, 600);
+    },
+
+    // ---------- retention (2026-12): badges, stories, streak repair ----------
+    // Evaluate achievements and toast the freshest one (extras counted).
+    awardBadges(delay) {
+      const fresh = window.BADGES ? BADGES.evaluate() : [];
+      if (!fresh.length) return;
+      setTimeout(() => {
+        SCR.toast('🏆 ' + t('badgeUnlocked', { name: fresh[0].title }) +
+          (fresh.length > 1 ? ' (+' + (fresh.length - 1) + ' more)' : ''));
+      }, delay || 900);
+    },
+
+    // First read of a unit story: +15 XP once per course+unit. Re-reads are
+    // free practice but earn nothing (the ✓ on the 📚 button shows it happened).
+    completeStory(unitId) {
+      const key = (ST.state.lang || 'de') + ':' + unitId;
+      if (ST.state.stories[key]) return false;
+      ST.state.stories[key] = Date.now();
+      ST.addXp(15);
+      const tr = ST.touchStreak();
+      ST.save();
+      SCR.toast(t('storyXpToast'));
+      if (tr && tr.freezeAwarded) setTimeout(() => SCR.toast(t('toastFreezeEarned')), 1500);
+      this.awardBadges(1800);
+      return true;
+    },
+
+    // One-tap streak repair from the home banner (broken streak >= 5 days).
+    repairStreak() {
+      const n = ST.state.streakRepair;
+      if (!n) return false;
+      ST.repairStreak();
+      SCR.toast(t('toastRepaired', { n: Math.max(n, ST.state.streak.count) }));
+      this.awardBadges(1400);
+      SCR.show('learn');
+      return true;
     },
 
   };
