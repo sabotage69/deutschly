@@ -56,6 +56,51 @@
     AudioSession.exit();
   }
 
+  // ---- typing focus + soft-keyboard guard ----
+  // Mobile webviews (iOS/Telegram) only raise the soft keyboard when an input
+  // gains focus from INSIDE a user gesture; a programmatic focus() (timer,
+  // re-render) places the caret but not the keyboard. So every typing exercise
+  // focuses its input on each card AND keeps a guard armed: the next touch on
+  // the play surface that is not on a control re-focuses the input inside the
+  // gesture, popping the keyboard up. Disarmed centrally by render/finish/abort.
+  let kbdGuard = null;
+  function disarmKbdGuard() {
+    if (kbdGuard) { kbdGuard.el.removeEventListener('pointerdown', kbdGuard.fn, true); kbdGuard = null; }
+  }
+  function armKeyboardGuard(container, getInput) {
+    disarmKbdGuard();
+    if (!container) return;
+    const fn = ev => {
+      const input = getInput();
+      if (!input || !input.isConnected || input.disabled) return;
+      // Never fight the exercise's own buttons (mic, Check, choices, replay…).
+      const tg = ev.target;
+      if (tg && tg.closest && tg.closest('button,input,textarea,select,a,label')) return;
+      if (!input.getClientRects().length) return; // hidden (e.g. flash summary)
+      if (document.activeElement !== input) {
+        try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      }
+    };
+    container.addEventListener('pointerdown', fn, true);
+    kbdGuard = { el: container, fn: fn };
+  }
+  function focusTyping(input) {
+    if (!input) return;
+    const doFocus = () => {
+      if (!input.isConnected) return;
+      try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    };
+    doFocus();
+    // Some webviews drop focus while the DOM settles — retry once, but never
+    // steal focus back from a control the learner already touched.
+    setTimeout(() => {
+      const ae = document.activeElement;
+      if (ae && ae !== document.body && ae.closest &&
+          ae.closest('button,input,textarea,select,a,label')) return;
+      doFocus();
+    }, 80);
+  }
+
   function praise() { const a = t('PRAISE'); return a[Math.floor(Math.random() * a.length)]; }
   function fixLabel() { const a = t('FIX'); return a[Math.floor(Math.random() * a.length)]; }
 
@@ -817,7 +862,7 @@
       this.render();
     },
 
-    abort() { releaseMic(); const rt = this.current; if (rt) { if (rt.autoNext) clearTimeout(rt.autoNext); if (rt.flashCleanup) rt.flashCleanup(); } this.current = null; this.stopSpeaking(); },
+    abort() { releaseMic(); disarmKbdGuard(); const rt = this.current; if (rt) { if (rt.autoNext) clearTimeout(rt.autoNext); if (rt.flashCleanup) rt.flashCleanup(); } this.current = null; this.stopSpeaking(); },
     stopSpeaking() { TTS.stop(); },
 
     progress() {
@@ -833,6 +878,7 @@
       if (rt.autoNext) { clearTimeout(rt.autoNext); rt.autoNext = null; }
       if (rt.flashCleanup) { rt.flashCleanup(); rt.flashCleanup = null; }
       releaseMic(); // any capture left over from the previous item is released
+      disarmKbdGuard(); // the keyboard guard dies with the item it guarded
       const s = rt.session;
       const item = s.items[rt.idx];
       const c = this.container;
@@ -981,6 +1027,7 @@
       rt.finished = true;
       if (rt.autoNext) { clearTimeout(rt.autoNext); rt.autoNext = null; }
       if (rt.flashCleanup) { rt.flashCleanup(); rt.flashCleanup = null; }
+      disarmKbdGuard();
       const gradedTotal = rt.answered;
       const summary = {
         mode: rt.session.mode, kind: rt.session.kind, lessonId: rt.session.lessonId,
@@ -1135,7 +1182,11 @@
       this.wireSpeak(body, item);
       const input = $('#ans', body);
       const retryBox = $('#retry', body);
-      input.focus({ preventScroll: true });
+      // Every typing exercise opens with its field focused; the guard re-focuses
+      // it on the next touch so the soft keyboard comes up even when this render
+      // happened outside a user gesture (timer auto-continue, iOS webview rules).
+      focusTyping(input);
+      armKeyboardGuard(this.container, () => $('#ans', body));
       $all('.umlaut', body).forEach(b => {
         b.onclick = () => {
           SFX.play('tap');
@@ -1769,7 +1820,10 @@
         input.value = '';
         statusEl.textContent = SR ? t('flashSay') : t('flashTypeOnly');
         drawProg();
-        if (input) input.focus({ preventScroll: true });
+        // Every new card re-focuses the field; the item-level guard (armed
+        // below) re-opens the keyboard on the next touch if the webview
+        // refused the programmatic focus.
+        focusTyping(input);
       };
 
       // Top controls are wired ONCE for the whole item — they persist across
@@ -1783,6 +1837,14 @@
       const micBtn = $('#flashMic', body);
       // tap = start; tap again while listening = stop & grade immediately
       if (micBtn) micBtn.onclick = () => { if (flashStop) flashStop(); else startRec(); };
+
+      // Keyboard guard for the whole stack: after every card the field is
+      // re-focused, and if the webview kept the keyboard closed (focus from a
+      // timer isn't a user gesture on iOS), the next touch away from the
+      // controls re-focuses inside the gesture and raises it. finishStack's
+      // summary hides the cluster, and the guard's visibility check then
+      // stands down until Continue starts the next item.
+      armKeyboardGuard(this.container, () => input);
 
       showCard();
     },
