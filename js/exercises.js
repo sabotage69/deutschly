@@ -4,52 +4,46 @@
 
   const MAX_HINT_TRIES = 2; // how many "try again" hints a slight miss may get before it counts as wrong
 
-  // ---- iOS audio-session fix (2026-12 user report: "output sound level
-  // drops after the speaking exercise and stays low for future words") ----
-  // WebKit flips the system audio session to "play-and-record" (call-level,
-  // ~half volume) when mic capture starts and — WebKit bugs 218012 / 236219 —
-  // often does NOT flip it back when capture ends, so every later clip plays
-  // quiet until the app restarts. The documented workaround: pin the session
-  // type around capture and set it back to 'playback' afterwards. No-op on
-  // platforms without navigator.audioSession (Android/desktop).
+  // ---- iOS audio session around mic capture ----
+  // Capture needs 'play-and-record', which plays everything at call volume.
+  // stop() is asynchronous: switching to 'playback' while the mic is still
+  // live leaves iOS stuck in the quiet mode. So the switch waits for the
+  // recognizer's 'end' event, and feedback sounds queue behind it via after().
   const AudioSession = {
-    pinned: false,
-    enter() {
-      try {
-        if (navigator.audioSession && !this.pinned) {
-          navigator.audioSession.type = 'play-and-record';
-          this.pinned = true;
-        }
-      } catch (e) { /* unsupported — ignore */ }
+    active: false, // from capture start until playback level is restored
+    rec: null,
+    timer: null,
+    queue: [],
+    setType(type) {
+      try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* unsupported */ }
     },
-    exit() {
-      try {
-        if (this.pinned) { navigator.audioSession.type = 'playback'; this.pinned = false; }
-      } catch (e) { /* ignore */ }
-      // The session flip can leave the WebAudio context ducked or 'interrupted'
-      // (iOS) — nudge SFX back to health HERE, before any feedback sound is
-      // scheduled, or the completion ding plays quiet/never (user report
-      // 2026-12: "I don't hear sounds for completing tasks after using the mic").
-      const nudge = () => {
-        try {
-          // If WebKit/Telegram flipped the session BACK to play-and-record after
-          // our restore — the async mic release that iOS/Telegram marks with its
-          // own "mic off" chime (user report 2026-12-23: "I hear the mic-off
-          // sound and exactly after that the sound levels get broken") — put it
-          // back. Stuck play-and-record = half-volume output, exactly the
-          // reported broken state. Skipped while a new capture is pinned.
-          if (navigator.audioSession && !this.pinned && navigator.audioSession.type !== 'playback') {
-            navigator.audioSession.type = 'playback';
-          }
-        } catch (e) { /* ignore */ }
-        try { if (window.SFX && SFX.recover) SFX.recover(); } catch (e) { /* ignore */ }
-      };
-      nudge();
-      // One immediate recovery can land BEFORE WebKit finishes the flip, so
-      // nudge twice more on a delay — cheap and idempotent. Previous pending
-      // nudges are cleared so rapid mic toggling can't stack timers.
-      if (this._nudges) this._nudges.forEach(clearTimeout);
-      this._nudges = [setTimeout(nudge, 400), setTimeout(nudge, 1200)];
+    enter(rec) {
+      clearTimeout(this.timer);
+      this.timer = null;
+      this.queue = [];
+      this.rec = rec;
+      this.active = true;
+      this.setType('play-and-record');
+      rec.addEventListener('end', () => { if (this.rec === rec) this.restoreIn(150); });
+    },
+    // Call once the capture was told to stop; the timeout covers engines that never fire 'end'.
+    exit() { if (this.active && !this.timer) this.restoreIn(2000); },
+    after(cb) {
+      if (!this.active) { cb(); return; }
+      this.queue.push(cb);
+      this.exit();
+    },
+    restoreIn(ms) {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        this.active = false;
+        // WebKit ignores setting the value it already has; 'auto' first forces a real switch.
+        this.setType('auto');
+        this.setType('playback');
+        if (window.SFX) SFX.recover();
+        this.queue.splice(0).forEach(cb => cb());
+      }, ms);
     }
   };
   // The SpeechRecognition currently capturing (if any). Item transitions and
@@ -58,6 +52,7 @@
   let liveRec = null;
   function releaseMic() {
     if (liveRec) { try { liveRec.stop(); } catch (e) { /* ignore */ } liveRec = null; }
+    AudioSession.queue = []; // feedback of an item that is gone
     AudioSession.exit();
   }
 
@@ -1288,19 +1283,12 @@
         stopFn = null;
         stopWatchdog();
         try { if (rec) rec.stop(); } catch (e) { /* release the mic */ }
-        // Restore the iOS audio session BEFORE grading: finals can grade
-        // synchronously from onresult/watchdog while onend (which restores
-        // the session) has not fired yet — the 'correct' ding / feedback clip
-        // would then play at call-level volume or be swallowed entirely
-        // (user report 2026-12: sounds missing after mic exercises). exit()
-        // is idempotent, so onend's later call is a harmless no-op.
-        AudioSession.exit();
         body.dataset.locked = '1';
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
       };
-      const finishOk = opts => { unlockMic(); setTimeout(() => self.grade(true, item.wordKey || null, opts || {}), 150); };
-      const finishBad = heard => { unlockMic(); setTimeout(() => self.grade(false, item.wordKey || null, { heard: heard }), 150); };
+      const finishOk = opts => { unlockMic(); AudioSession.after(() => self.grade(true, item.wordKey || null, opts || {})); };
+      const finishBad = heard => { unlockMic(); AudioSession.after(() => self.grade(false, item.wordKey || null, { heard: heard })); };
 
       const selfFallback = () => {
         if (finished) return;
@@ -1359,8 +1347,7 @@
         // misheard? give the mic another go (up to MAX_HINT_TRIES), then fail
         if (tries < MAX_HINT_TRIES) {
           tries++;
-          AudioSession.exit(); // capture is over — restore level BEFORE the 'near' cue
-          SFX.play('near');
+          AudioSession.after(() => SFX.play('near'));
           statusEl.textContent = t('micNoCatch');
           const nm = utils.wordNear(variants[0].split(/\s+/), target.split(' '));
           if (nm) { retryBox.innerHTML = self.nearHintHtml(nm, variants[0].split(/\s+/)); retryBox.hidden = false; }
@@ -1387,7 +1374,7 @@
         try { recObj = new SR(); } catch (e) { micBtn.classList.remove('recording'); releaseMic(); selfFallback(); return; }
         rec = recObj;
         liveRec = recObj; // EX.render/abort release this if the item goes away mid-capture
-        AudioSession.enter(); // pin iOS session BEFORE capture so playback level survives
+        AudioSession.enter(recObj);
         recObj.lang = (window.DATA && DATA.speechLang) || 'de-DE';
         recObj.interimResults = true;
         recObj.maxAlternatives = 1;
@@ -1426,7 +1413,7 @@
           micBtn.classList.remove('recording');
           stopFn = null;
           liveRec = null;
-          AudioSession.exit(); // capture over — restore full playback level (iOS fix)
+          AudioSession.exit();
           stopWatchdog();
           if (finished || gradedOnce) return;
           const txt = (finalTxt || interimTxt || heardEl.textContent || '').trim();
@@ -1594,7 +1581,7 @@
         stopFlashWatchdog();
         flashStop = null;
         liveRec = null;
-        AudioSession.exit(); // capture over — restore full playback level (iOS fix)
+        AudioSession.exit();
         try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
         rec = null;
       };
@@ -1641,7 +1628,7 @@
           if (utils.typoInfo(v, label).typo || utils.typoInfo(v, w.de).typo) { ok = true; break; }
         }
         const cardEl = $('#flashCard', body);
-        SFX.play(ok ? 'correct' : 'wrong');
+        AudioSession.after(() => SFX.play(ok ? 'correct' : 'wrong'));
         haptic(ok);
         if (ok) {
           // First-try recall strengthens the SRS card (a requeued win stays neutral).
@@ -1665,7 +1652,7 @@
           if (cardEl) cardEl.classList.add('flash-bad');
           const statusEl = $('#flashStatus', body);
           if (statusEl) statusEl.textContent = t('flashMissed');
-          setTimeout(() => { if (alive()) TTS.speak(label); }, 400);
+          setTimeout(() => AudioSession.after(() => { if (alive()) TTS.speak(label); }), 400);
           if (card.tries >= 1) {
             if (rt.handlers.onGrade) rt.handlers.onGrade(srsKey(w.de), false);
             stack.shift();
@@ -1689,7 +1676,7 @@
         try { ro = new SR(); } catch (e) { return; }
         rec = ro;
         liveRec = ro; // released by stopRec / EX.render / EX.abort
-        AudioSession.enter(); // pin iOS session BEFORE capture so playback level survives
+        AudioSession.enter(ro);
         ro.lang = (window.DATA && DATA.speechLang) || 'de-DE';
         ro.interimResults = true;
         ro.maxAlternatives = 1;
@@ -1726,7 +1713,7 @@
         ro.onend = () => {
           flashStop = null;
           liveRec = null;
-          AudioSession.exit(); // capture over — restore full playback level (iOS fix)
+          AudioSession.exit();
           stopFlashWatchdog();
           if (locked || !alive() || gradedOnce) return;
           const txt = (finalTxt || interimTxt).trim();
