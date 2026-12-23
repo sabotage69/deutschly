@@ -2,11 +2,13 @@
 // capture, resumes only after the recognizer ended, and feedback waits for it.
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '../js/exercises.js'), 'utf8');
-const code = src.slice(src.indexOf('  const AudioSession = {'), src.indexOf('  // The SpeechRecognition currently capturing'));
+const code = src.slice(src.indexOf('  const IOS ='), src.indexOf('  // The SpeechRecognition currently capturing'));
 const log = [];
 const SFX = { hold() { log.push('hold'); }, release() { log.push('release'); } };
-const nav = { audioSession: { set type(v) { log.push(v); } } };
-const AS = new Function('SFX', 'navigator', code + 'return AudioSession;')(SFX, nav);
+const nav = { userAgent: 'Android', audioSession: { set type(v) { log.push(v); } } };
+const make = (n, win) => new Function('SFX', 'navigator', 'window', 'speechSynthesis', 'SpeechSynthesisUtterance',
+  code + 'return AudioSession;')(SFX, n, win, win.speechSynthesis, function () {});
+const AS = make(nav, {});
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -33,6 +35,24 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   AS.after(() => log.push('ding')); // 'end' never arrives: timeout resumes
   await wait(2200);
   assert.deepStrictEqual(log.splice(0), ['auto', 'auto', 'release', 'ding']);
+  // iOS: each capture waits for a primed utterance; a heard one is not cut.
+  const said = [];
+  const ios = make({ userAgent: 'iPhone' }, { speechSynthesis: { speak(u) { said.push(u); } } });
+  let opened = 0;
+  ios.open(() => opened++); ios.open(() => opened++);
+  assert.deepStrictEqual([said.length, opened], [1, 0]);
+  said[0].onend();
+  assert.strictEqual(opened, 1);
+  const r = new EventTarget(); let stops = 0; r.stop = () => stops++;
+  ios.enter(r);
+  r.dispatchEvent(new Event('result'));
+  ios.end(r);
+  await wait(500);
+  assert.strictEqual(stops, 0);
+  await wait(2700);
+  assert.strictEqual(stops, 1); // backstop
+  log.length = 0;
+
   // Real SFX: a tap during capture must not resume the context.
   const win = { AudioContext: class {
     constructor() { this.state = 'running'; this.destination = {}; }

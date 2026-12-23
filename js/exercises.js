@@ -11,11 +11,44 @@
   // AudioContext counts). So: set the type and pause SFX before capture, reset
   // the type as the capture is told to stop, resume SFX after the recognizer's
   // 'end' event. Feedback sounds queue behind that via after().
+  // iOS 27 (WebKit bug 321436): once a capture is cut by stop()/abort(), later
+  // ones hear nothing. Known workaround, both parts needed: play a
+  // speechSynthesis utterance right before each capture, and let captures end
+  // by themselves. Hence open() and end().
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const NO_SPEECH_MS = IOS ? 15000 : 7000; // giving up cuts the capture, so be patient on iOS
   const AudioSession = {
     active: false, // from capture start until SFX is resumed
     rec: null,
     timer: null,
     queue: [],
+    opening: null,
+    // Run cb when a new capture may start; ignored while another one is opening.
+    open(cb) {
+      if (this.opening) return;
+      const token = this.opening = {};
+      this.after(() => this.prime(() => {
+        if (this.opening !== token) return; // item is gone
+        this.opening = null;
+        cb();
+      }));
+    },
+    prime(cb) {
+      if (!IOS || !window.speechSynthesis) { cb(); return; }
+      let done = false;
+      const go = () => { if (!done) { done = true; cb(); } };
+      const u = this.utterance = new SpeechSynthesisUtterance('a'); // referenced, or iOS may drop its events
+      u.volume = 0;
+      u.onend = u.onerror = go;
+      setTimeout(go, 2000);
+      speechSynthesis.speak(u);
+    },
+    // Finish a capture. With speech heard, iOS ends it by itself; stop() is the backstop.
+    end(rec) {
+      const stop = () => { try { rec.stop(); } catch (e) { /* already over */ } };
+      if (IOS && rec.heard) setTimeout(stop, 3000); else stop();
+    },
     setType(type) {
       try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* unsupported */ }
     },
@@ -27,13 +60,20 @@
       this.active = true;
       SFX.hold();
       this.setType('play-and-record');
+      rec.stage = 'start()';
+      ['start', 'audiostart', 'speechstart'].forEach(type => rec.addEventListener(type, () => { rec.stage = type; }));
+      rec.addEventListener('result', () => {
+        if (rec.heard) return;
+        rec.heard = true;
+        this.setType('auto'); // the capture may end by itself any moment now
+      });
       rec.addEventListener('end', () => { if (this.rec === rec) this.restoreIn(150); });
     },
     // Call once the capture was told to stop; the timeout covers engines that never fire 'end'.
     exit() {
       if (!this.active || this.timer) return;
       this.setType('auto');
-      this.restoreIn(2000);
+      this.restoreIn(IOS ? 5000 : 2000);
     },
     after(cb) {
       if (!this.active) { cb(); return; }
@@ -57,6 +97,7 @@
   let liveRec = null;
   function releaseMic() {
     if (liveRec) { try { liveRec.stop(); } catch (e) { /* ignore */ } liveRec = null; }
+    AudioSession.opening = null;
     AudioSession.queue = []; // feedback of an item that is gone
     AudioSession.exit();
   }
@@ -1373,7 +1414,7 @@
         heardEl = $('#micHeard', body), retryBox = $('#retry', body);
       if (repeat) {
         // No playback while the mic is listening: it would lock iOS in call mode.
-        const say = rate => { if (!stopFn) AudioSession.after(() => TTS.speak(item.speak, null, rate)); };
+        const say = rate => { if (!stopFn && !AudioSession.opening) AudioSession.after(() => TTS.speak(item.speak, null, rate)); };
         $('#q-speak', body).onclick = () => say();
         $('#q-slow', body).onclick = () => say(0.65);
       }
@@ -1389,7 +1430,7 @@
         finished = true;
         stopFn = null;
         stopWatchdog();
-        try { if (rec) rec.stop(); } catch (e) { /* release the mic */ }
+        if (rec) AudioSession.end(rec);
         body.dataset.locked = '1';
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
@@ -1405,7 +1446,7 @@
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
         statusEl.textContent = '';
-        retryBox.innerHTML = '<div class="retry-hint">' + esc(t('speakNoMic')) + ' <small>[' + esc(micErr) + ']</small></div>' +
+        retryBox.innerHTML = '<div class="retry-hint">' + esc(t('speakNoMic')) + ' <small>[' + esc(micErr + (rec ? ', ' + rec.stage : '') + ', ' + ((navigator.userAgent.match(/(?:OS |Version\/)[\d_.]+/g) || []).join(' '))) + ']</small></div>' +
           '<button class="btn btn-green" id="selfgrade" style="margin-top:10px;width:100%">' + esc(t('btnSelfGrade')) + '</button>';
         retryBox.hidden = false;
         $('#selfgrade', retryBox).onclick = () => {
@@ -1455,6 +1496,7 @@
         if (tries < MAX_HINT_TRIES) {
           tries++;
           AudioSession.after(() => SFX.play('near'));
+          micBtn.classList.remove('recording');
           statusEl.textContent = t('micNoCatch');
           const nm = utils.wordNear(variants[0].split(/\s+/), target.split(' '));
           if (nm) { retryBox.innerHTML = self.nearHintHtml(nm, variants[0].split(/\s+/)); retryBox.hidden = false; }
@@ -1468,7 +1510,12 @@
         if (!SR) { micErr = 'unsupported'; selfFallback(); return; }
         TTS.stop(); // never listen while a clip is still playing
         stopWatchdog();
-        try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
+        retryBox.hidden = true;
+        statusEl.textContent = '…';
+        AudioSession.open(listen);
+      };
+      const listen = () => {
+        if (finished || body.dataset.locked) return;
         heardEl.textContent = '';
         heardEl.classList.remove('heard-ok');
         retryBox.hidden = true;
@@ -1487,6 +1534,7 @@
         recObj.maxAlternatives = 1;
         recObj.continuous = false;
         recObj.onresult = ev => {
+          if (gradedOnce) return; // still ending by itself
           let interim = '';
           let gotFinal = false;
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -1504,7 +1552,7 @@
             gradedOnce = true;
             stopFn = null;
             stopWatchdog();
-            try { recObj.stop(); } catch (e) { /* ignore */ }
+            AudioSession.end(recObj);
             gradeSpoken((finalTxt + ' ' + interim).trim());
           }
         };
@@ -1547,10 +1595,10 @@
             if (!gradedOnce && !finished) {
               gradedOnce = true;
               stopFn = null;
-              try { recObj.stop(); } catch (e) { /* ignore */ }
+              AudioSession.end(recObj);
               gradeSpoken((finalTxt + ' ' + interimTxt).trim());
             }
-          } else if (!hasText && Date.now() - t0 > 7000) {
+          } else if (!hasText && Date.now() - t0 > NO_SPEECH_MS) {
             stopWatchdog();
             try { recObj.stop(); } catch (e) { /* ignore */ }
           }
@@ -1562,7 +1610,7 @@
           if (finished || body.dataset.locked) return;
           stopFn = null;
           stopWatchdog();
-          try { recObj.stop(); } catch (e) { /* ignore */ }
+          AudioSession.end(recObj);
           const txt = (finalTxt + ' ' + interimTxt).trim();
           if (!txt) return; // onend reports "nothing heard" and owns the retry count
           gradedOnce = true;
@@ -1689,8 +1737,9 @@
         stopFlashWatchdog();
         flashStop = null;
         liveRec = null;
+        AudioSession.opening = null;
         AudioSession.exit();
-        try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
+        if (rec) AudioSession.end(rec);
         rec = null;
       };
 
@@ -1744,7 +1793,7 @@
           cleared++;
           if (cardEl) cardEl.classList.add('flash-ok');
           stack.shift();
-          setTimeout(() => { if (alive()) showCard(); }, 450);
+          AudioSession.after(() => setTimeout(() => { if (alive()) showCard(); }, 450));
         } else {
           // Flip: reveal the answer, speak it (target language only), and send
           // the card to the back of the stack — or retire it after 2 misses.
@@ -1760,7 +1809,7 @@
           if (cardEl) cardEl.classList.add('flash-bad');
           const statusEl = $('#flashStatus', body);
           if (statusEl) statusEl.textContent = t('flashMissed');
-          setTimeout(() => AudioSession.after(() => { if (alive()) TTS.speak(label); }), 400);
+          AudioSession.after(() => setTimeout(() => { if (alive()) TTS.speak(label); }, 400));
           if (card.tries >= 1) {
             if (rt.handlers.onGrade) rt.handlers.onGrade(srsKey(w.de), false);
             stack.shift();
@@ -1768,7 +1817,7 @@
             card.tries = 1;
             stack.push(stack.shift());
           }
-          setTimeout(() => { if (alive()) showCard(); }, 1900);
+          AudioSession.after(() => setTimeout(() => { if (alive()) showCard(); }, 1900));
         }
       };
 
@@ -1776,7 +1825,11 @@
         if (locked || !alive() || !SR) return;
         TTS.stop(); // never listen while a clip is still playing
         stopFlashWatchdog();
-        try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
+        statusEl.textContent = '…';
+        AudioSession.open(listen);
+      };
+      const listen = () => {
+        if (locked || !alive()) return;
         const statusEl = $('#flashStatus', body);
         let finalTxt = '', interimTxt = '', noCatch = 0, ro, gradedOnce = false;
         let lastTs = Date.now();
@@ -1794,10 +1847,11 @@
           gradedOnce = true;
           flashStop = null;
           stopFlashWatchdog();
-          try { ro.stop(); } catch (e) { /* ignore */ }
+          AudioSession.end(ro);
           answerFlash(txt);
         };
         ro.onresult = ev => {
+          if (gradedOnce) return; // still ending by itself
           let interim = '';
           let gotFinal = false;
           for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -1842,7 +1896,7 @@
           if (hasText && silent > 900) {
             stopFlashWatchdog();
             finishWith((finalTxt + ' ' + interimTxt).trim());
-          } else if (!hasText && Date.now() - t0 > 7000) {
+          } else if (!hasText && Date.now() - t0 > NO_SPEECH_MS) {
             stopFlashWatchdog();
             try { ro.stop(); } catch (e) { /* ignore */ }
           }
@@ -1855,7 +1909,7 @@
           flashStop = null;
           stopFlashWatchdog();
           const txt = (finalTxt + ' ' + interimTxt).trim();
-          try { ro.stop(); } catch (e) { /* ignore */ }
+          AudioSession.end(ro);
           if (!txt) return; // onend reports "nothing heard"
           finishWith(txt);
         };
