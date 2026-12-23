@@ -1,57 +1,53 @@
-// node tools/_audiosessiontest.js — mic release order: SFX is paused for the
-// capture, resumes only after the recognizer ended, and feedback waits for it.
+// node tools/_audiosessiontest.js — mic release order: SFX keeps running
+// during capture, volume is restored after it ended, and feedback waits for it.
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '../js/exercises.js'), 'utf8');
-const code = src.slice(src.indexOf('  const IOS ='), src.indexOf('  // The SpeechRecognition currently capturing'));
+const code = src.slice(src.indexOf('  const AudioSession = {'), src.indexOf('  // The SpeechRecognition currently capturing'));
 const log = [];
-const SFX = { hold() { log.push('hold'); }, release() { log.push('release'); } };
-const nav = { userAgent: 'Android', audioSession: { set type(v) { log.push(v); } } };
-const make = (n, win) => new Function('SFX', 'navigator', 'window', 'speechSynthesis', 'SpeechSynthesisUtterance',
-  code + 'return AudioSession;')(SFX, n, win, win.speechSynthesis, function () {});
-const AS = make(nav, {});
+const SFX = { hold() { log.push('hold'); return Promise.resolve(); }, release() { log.push('release'); } };
+const nav = { audioSession: { set type(v) { log.push(v); } } };
+const AS = new Function('SFX', 'navigator', code + 'return AudioSession;')(SFX, nav);
 const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const START = ['release', 'play-and-record'], RESTORE = ['hold', 'auto', 'playback', 'release'];
 
 (async () => {
   AS.after(() => log.push('typed')); // no capture: immediate
   assert.deepStrictEqual(log.splice(0), ['typed']);
 
-  const rec = new EventTarget();
-  AS.enter(rec);
-  AS.after(() => log.push('ding'));
-  await wait(300);
-  assert.deepStrictEqual(log.splice(0), ['hold', 'play-and-record', 'auto']); // stopping: type reset, SFX still paused
-  rec.dispatchEvent(new Event('end'));
-  AS.exit(); // onend handlers call this too; must not postpone the resume
-  await wait(300);
-  assert.deepStrictEqual(log.splice(0), ['auto', 'release', 'ding']);
+  // Two captures in a row behave the same.
+  for (let n = 0; n < 2; n++) {
+    const rec = new EventTarget();
+    AS.enter(rec);
+    AS.after(() => log.push('ding'));
+    await wait(300);
+    assert.deepStrictEqual(log.splice(0), START); // still capturing: nothing touched
+    rec.dispatchEvent(new Event('end'));
+    AS.exit(); // onend handlers call this too; must not postpone the restore
+    await wait(600);
+    assert.deepStrictEqual(log.splice(0), [...RESTORE, 'ding']);
+  }
 
   // A replaced recognizer's late 'end' must not end the new capture.
   const a = new EventTarget(), b = new EventTarget();
   AS.enter(a); AS.enter(b);
   a.dispatchEvent(new Event('end'));
   await wait(300);
-  assert.deepStrictEqual(log.splice(0), ['hold', 'play-and-record', 'hold', 'play-and-record']);
+  assert.deepStrictEqual(log.splice(0), [...START, ...START]);
 
-  AS.after(() => log.push('ding')); // 'end' never arrives: timeout resumes
-  await wait(2200);
-  assert.deepStrictEqual(log.splice(0), ['auto', 'auto', 'release', 'ding']);
-  // iOS: each capture waits for a primed utterance; a heard one is not cut.
-  const said = [];
-  const ios = make({ userAgent: 'iPhone' }, { speechSynthesis: { speak(u) { said.push(u); } } });
-  let opened = 0;
-  ios.open(() => opened++); ios.open(() => opened++);
-  assert.deepStrictEqual([said.length, opened], [1, 0]);
-  said[0].onend();
-  assert.strictEqual(opened, 1);
-  const r = new EventTarget(); let stops = 0; r.stop = () => stops++;
-  ios.enter(r);
-  r.dispatchEvent(new Event('result'));
-  ios.end(r);
+  AS.after(() => log.push('ding')); // 'end' never arrives: timeout restores
+  await wait(2500);
+  assert.deepStrictEqual(log.splice(0), [...RESTORE, 'ding']);
+
+  // A capture starting halfway through a restore wins.
+  const hold = SFX.hold;
+  SFX.hold = () => { log.push('hold'); return new Promise(() => {}); };
+  AS.restoreIn(0);
+  await wait(100);
+  AS.enter(new EventTarget());
   await wait(500);
-  assert.strictEqual(stops, 0);
-  await wait(2700);
-  assert.strictEqual(stops, 1); // backstop
-  log.length = 0;
+  assert.deepStrictEqual(log.splice(0), ['hold', ...START]);
+  SFX.hold = hold;
 
   // Real SFX: a tap during capture must not resume the context.
   const win = { AudioContext: class {

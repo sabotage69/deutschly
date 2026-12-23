@@ -54,12 +54,12 @@
       this._build(AC);
     },
 
-    // Silence the context while the mic is open (see AudioSession in
+    // Pause the context while playback volume is restored (see AudioSession in
     // exercises.js); taps must not resume it, hence the flag in ensure().
     held: false,
     hold() {
       this.held = true;
-      if (this.ctx) this.ctx.suspend().catch(() => {});
+      return this.ctx ? this.ctx.suspend().catch(() => {}) : Promise.resolve();
     },
     release() {
       this.held = false;
