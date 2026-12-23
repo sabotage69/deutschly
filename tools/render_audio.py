@@ -72,8 +72,16 @@ def save_state(state):
     os.replace(tmp, STATE_PATH)
 
 
+# Cache-bust stamp for every clip URL (2026-12): filenames are sha1-of-KEY, so
+# a re-recorded or loudness-normalized clip keeps its name and devices would
+# serve stale bytes from cache. Bumped on every render run; tools/
+# normalize_audio.py batches carry the same idea via their own map rewrite.
+AUDIO_STAMP = time.strftime('%Y%m%d%H%M')
+
+
 def write_map(mapping):
-    body = 'window.AUDIO_MAP = ' + json.dumps(mapping, ensure_ascii=False, sort_keys=True) + ';\n'
+    stamped = {k: v + '?v=' + AUDIO_STAMP for k, v in mapping.items()}
+    body = 'window.AUDIO_MAP = ' + json.dumps(stamped, ensure_ascii=False, sort_keys=True) + ';\n'
     tmp = MAP_JS + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         f.write(body)
@@ -81,7 +89,11 @@ def write_map(mapping):
 
 
 def convert_to_mp3(wav_path, mp3_path):
+    # loudnorm single-pass: new clips land at the same -18 LUFS target as the
+    # batch-normalized library (tools/normalize_audio.py), so word levels stay
+    # consistent without a second lossy generation (input here is still WAV).
     r = subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', wav_path,
+                        '-af', 'loudnorm=I=-18:TP=-1.5:LRA=11',
                         '-ar', '24000', '-ac', '1', '-b:a', '80k', mp3_path],
                        capture_output=True, text=True, timeout=60)
     return r.returncode == 0 and os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 1000

@@ -4,6 +4,39 @@
 
   const MAX_HINT_TRIES = 2; // how many "try again" hints a slight miss may get before it counts as wrong
 
+  // ---- iOS audio-session fix (2026-12 user report: "output sound level
+  // drops after the speaking exercise and stays low for future words") ----
+  // WebKit flips the system audio session to "play-and-record" (call-level,
+  // ~half volume) when mic capture starts and — WebKit bugs 218012 / 236219 —
+  // often does NOT flip it back when capture ends, so every later clip plays
+  // quiet until the app restarts. The documented workaround: pin the session
+  // type around capture and set it back to 'playback' afterwards. No-op on
+  // platforms without navigator.audioSession (Android/desktop).
+  const AudioSession = {
+    pinned: false,
+    enter() {
+      try {
+        if (navigator.audioSession && !this.pinned) {
+          navigator.audioSession.type = 'play-and-record';
+          this.pinned = true;
+        }
+      } catch (e) { /* unsupported — ignore */ }
+    },
+    exit() {
+      try {
+        if (this.pinned) { navigator.audioSession.type = 'playback'; this.pinned = false; }
+      } catch (e) { /* ignore */ }
+    }
+  };
+  // The SpeechRecognition currently capturing (if any). Item transitions and
+  // session abort release it, so the mic never stays hot between exercises
+  // and the audio session can never get stuck in play-and-record.
+  let liveRec = null;
+  function releaseMic() {
+    if (liveRec) { try { liveRec.stop(); } catch (e) { /* ignore */ } liveRec = null; }
+    AudioSession.exit();
+  }
+
   function praise() { const a = t('PRAISE'); return a[Math.floor(Math.random() * a.length)]; }
   function fixLabel() { const a = t('FIX'); return a[Math.floor(Math.random() * a.length)]; }
 
@@ -754,7 +787,7 @@
       this.render();
     },
 
-    abort() { this.current = null; this.stopSpeaking(); },
+    abort() { releaseMic(); this.current = null; this.stopSpeaking(); },
     stopSpeaking() { TTS.stop(); },
 
     progress() {
@@ -765,6 +798,7 @@
 
     render() {
       const rt = this.current;
+      releaseMic(); // any capture left over from the previous item is released
       const s = rt.session;
       const item = s.items[rt.idx];
       const c = this.container;
@@ -1176,7 +1210,6 @@
       }
       h += '<div class="speak-zone">' +
         '<button class="mic-btn" id="mic" aria-label="Speak">🎤</button>' +
-        '<button class="mic-done" id="micDone" hidden>' + esc(t('micDone')) + '</button>' +
         '<div class="mic-status" id="micStatus">' + esc(t('micTap')) + '</div>' +
         '<div class="mic-heard" id="micHeard"></div>' +
         '</div>' +
@@ -1185,34 +1218,36 @@
 
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const micBtn = $('#mic', body), statusEl = $('#micStatus', body),
-        heardEl = $('#micHeard', body), retryBox = $('#retry', body),
-        doneBtn = $('#micDone', body);
+        heardEl = $('#micHeard', body), retryBox = $('#retry', body);
       if (repeat) {
         const b = $('#q-speak', body); if (b) b.onclick = () => TTS.speak(item.speak);
         const sb = $('#q-slow', body); if (sb) sb.onclick = () => TTS.speak(item.speak, null, 0.65);
       }
 
       let finished = false, tries = 0, noCatch = 0, rec = null, wdTimer = null;
+      // While a recording is live, stopFn points at "tap the mic again = stop
+      // & grade NOW" (user request 2026-12: the mic button itself replaces
+      // the old separate Done button). Null whenever no capture is running.
+      let stopFn = null;
       const stopWatchdog = () => { if (wdTimer) { clearInterval(wdTimer); wdTimer = null; } };
-      const hideDone = () => { if (doneBtn) doneBtn.hidden = true; };
 
       const unlockMic = () => {
         finished = true;
+        stopFn = null;
         stopWatchdog();
-        hideDone();
         try { if (rec) rec.stop(); } catch (e) { /* release the mic */ }
         body.dataset.locked = '1';
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
       };
-      const finishOk = opts => { unlockMic(); setTimeout(() => self.grade(true, item.wordKey || null, opts || {}), 300); };
-      const finishBad = heard => { unlockMic(); setTimeout(() => self.grade(false, item.wordKey || null, { heard: heard }), 300); };
+      const finishOk = opts => { unlockMic(); setTimeout(() => self.grade(true, item.wordKey || null, opts || {}), 150); };
+      const finishBad = heard => { unlockMic(); setTimeout(() => self.grade(false, item.wordKey || null, { heard: heard }), 150); };
 
       const selfFallback = () => {
         if (finished) return;
         finished = true;
+        stopFn = null;
         stopWatchdog();
-        hideDone();
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
         statusEl.textContent = '';
@@ -1285,13 +1320,14 @@
         retryBox.hidden = true;
         statusEl.textContent = t('micListening');
         micBtn.classList.add('recording');
-        if (doneBtn) doneBtn.hidden = false; // confirm-all-spoken escape while listening
         let finalTxt = '', interimTxt = '', gradedOnce = false;
         let lastTs = Date.now();
         const t0 = Date.now();
         let recObj;
-        try { recObj = new SR(); } catch (e) { micBtn.classList.remove('recording'); hideDone(); selfFallback(); return; }
+        try { recObj = new SR(); } catch (e) { micBtn.classList.remove('recording'); releaseMic(); selfFallback(); return; }
         rec = recObj;
+        liveRec = recObj; // EX.render/abort release this if the item goes away mid-capture
+        AudioSession.enter(); // pin iOS session BEFORE capture so playback level survives
         recObj.lang = (window.DATA && DATA.speechLang) || 'de-DE';
         recObj.interimResults = true;
         recObj.maxAlternatives = 1;
@@ -1312,6 +1348,7 @@
           // recognition finish"). The mic stops itself; onend stays a no-op.
           if (gotFinal && !gradedOnce && !finished) {
             gradedOnce = true;
+            stopFn = null;
             stopWatchdog();
             try { recObj.stop(); } catch (e) { /* ignore */ }
             gradeSpoken((finalTxt + ' ' + interim).trim());
@@ -1319,13 +1356,17 @@
         };
         recObj.onerror = ev => {
           micBtn.classList.remove('recording');
-          hideDone();
+          stopFn = null;
+          liveRec = null;
+          AudioSession.exit();
           stopWatchdog();
           if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) selfFallback();
         };
         recObj.onend = () => {
           micBtn.classList.remove('recording');
-          hideDone();
+          stopFn = null;
+          liveRec = null;
+          AudioSession.exit(); // capture over — restore full playback level (iOS fix)
           stopWatchdog();
           if (finished || gradedOnce) return;
           const txt = (finalTxt || interimTxt || heardEl.textContent || '').trim();
@@ -1339,31 +1380,45 @@
           gradeSpoken(txt);
         };
         // Watchdog: recognition engines can sit on "Listening…" for seconds
-        // after speech ends. Force-stop shortly after things go quiet so the
-        // answer is graded NOW, and cap silent recordings at 7 s.
+        // after speech ends — or never emit a final result at all. The moment
+        // things go quiet with text in hand, grade NOW from what was heard
+        // (user: "accept the answer immediately"); silent recordings cap at 7 s.
         wdTimer = setInterval(() => {
           if (finished) { stopWatchdog(); return; }
           const silent = Date.now() - lastTs;
           const hasText = !!(finalTxt || interimTxt);
-          if ((hasText && silent > 1800) || (!hasText && Date.now() - t0 > 7000)) {
+          if (hasText && silent > 900) {
+            stopWatchdog();
+            if (!gradedOnce && !finished) {
+              gradedOnce = true;
+              stopFn = null;
+              try { recObj.stop(); } catch (e) { /* ignore */ }
+              gradeSpoken((finalTxt + ' ' + interimTxt).trim());
+            }
+          } else if (!hasText && Date.now() - t0 > 7000) {
             stopWatchdog();
             try { recObj.stop(); } catch (e) { /* ignore */ }
           }
-        }, 250);
-        try { recObj.start(); } catch (e) { micBtn.classList.remove('recording'); hideDone(); selfFallback(); }
+        }, 200);
+        try { recObj.start(); } catch (e) { micBtn.classList.remove('recording'); releaseMic(); selfFallback(); }
+        // Tap-the-mic-again = stop & grade immediately with what was heard.
+        // Empty input is left to onend's "didn't catch" path (single count).
+        stopFn = () => {
+          if (finished || body.dataset.locked) return;
+          stopFn = null;
+          stopWatchdog();
+          try { recObj.stop(); } catch (e) { /* ignore */ }
+          const txt = (finalTxt + ' ' + interimTxt).trim();
+          if (!txt) return; // onend reports "nothing heard" and owns the retry count
+          gradedOnce = true;
+          gradeSpoken(txt);
+        };
       };
 
-      micBtn.onclick = startRec;
-      // "Done" button (user request): confirms ALL words were spoken — finalizes
-      // grading with whatever was heard instead of waiting for the engine.
-      if (doneBtn) doneBtn.onclick = () => {
-        if (finished || body.dataset.locked) return;
-        hideDone();
-        stopWatchdog();
-        try { if (rec) rec.stop(); } catch (e) { /* ignore */ }
-        // onend then grades the heard text (interim included); empty input
-        // falls into the no-catch path so the learner can retry.
-      };
+      // The mic button is the whole control set (user request 2026-12): tap
+      // to start listening, tap again to stop & grade — no separate Done
+      // button anymore.
+      micBtn.onclick = () => { if (stopFn) stopFn(); else startRec(); };
     },
 
     // ----- Cloze "Complete the sentence" (Duolingo fill-in-the-blank) -----
@@ -1412,6 +1467,9 @@
       const stack = item.words.map(w => ({ w: w, tries: 0 }));
       const total = stack.length;
       let cleared = 0, locked = false, rec = null, flashWd = null;
+      // Tap-the-mic-again = stop & grade (replaces the old Done button,
+      // user request 2026-12). Set while a recording is live, else null.
+      let flashStop = null;
 
       body.innerHTML =
         '<div class="q">' + esc(item.prompt) + '</div>' +
@@ -1425,7 +1483,9 @@
       const stopFlashWatchdog = () => { if (flashWd) { clearInterval(flashWd); flashWd = null; } };
       const stopRec = () => {
         stopFlashWatchdog();
-        const fd = $('#flashDone', body); if (fd) fd.hidden = true;
+        flashStop = null;
+        liveRec = null;
+        AudioSession.exit(); // capture over — restore full playback level (iOS fix)
         try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
         rec = null;
       };
@@ -1510,21 +1570,21 @@
         stopFlashWatchdog();
         try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
         const statusEl = $('#flashStatus', body);
-        const doneBtn = $('#flashDone', body);
-        if (doneBtn) doneBtn.hidden = false; // confirm-all-spoken escape while listening
         let finalTxt = '', interimTxt = '', noCatch = 0, ro, gradedOnce = false;
         let lastTs = Date.now();
         const t0 = Date.now();
-        try { ro = new SR(); } catch (e) { if (doneBtn) doneBtn.hidden = true; return; }
+        try { ro = new SR(); } catch (e) { return; }
         rec = ro;
+        liveRec = ro; // released by stopRec / EX.render / EX.abort
+        AudioSession.enter(); // pin iOS session BEFORE capture so playback level survives
         ro.lang = (window.DATA && DATA.speechLang) || 'de-DE';
         ro.interimResults = true;
         ro.maxAlternatives = 1;
         ro.continuous = false;
-        const hideFlashDone = () => { if (doneBtn) doneBtn.hidden = true; };
         const finishWith = txt => {
           if (gradedOnce || locked || !alive()) return;
           gradedOnce = true;
+          flashStop = null;
           stopFlashWatchdog();
           try { ro.stop(); } catch (e) { /* ignore */ }
           answerFlash(txt);
@@ -1544,12 +1604,16 @@
           if (gotFinal) finishWith((finalTxt + ' ' + interim).trim());
         };
         ro.onerror = ev => {
-          hideFlashDone();
+          flashStop = null;
+          liveRec = null;
+          AudioSession.exit();
           stopFlashWatchdog();
           if (statusEl && ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) statusEl.textContent = t('speakNoMic');
         };
         ro.onend = () => {
-          hideFlashDone();
+          flashStop = null;
+          liveRec = null;
+          AudioSession.exit(); // capture over — restore full playback level (iOS fix)
           stopFlashWatchdog();
           if (locked || !alive() || gradedOnce) return;
           const txt = (finalTxt || interimTxt).trim();
@@ -1560,23 +1624,32 @@
           }
           finishWith(txt);
         };
-        // watchdog: force-stop shortly after speech goes quiet so the card is
-        // graded now instead of after the engine's end-of-speech timeout
+        // watchdog: the moment speech goes quiet with text in hand, grade the
+        // card NOW instead of waiting for the engine's end-of-speech timeout
+        // (user: "accept the answer immediately"); silent recordings cap at 7 s
         flashWd = setInterval(() => {
           if (locked || !alive()) { stopFlashWatchdog(); return; }
           const silent = Date.now() - lastTs;
           const hasText = !!(finalTxt || interimTxt);
-          if ((hasText && silent > 1800) || (!hasText && Date.now() - t0 > 7000)) {
+          if (hasText && silent > 900) {
+            stopFlashWatchdog();
+            finishWith((finalTxt + ' ' + interimTxt).trim());
+          } else if (!hasText && Date.now() - t0 > 7000) {
             stopFlashWatchdog();
             try { ro.stop(); } catch (e) { /* ignore */ }
           }
-        }, 250);
+        }, 200);
         try { ro.start(); } catch (e) { /* ignore */ }
-        if (doneBtn) doneBtn.onclick = () => {
+        // Tap-the-mic-again = stop & grade with what was heard so far. Empty
+        // input is left to onend's "didn't catch" path (single no-catch count).
+        flashStop = () => {
           if (locked || !alive()) return;
-          hideFlashDone();
+          flashStop = null;
           stopFlashWatchdog();
-          try { if (rec) rec.stop(); } catch (e) { /* ignore */ }
+          const txt = (finalTxt + ' ' + interimTxt).trim();
+          try { ro.stop(); } catch (e) { /* ignore */ }
+          if (!txt) return; // onend reports "nothing heard"
+          finishWith(txt);
         };
       };
 
@@ -1591,7 +1664,7 @@
           '<div class="flash-front" id="flashFront"><div class="flash-en">' + esc(w.en) + '</div></div>' +
           '<div class="flash-back" id="flashBack" hidden></div>' +
           '</div>' +
-          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button><button class="mic-done mic-done-sm" id="flashDone" hidden>' + esc(t('micDone')) + '</button></div>' : '') +
+          (SR ? '<div class="speak-row"><button class="mic-btn" id="flashMic" aria-label="Speak">\uD83C\uDFA4</button></div>' : '') +
           '<div class="mic-status" id="flashStatus">' + esc(SR ? t('flashSay') : t('flashTypeOnly')) + '</div>' +
           '<div class="flash-type-row">' +
           '<input class="ainput" id="flashInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(t('phWrite', { lang: langName() })) + '">' +
@@ -1607,7 +1680,8 @@
         $('#flashCheck', body).onclick = submit;
         input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
         const micBtn = $('#flashMic', body);
-        if (micBtn) micBtn.onclick = startRec;
+        // tap = start; tap again while listening = stop & grade immediately
+        if (micBtn) micBtn.onclick = () => { if (flashStop) flashStop(); else startRec(); };
       };
 
       showCard();

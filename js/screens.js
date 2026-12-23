@@ -97,9 +97,10 @@
           : '';
         unitsHtml +=
           '<section class="unit" style="--uc:' + u.color + '">' +
-          '<header class="unit-head"><div><h2>' + u.emoji + ' ' + esc(u.title) + '</h2><p>' + esc(u.subtitle) + '</p></div>' +
+          '<header class="unit-head" data-unit="' + esc(u.id) + '"><div><h2>' + u.emoji + ' ' + esc(u.title) + '</h2><p>' + esc(u.subtitle) + '</p></div>' +
           '<div class="unit-head-right">' + storyBtn +
-          '<div class="unit-prog">' + doneCount + '/' + u.lessons.length + '</div></div></header>' +
+          '<div class="unit-prog">' + doneCount + '/' + u.lessons.length + '</div></div>' +
+          '<div class="hold-bar"></div></header>' +
           '<div class="nodes">' + nodes + '</div></section>';
       }
 
@@ -151,6 +152,34 @@
       const rY = $('#repair-yes'), rN = $('#repair-no');
       if (rY) rY.onclick = () => { if (window.App) App.repairStreak(); };
       if (rN) rN.onclick = () => { ST.dismissRepair(); this.show('learn'); };
+      // Hold a unit title for 5 seconds → mark the whole unit solved (user
+      // request 2026-12). The .hold-bar CSS animation shows progress; lifting,
+      // moving >12px or scrolling away cancels. Buttons inside the header keep
+      // their own taps (📚 story).
+      $all('.unit-head').forEach(head => {
+        let timer = null, sx = 0, sy = 0;
+        const cancelHold = () => {
+          if (timer) { clearTimeout(timer); timer = null; }
+          head.classList.remove('holding');
+        };
+        head.addEventListener('pointerdown', e => {
+          if (e.target.closest('button') || timer) return;
+          sx = e.clientX; sy = e.clientY;
+          head.classList.add('holding');
+          timer = setTimeout(() => {
+            timer = null;
+            head.classList.remove('holding');
+            this.solveUnit(head.dataset.unit);
+          }, 5000);
+        });
+        head.addEventListener('pointermove', e => {
+          if (timer && (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12)) cancelHold();
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => head.addEventListener(ev, cancelHold));
+        head.addEventListener('contextmenu', e => {
+          if (head.classList.contains('holding')) { e.preventDefault(); cancelHold(); }
+        });
+      });
       $all('.node').forEach(n => {
         n.onclick = () => {
           const id = n.dataset.lesson;
@@ -184,6 +213,23 @@
       // emoji metrics, CloudStorage re-render) and a missed centering reads
       // as "the app doesn't focus where I left off".
       setTimeout(centerOn, 1000);
+    },
+
+    // Hold-unit-title shortcut (2026-12 user request): mark every lesson of a
+    // unit solved at once — "I already know this" skip. No XP is awarded; it
+    // only sets the completion marks (review propagation included), then the
+    // path re-renders so ✓ states and progress counters update everywhere.
+    solveUnit(unitId) {
+      const u = (window.DATA && DATA.units || []).find(x => x.id === unitId);
+      if (!u) return;
+      let fresh = 0;
+      for (const l of u.lessons) { if (!ST.isDone(l.id)) fresh++; ST.completeLesson(l.id); }
+      ST.migrateReviewUnits();
+      ST.save();
+      SFX.play(fresh ? 'correct' : 'tap');
+      this.toast(t(fresh ? 'unitSolved' : 'unitAlreadySolved', { title: u.title }));
+      if (window.App && App.awardBadges) App.awardBadges(900);
+      this.show('learn');
     },
 
     // ---------- UNIT STORY (2026-12) ----------

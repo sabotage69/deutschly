@@ -113,7 +113,18 @@ body {
   border-radius: var(--radius);
   padding: 14px 18px;
   box-shadow: 0 4px 0 rgba(0,0,0,.15);
+  position: relative; overflow: hidden;
+  /* hold-the-title gesture (2026-12): no text selection / iOS callout while pressing */
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
+/* 5-second hold on a unit title fills this bar, then marks the unit solved */
+.unit-head .hold-bar {
+  position: absolute; left: 0; bottom: 0; height: 4px; width: 0;
+  background: rgba(255,255,255,.9); border-radius: 0 2px 2px 0;
+  pointer-events: none;
+}
+.unit-head.holding .hold-bar { animation: holdfill 5s linear forwards; }
+@keyframes holdfill { to { width: 100%; } }
 .unit-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
 .unit-head p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
 .unit-prog {
@@ -375,17 +386,6 @@ body {
   max-width: 100%; overflow-wrap: anywhere;
 }
 .mic-heard.heard-ok { color: var(--green-d); }
-/* "I'm done speaking" button — visible only while the mic is listening;
-   finalizes grading immediately (user request 2026-12) */
-.mic-done {
-  margin-top: 12px;
-  background: var(--card); color: var(--text);
-  border: 2px solid var(--line); border-radius: 999px;
-  padding: 9px 22px; font-size: 15px; font-weight: 800;
-  cursor: pointer; user-select: none;
-}
-.mic-done:active { transform: translateY(1px); border-color: var(--green-d); color: var(--green-d); }
-.mic-done-sm { margin-top: 0; padding: 7px 14px; font-size: 13px; }
 /* word-bank answer revealed via "I don't know" — study aid, not interactive */
 .tile.revealed { opacity: .8; pointer-events: none; }
 

@@ -59,9 +59,8 @@
       speakSubWord: 'Say the word in {lang}',
       speakRepeatSub: 'Listen and repeat the sentence',
       micTap: '\uD83C\uDFA4 Tap to speak',
-      micListening: 'Listening\u2026',
+      micListening: 'Listening\u2026 tap \uD83C\uDFA4 again to stop & check',
       micNoCatch: 'Nothing heard \u2014 tap \uD83C\uDFA4 and try again.',
-      micDone: 'I\u2019m done speaking \u2713',
       btnSelfGrade: 'I said it out loud \u2713',
       qMatch: 'Match the words',
       matchSub: 'Tap {lang} first, then English',
@@ -110,6 +109,9 @@
       storyHint: 'Tap a sentence to hear it and see the translation.',
       storyRead: 'Read', storyDone: 'Done — +15 XP', storyDoneAgain: 'Close',
       storyXpToast: '+15 XP — story read! 📚',
+      // Hold-unit-title shortcut (5 s press on the unit header)
+      unitSolved: '\u2705 \u201E{title}\u201D marked as solved \u2014 every lesson inside counts.',
+      unitAlreadySolved: '\u201E{title}\u201D is already solved \u2713',
 
       sheetReview: '· review what you learned',
       sheetNewWords: '{n} new words',
