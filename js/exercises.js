@@ -101,6 +101,40 @@
     container.addEventListener('mousedown', keep, true);
     kbdGuard = { el: container, fn: fn, keep: keep };
   }
+  // Flashcards follow a correct answer by timer, where iOS refuses to open the
+  // keyboard but does keep an open one when focus moves between inputs. So the
+  // tap that answers the item before them focuses this invisible input, and
+  // renderFlash takes the focus over from it.
+  let kbdKeeper = null;
+  function mountKbdKeeper(container) {
+    kbdKeeper = document.createElement('input');
+    kbdKeeper.className = 'kbd-keeper';
+    kbdKeeper.tabIndex = -1;
+    kbdKeeper.setAttribute('aria-hidden', 'true');
+    kbdKeeper.autocapitalize = 'off';
+    kbdKeeper.autocomplete = 'off';
+    container.after(kbdKeeper); // leaves the page together with the play screen
+    const hold = () => {
+      const rt = EX.current;
+      const upcoming = rt && rt.session.items[rt.idx + 1];
+      const body = $('.play-body', container);
+      if (upcoming && upcoming.kind === 'flash' && body && body.dataset.locked && !$('.bad, .input-bad', body)) {
+        kbdKeeper.focus({ preventScroll: true });
+      }
+    };
+    // touchend: a dragged word-bank tile can finish the answer without a click.
+    ['click', 'touchend', 'keydown'].forEach(type => container.addEventListener(type, hold));
+  }
+  // A spoken answer ends without a tap, so flashcards go before speaking items.
+  function flashBeforeSpeak(items) {
+    for (let i = 1; i < items.length; i++) {
+      if (items[i].kind !== 'flash') continue;
+      let j = i;
+      while (j > 0 && items[j - 1].kind === 'speak') j--;
+      if (j < i) items.splice(j, 0, items.splice(i, 1)[0]);
+    }
+    return items;
+  }
   function focusTyping(input) {
     if (!input) return;
     const doFocus = () => {
@@ -876,6 +910,8 @@
       };
       this.current = rt;
       this.container = $('#play');
+      flashBeforeSpeak(session.items);
+      mountKbdKeeper(this.container);
       this.render();
     },
 
@@ -974,6 +1010,7 @@
 
       if (wordKey && rt.handlers.onGrade) rt.handlers.onGrade(wordKey, ok);
 
+      if (!ok) kbdKeeper.blur(); // the keyboard would cover Continue
       SFX.play(ok ? 'correct' : 'wrong');
       this.showFeedback(ok, item, opts || {});
       haptic(ok);
@@ -1027,11 +1064,8 @@
       // Auto-advance 1 s after a CORRECT answer so clean runs keep their
       // tempo without a tap per question (user request 2026-12). Wrong
       // answers always wait for the learner (they need to read the fix);
-      // tapping Continue manually cancels the timer. Exception: before
-      // flashcards on touch screens, where only a real tap opens the keyboard.
-      const upcoming = rt.session.items[rt.idx + 1];
-      const needsTap = upcoming && upcoming.kind === 'flash' && matchMedia('(pointer: coarse)').matches;
-      if (ok && !needsTap) {
+      // tapping Continue manually cancels the timer.
+      if (ok) {
         rt.autoNext = setTimeout(() => {
           rt.autoNext = null;
           if (fb.classList.contains('show') && this.current === rt && !rt.finished) btn.click();
@@ -1927,6 +1961,7 @@
               // (user 2026-12: match sounds were barely audible).
               SFX.play('pair');
               if (matched === item.pairs.length) {
+                body.dataset.locked = '1';
                 if (!wrongOnce) { /* clean match: count as correct, no penalty */ }
                 setTimeout(() => { self.grade(true, null); }, 350);
               }

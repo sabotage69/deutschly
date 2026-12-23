@@ -624,6 +624,8 @@ body {
   border: 2px solid var(--line); border-radius: var(--radius);
   padding: 28px 18px;
 }
+/* 16px: iOS zooms the page when a smaller input gets focus */
+.kbd-keeper { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; pointer-events: none; }
 .flash-type-row { display: flex; gap: 10px; margin-top: 12px; align-items: stretch; }
 .flash-type-row .ainput { flex: 1; margin: 0; }
 .flash-type-row .btn { flex: 0 0 auto; }
