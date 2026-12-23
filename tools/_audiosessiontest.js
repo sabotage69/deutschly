@@ -5,7 +5,8 @@ const src = fs.readFileSync(path.join(__dirname, '../js/exercises.js'), 'utf8');
 const code = src.slice(src.indexOf('  const AudioSession = {'), src.indexOf('  // The SpeechRecognition currently capturing'));
 const log = [];
 const SFX = { hold() { log.push('hold'); }, release() { log.push('release'); } };
-const AS = new Function('SFX', code + 'return AudioSession;')(SFX);
+const nav = { audioSession: { set type(v) { log.push(v); } } };
+const AS = new Function('SFX', 'navigator', code + 'return AudioSession;')(SFX, nav);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -16,22 +17,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   AS.enter(rec);
   AS.after(() => log.push('ding'));
   await wait(300);
-  assert.deepStrictEqual(log.splice(0), ['hold']); // still capturing
+  assert.deepStrictEqual(log.splice(0), ['hold', 'play-and-record', 'auto']); // stopping: type reset, SFX still paused
   rec.dispatchEvent(new Event('end'));
   AS.exit(); // onend handlers call this too; must not postpone the resume
   await wait(300);
-  assert.deepStrictEqual(log.splice(0), ['release', 'ding']);
+  assert.deepStrictEqual(log.splice(0), ['auto', 'release', 'ding']);
 
   // A replaced recognizer's late 'end' must not end the new capture.
   const a = new EventTarget(), b = new EventTarget();
   AS.enter(a); AS.enter(b);
   a.dispatchEvent(new Event('end'));
   await wait(300);
-  assert.deepStrictEqual(log.splice(0), ['hold', 'hold']);
+  assert.deepStrictEqual(log.splice(0), ['hold', 'play-and-record', 'hold', 'play-and-record']);
 
   AS.after(() => log.push('ding')); // 'end' never arrives: timeout resumes
   await wait(2200);
-  assert.deepStrictEqual(log.splice(0), ['release', 'ding']);
+  assert.deepStrictEqual(log.splice(0), ['auto', 'auto', 'release', 'ding']);
   // Real SFX: a tap during capture must not resume the context.
   const win = { AudioContext: class {
     constructor() { this.state = 'running'; this.destination = {}; }

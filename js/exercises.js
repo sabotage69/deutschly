@@ -5,16 +5,20 @@
   const MAX_HINT_TRIES = 2; // how many "try again" hints a slight miss may get before it counts as wrong
 
   // ---- iOS audio session around mic capture ----
-  // Capture puts iOS in call mode, which plays everything quietly. WebKit
-  // leaves it by itself when the mic closes, unless page audio is running (an
-  // idle AudioContext counts) or navigator.audioSession.type was ever set.
-  // So: never set that type, pause SFX before capture, resume it after the
-  // recognizer's 'end' event. Feedback sounds queue behind that via after().
+  // The mic only starts reliably in 'play-and-record', where everything plays
+  // quietly. WebKit leaves that mode when the mic closes, but only if the type
+  // is back on 'auto' by then and no page audio is running (an idle
+  // AudioContext counts). So: set the type and pause SFX before capture, reset
+  // the type as the capture is told to stop, resume SFX after the recognizer's
+  // 'end' event. Feedback sounds queue behind that via after().
   const AudioSession = {
     active: false, // from capture start until SFX is resumed
     rec: null,
     timer: null,
     queue: [],
+    setType(type) {
+      try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* unsupported */ }
+    },
     enter(rec) {
       clearTimeout(this.timer);
       this.timer = null;
@@ -22,10 +26,15 @@
       this.rec = rec;
       this.active = true;
       SFX.hold();
+      this.setType('play-and-record');
       rec.addEventListener('end', () => { if (this.rec === rec) this.restoreIn(150); });
     },
     // Call once the capture was told to stop; the timeout covers engines that never fire 'end'.
-    exit() { if (this.active && !this.timer) this.restoreIn(2000); },
+    exit() {
+      if (!this.active || this.timer) return;
+      this.setType('auto');
+      this.restoreIn(2000);
+    },
     after(cb) {
       if (!this.active) { cb(); return; }
       this.queue.push(cb);
@@ -36,6 +45,7 @@
       this.timer = setTimeout(() => {
         this.timer = null;
         this.active = false;
+        this.setType('auto'); // captures that ended without exit()
         SFX.release();
         this.queue.splice(0).forEach(cb => cb());
       }, ms);
@@ -1319,7 +1329,7 @@
         $('#q-slow', body).onclick = () => say(0.65);
       }
 
-      let finished = false, tries = 0, noCatch = 0, rec = null, wdTimer = null;
+      let finished = false, tries = 0, noCatch = 0, rec = null, wdTimer = null, micErr = 'silent';
       // While a recording is live, stopFn points at "tap the mic again = stop
       // & grade NOW" (user request 2026-12: the mic button itself replaces
       // the old separate Done button). Null whenever no capture is running.
@@ -1346,7 +1356,7 @@
         micBtn.classList.remove('recording');
         micBtn.disabled = true;
         statusEl.textContent = '';
-        retryBox.innerHTML = '<div class="retry-hint">' + esc(t('speakNoMic')) + '</div>' +
+        retryBox.innerHTML = '<div class="retry-hint">' + esc(t('speakNoMic')) + ' <small>[' + esc(micErr) + ']</small></div>' +
           '<button class="btn btn-green" id="selfgrade" style="margin-top:10px;width:100%">' + esc(t('btnSelfGrade')) + '</button>';
         retryBox.hidden = false;
         $('#selfgrade', retryBox).onclick = () => {
@@ -1406,7 +1416,7 @@
 
       const startRec = () => {
         if (finished || body.dataset.locked) return;
-        if (!SR) { selfFallback(); return; }
+        if (!SR) { micErr = 'unsupported'; selfFallback(); return; }
         TTS.stop(); // never listen while a clip is still playing
         stopWatchdog();
         try { if (rec) rec.abort(); } catch (e) { /* ignore */ }
@@ -1450,6 +1460,7 @@
           }
         };
         recObj.onerror = ev => {
+          if (ev && ev.error) micErr = ev.error;
           micBtn.classList.remove('recording');
           stopFn = null;
           liveRec = null;
@@ -1495,7 +1506,7 @@
             try { recObj.stop(); } catch (e) { /* ignore */ }
           }
         }, 200);
-        try { recObj.start(); } catch (e) { micBtn.classList.remove('recording'); releaseMic(); selfFallback(); }
+        try { recObj.start(); } catch (e) { micErr = e.name; micBtn.classList.remove('recording'); releaseMic(); selfFallback(); }
         // Tap-the-mic-again = stop & grade immediately with what was heard.
         // Empty input is left to onend's "didn't catch" path (single count).
         stopFn = () => {
