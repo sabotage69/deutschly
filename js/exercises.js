@@ -5,25 +5,23 @@
   const MAX_HINT_TRIES = 2; // how many "try again" hints a slight miss may get before it counts as wrong
 
   // ---- iOS audio session around mic capture ----
-  // Capture needs 'play-and-record', which plays everything at call volume.
-  // stop() is asynchronous: switching to 'playback' while the mic is still
-  // live leaves iOS stuck in the quiet mode. So the switch waits for the
-  // recognizer's 'end' event, and feedback sounds queue behind it via after().
+  // Capture puts iOS in call mode, which plays everything quietly. WebKit
+  // leaves it by itself when the mic closes, unless page audio is running (an
+  // idle AudioContext counts) or navigator.audioSession.type was ever set.
+  // So: never set that type, pause SFX before capture, resume it after the
+  // recognizer's 'end' event. Feedback sounds queue behind that via after().
   const AudioSession = {
-    active: false, // from capture start until playback level is restored
+    active: false, // from capture start until SFX is resumed
     rec: null,
     timer: null,
     queue: [],
-    setType(type) {
-      try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* unsupported */ }
-    },
     enter(rec) {
       clearTimeout(this.timer);
       this.timer = null;
       this.queue = [];
       this.rec = rec;
       this.active = true;
-      this.setType('play-and-record');
+      SFX.hold();
       rec.addEventListener('end', () => { if (this.rec === rec) this.restoreIn(150); });
     },
     // Call once the capture was told to stop; the timeout covers engines that never fire 'end'.
@@ -38,10 +36,7 @@
       this.timer = setTimeout(() => {
         this.timer = null;
         this.active = false;
-        // WebKit ignores setting the value it already has; 'auto' first forces a real switch.
-        this.setType('auto');
-        this.setType('playback');
-        if (window.SFX) SFX.recover();
+        SFX.release();
         this.queue.splice(0).forEach(cb => cb());
       }, ms);
     }
@@ -941,7 +936,7 @@
       if (autoText) {
         setTimeout(() => {
           const rt2 = self.current;
-          if (rt2 && rt2.session === s && s.items[rt2.idx] === item) TTS.speak(autoText);
+          if (rt2 && rt2.session === s && s.items[rt2.idx] === item && !liveRec) AudioSession.after(() => TTS.speak(autoText));
         }, 300);
       }
     },
@@ -1318,8 +1313,10 @@
       const micBtn = $('#mic', body), statusEl = $('#micStatus', body),
         heardEl = $('#micHeard', body), retryBox = $('#retry', body);
       if (repeat) {
-        const b = $('#q-speak', body); if (b) b.onclick = () => TTS.speak(item.speak);
-        const sb = $('#q-slow', body); if (sb) sb.onclick = () => TTS.speak(item.speak, null, 0.65);
+        // No playback while the mic is listening: it would lock iOS in call mode.
+        const say = rate => { if (!stopFn) AudioSession.after(() => TTS.speak(item.speak, null, rate)); };
+        $('#q-speak', body).onclick = () => say();
+        $('#q-slow', body).onclick = () => say(0.65);
       }
 
       let finished = false, tries = 0, noCatch = 0, rec = null, wdTimer = null;

@@ -23,7 +23,7 @@
     // reliable recovery, so ensure() rebuilds in that state (2026-12 user
     // report: completion sounds missing / level dropping after speaking).
     ensure() {
-      if (!this.enabled()) return null;
+      if (this.held || !this.enabled()) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!this.ctx) this._build(AC);
@@ -54,10 +54,17 @@
       this._build(AC);
     },
 
-    // Called after the iOS audio session is restored from play-and-record
-    // (mic capture over): nudge WebAudio back to full health so the NEXT
-    // feedback sound is not lost or quiet.
-    recover() { this.ensure(); },
+    // Silence the context while the mic is open (see AudioSession in
+    // exercises.js); taps must not resume it, hence the flag in ensure().
+    held: false,
+    hold() {
+      this.held = true;
+      if (this.ctx) this.ctx.suspend().catch(() => {});
+    },
+    release() {
+      this.held = false;
+      this.ensure();
+    },
 
     // One enveloped oscillator note. opts: {f, t(start offset s), d(dur s),
     // type, g(gain), glide(target freq), vib(vibrato depth Hz)}
