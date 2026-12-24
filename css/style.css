@@ -545,6 +545,7 @@ body {
 }
 .statbox b { display: block; font-size: 18px; }
 .statbox span { font-size: 12px; color: var(--sub); font-weight: 600; }
+.res-bank { margin: -12px 0 24px; font-size: 14px; font-weight: 700; color: var(--sub); }
 
 /* ---------- tabbar ---------- */
 .tabbar {

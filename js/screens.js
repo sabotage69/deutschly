@@ -475,6 +475,7 @@
     // ---------- TRAIN ----------
     trainHtml() {
       const due = ST.dueWords().length;
+      const mist = ST.mistakeCount ? ST.mistakeCount() : 0;
       const learned = ST.learnedCount();
       const total = Object.keys(window.WORD_INDEX).length;
       return '' +
@@ -484,6 +485,11 @@
         '<div class="train-card" id="t-due"><div class="train-ic" style="background:#ff4b4b">⏰</div>' +
         '<div class="train-tx"><b>' + esc(t('trainDueTitle')) + '</b><p>' + esc(due ? t('trainDueCount', { n: due }) : t('trainDueNone')) + '</p></div>' +
         '<button class="btn btn-small ' + (due ? 'btn-green' : 'btn-white') + '" ' + (due ? '' : 'disabled') + '>' + esc(t('btnStart')) + '</button></div>' +
+        // Mistake bank (2026-12): every word answered wrong anywhere is kept
+        // here until it is answered right again — drill exactly those words.
+        '<div class="train-card" id="t-mist"><div class="train-ic" style="background:#e84393">📕</div>' +
+        '<div class="train-tx"><b>' + esc(t('trainMistTitle')) + '</b><p>' + esc(mist ? t('trainMistCount', { n: mist }) : t('trainMistNone')) + '</p></div>' +
+        '<button class="btn btn-small ' + (mist ? 'btn-green' : 'btn-white') + '" ' + (mist ? '' : 'disabled') + '>' + esc(t('btnStart')) + '</button></div>' +
         '<div class="train-card" id="t-listen"><div class="train-ic" style="background:#1cb0f6">🎧</div>' +
         '<div class="train-tx"><b>' + esc(t('trainListenTitle')) + '</b><p>' + esc(learned ? t('trainListenSub1') : t('trainListenSub2')) + '</p></div>' +
         '<button class="btn btn-small ' + (learned ? 'btn-green' : 'btn-white') + '" ' + (learned ? '' : 'disabled') + '>' + esc(t('btnStart')) + '</button></div>' +
@@ -498,8 +504,9 @@
 
     wireTrain() {
       const go = kind => { if (EX.current) return; App.startPractice(kind); };
-      const d = $('#t-due'), l = $('#t-listen'), a = $('#t-all'), f = $('#t-flash');
+      const d = $('#t-due'), mk = $('#t-mist'), l = $('#t-listen'), a = $('#t-all'), f = $('#t-flash');
       if (d) d.onclick = e => { if (!e.target.disabled) go('due'); };
+      if (mk) mk.onclick = e => { if (!e.target.disabled) go('mistakes'); };
       if (l) l.onclick = e => { if (!e.target.disabled) go('listen'); };
       if (a) a.onclick = e => { if (!e.target.disabled) go('all'); };
       if (f) f.onclick = e => { if (!e.target.disabled) go('flash'); };
@@ -649,6 +656,7 @@
         '<div class="statbox"><b>' + utils.fmtMin(sum.durS * 1000) + '</b><span>' + esc(t('statTime')) + '</span></div>' +
         '<div class="statbox"><b>🔥 ' + (ST.state.streak.count || 0) + '</b><span>' + esc(t('statStreak')) + '</span></div>' +
         '</div>' +
+        (sum.bankSaved ? '<p class="res-bank">📕 ' + esc(t(sum.bankSaved === 1 ? 'resBankNote1' : 'resBankNote', { n: sum.bankSaved })) + '</p>' : '') +
         '<button class="btn btn-green" id="res-ok">' + esc(t('btnContinue')) + '</button>' +
         '</div>';
     },

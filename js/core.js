@@ -254,6 +254,8 @@
       goal: 20,
       lessons: {},
       srs: {},
+      mistakes: {},          // key -> {n,ts} MISTAKE BANK (2026-12): words answered
+                             // wrong are remembered until answered right again
       settings: { sound: true, rate: 0.95, haptics: true }
     };
   }
@@ -426,13 +428,44 @@
         r.i = r.i ? Math.max(1, Math.round(r.i * r.e)) : 1;
         r.due = Date.now() + r.i * 86400000;
         r.e = Math.min(2.8, r.e + 0.05);
+        this.noteRight(key); // mistake bank: a right answer graduates the word
       } else {
         r.w++;
         r.i = 0;
         r.due = Date.now() + 20 * 60000;
         r.e = Math.max(1.3, r.e - 0.2);
+        this.noteWrong(key); // mistake bank: remember the miss (2026-12)
       }
       this.save();
+    },
+
+    // ----- mistake bank (2026-12) ---------------------------------------
+    // Words answered wrong are remembered here (key -> {n,ts}) until a right
+    // answer clears them. Keys are SRS keys, scoped to the active course like
+    // dueWords()/learnedWords(); exercises.js resolves them via wordsByKey().
+    // Feeds the Mistake-bank practice card on the Train tab. Match exercises
+    // call noteWrong/noteRight directly (bank-only, no SRS side effects).
+    noteWrong(key) {
+      if (!key) return;
+      const mk = this.state.mistakes || (this.state.mistakes = {});
+      const m = mk[key] || (mk[key] = { n: 0, ts: 0 });
+      m.n++; m.ts = Date.now();
+    },
+    mistakeCount() {
+      return this.mistakeWords().length;
+    },
+    mistakeWords() {
+      const keys = Object.entries(this.state.mistakes || {})
+        .filter(([k, m]) => m && m.n > 0)
+        // most-missed first, then most recent miss
+        .sort((a, b) => (b[1].n - a[1].n) || (b[1].ts - a[1].ts))
+        .map(([k]) => k);
+      return window.srsKeysForLang ? srsKeysForLang(keys) : keys; // current course only
+    },
+    noteRight(key) {
+      // a correct answer on a banked word clears it — getting it right once
+      // is the graduation signal (SRS keeps scheduling it anyway)
+      if (this.state.mistakes && this.state.mistakes[key]) delete this.state.mistakes[key];
     },
     dueWords() {
       const now = Date.now();

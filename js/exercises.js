@@ -525,7 +525,9 @@
   function itemMatch(words) {
     const pairs = utils.shuffle(words).slice(0, 5);
     if (pairs.length < 4) return null;
-    return { kind: 'match', prompt: t('qMatch'), sub: t('matchSub', { lang: langName() }), pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en })), graded: true };
+    // key: the SRS key per pair — wrong pairings feed the mistake bank,
+    // correct ones graduate it (2026-12)
+    return { kind: 'match', prompt: t('qMatch'), sub: t('matchSub', { lang: langName() }), pairs: pairs.map(w => ({ de: wordLabel(w), en: w.en, key: srsKey(w.de) })), graded: true };
   }
   function itemBank(s, pool, vocab) {
     const words = s.de.split(' ');
@@ -826,7 +828,7 @@
   }
 
   function buildPracticeSession(kind) {
-    // kind: 'due' | 'listen' | 'all' | 'flash'
+    // kind: 'due' | 'listen' | 'all' | 'flash' | 'mistakes'
     let words = [];
     let label = '';
     if (kind === 'flash') {
@@ -840,7 +842,13 @@
       if (!fitems.length) return null;
       return { mode: 'practice', kind: 'flash', label, items: fitems, words };
     }
-    if (kind === 'due') {
+    if (kind === 'mistakes') {
+      // Mistake-bank review (2026-12): drill exactly the words the learner got
+      // wrong, most-missed first. A correct answer anywhere graduates them out
+      // (ST.noteRight via srsGrade).
+      words = wordsByKey(ST.mistakeWords().slice(0, 16));
+      label = t('practiceMistakesLabel', { n: words.length });
+    } else if (kind === 'due') {
       words = wordsByKey(ST.dueWords().slice(0, 16));
       label = t('practiceDueLabel', { n: words.length });
     } else if (kind === 'listen') {
@@ -850,7 +858,20 @@
       words = utils.shuffle(wordsByKey(ST.learnedWords())).slice(0, 14);
       label = t('practiceMixedLabel');
     }
-    const pool = words.length ? words : Object.values(window.WORD_INDEX).map(x => x.lesson.words[0]);
+    let pool = words.length ? words : Object.values(window.WORD_INDEX).map(x => x.lesson.words[0]);
+    if (kind === 'mistakes') {
+      // Distractors come from the learned pool so even a short mistake list
+      // still builds full choice/listen exercises (distractors() needs 3).
+      // Early on (little learned) top up with lesson-head words from anywhere
+      // so a 1-2 word bank doesn't produce an empty session.
+      pool = utils.shuffle(words.concat(wordsByKey(ST.learnedWords())));
+      if (pool.length < 6) {
+        const extra = utils.shuffle(Object.values(window.WORD_INDEX).map(x => x.lesson.words[0]))
+          .filter(w => !pool.some(p => p.de === w.de));
+        pool = pool.concat(extra);
+      }
+      pool = pool.slice(0, 24);
+    }
     const items = [];
     if (kind === 'listen') {
       words.forEach((w, i) => {
@@ -1009,7 +1030,10 @@
       const item = rt.session.items[rt.idx];
       rt.answered++;
       if (ok) rt.correct++;
-      else rt.mistakes++;
+      else {
+        rt.mistakes++;
+        this.bankNote(rt, wordKey); // remember for the results-screen note
+      }
 
       if (wordKey && rt.handlers.onGrade) rt.handlers.onGrade(wordKey, ok);
 
@@ -1078,6 +1102,15 @@
       if (!ok && fbSpeak) setTimeout(() => TTS.speak(String(fbSpeak)), 350);
     },
 
+    // Mistake-bank note for the results screen (2026-12): words missed in THIS
+    // session, so the summary can tell the learner they were saved for review.
+    // The bank itself is fed centrally by ST.srsGrade; this only tracks what
+    // crossed this session's desk.
+    bankNote(rt, key) {
+      if (!rt || !key) return;
+      (rt.bankMissed || (rt.bankMissed = {}))[key] = 1;
+    },
+
     finish() {
       const rt = this.current;
       if (!rt || rt.finished) return;
@@ -1086,11 +1119,18 @@
       if (rt.flashCleanup) { rt.flashCleanup(); rt.flashCleanup = null; }
       disarmKbdGuard();
       const gradedTotal = rt.answered;
+      // Words missed here that are STILL waiting in the mistake bank (a later
+      // right answer in this same session graduates them back out).
+      let bankSaved = 0;
+      if (rt.bankMissed && ST.state.mistakes) {
+        for (const k in rt.bankMissed) if (ST.state.mistakes[k]) bankSaved++;
+      }
       const summary = {
         mode: rt.session.mode, kind: rt.session.kind, lessonId: rt.session.lessonId,
         correct: rt.correct, mistakes: rt.mistakes, answered: gradedTotal,
         acc: gradedTotal ? Math.round(100 * rt.correct / gradedTotal) : 100,
-        durS: Math.round((Date.now() - rt.startTs) / 1000)
+        durS: Math.round((Date.now() - rt.startTs) / 1000),
+        bankSaved: bankSaved
       };
       this.current = null;
       window.__dlCurrent = null;
@@ -1766,6 +1806,7 @@
           setTimeout(() => AudioSession.after(() => { if (alive()) TTS.speak(label); }), 400);
           if (card.tries >= 1) {
             if (rt.handlers.onGrade) rt.handlers.onGrade(srsKey(w.de), false);
+            self.bankNote(rt, srsKey(w.de)); // count toward the results-screen note
             stack.shift();
           } else {
             card.tries = 1;
@@ -1960,6 +2001,12 @@
               selDe.classList.remove('sel');
               selDe.classList.add('done'); cell.classList.add('done');
               selDe = null; matched++;
+              // Mistake bank (2026-12): a correct pairing graduates the word
+              // out of the bank (bank-only — match never touches SRS itself).
+              if (pair.key && ST.state.mistakes && ST.state.mistakes[pair.key]) {
+                ST.noteRight(pair.key);
+                ST.save();
+              }
               // Loud, satisfying "pop-chime" the moment a pair locks in
               // (user 2026-12: match sounds were barely audible).
               SFX.play('pair');
@@ -1971,10 +2018,19 @@
             } else {
               cell.classList.add('bad'); selDe.classList.add('bad');
               const a = selDe, b = cell;
+              const badDeVal = a.dataset.val; // capture before clearing selDe
               wrongOnce = true;
               setTimeout(() => { a.classList.remove('bad', 'sel'); b.classList.remove('bad'); }, 450);
               selDe = null;
               self.mistakes++;
+              // Mistake bank (2026-12): remember the word behind the wrongly
+              // picked German cell so it shows up for review later.
+              const badPair = item.pairs.find(p => p.de === badDeVal);
+              if (badPair && badPair.key) {
+                ST.noteWrong(badPair.key);
+                ST.save();
+                self.bankNote(self.current, badPair.key);
+              }
               if (self.current && self.current.handlers.onMatchWrong) self.current.handlers.onMatchWrong();
               // Soft surprised "oh?!" — gentle, distinct from the full wrong
               // answer sound (user 2026-12).

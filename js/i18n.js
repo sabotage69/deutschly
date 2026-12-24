@@ -120,6 +120,8 @@
       trainLead: 'Unlimited training \u2014 practice as much and as often as you like.',
       trainDueTitle: 'Review',
       trainDueCount: '{n} words are due', trainDueNone: 'Nothing due \u2014 nice!',
+      trainMistTitle: 'Mistake bank',
+      trainMistCount: '{n} words you got wrong \u2014 review them', trainMistNone: 'No mistakes saved \u2014 keep it up!',
       trainListenTitle: 'Listening & understanding',
       trainListenSub1: 'Training for your ears', trainListenSub2: 'Learn a few words first',
       trainAllTitle: 'Everything mixed',
@@ -142,6 +144,8 @@
       aboutText: 'A Duolingo-style app for language learning \u2014 no ads, no popups, no account. Your data stays on this device (optionally synced with Telegram Cloud Storage).',
 
       resLesson: 'Lesson complete!', resPractice: 'Practice complete!',
+      resBankNote: '{n} words saved to your Mistake bank for review',
+      resBankNote1: '1 word saved to your Mistake bank for review',
       statAcc: 'Accuracy', statTime: 'Time', statStreak: 'Streak', btnContinue: 'Continue',
       toastCloudLoaded: 'Progress loaded from another device ✓',
       toastStreak: '🔥 {n}-day streak!',
@@ -154,6 +158,7 @@
       PRAISE: ['Great! 🎉', 'Correct! 👍', 'Excellent! ✨', 'Exactly! 🎯', 'Strong work! 💪', 'Perfect! 🌟'],
       labelReview: 'Review',
       practiceDueLabel: 'Review ({n} due)',
+      practiceMistakesLabel: 'Mistake bank ({n})',
       practiceListenLabel: 'Listening & understanding',
       practiceMixedLabel: 'Everything mixed'
     },
