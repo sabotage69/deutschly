@@ -21,7 +21,7 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Autoplay audio | ✅ intro cards and listening/dictation/sentence-repeat exercises start their clip automatically — **audio is strictly target-language, never English**; 🔊 replays on demand and 🐢 plays it back **slower** (exercises whose clip would spoil the answer stay silent until you answer); every word-bank tile speaks its word the instant you tap it (all tiles are preloaded as blobs) |
 | Progress that remembers where you are | ✅ the learning path always opens **centered on your next unfinished lesson** (right after the last completed one); finishing a **repetition/review lesson marks every lesson of that unit as solved** — including repetition lessons you completed before this rule existed (backfilled automatically on startup) |
 | Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
-| Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"** (Qwen voice design). Spanish: pre-rendered with **"María"** (designed native-Spanish Qwen voice-design voice — same pipeline as Greta) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
+| Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"**. Spanish: pre-rendered with **"María"** (native Spanish, same pipeline as Greta) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
 | Profile & stats | ✅ streak, XP, words learned (per language), accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
 | **Ads** | ❌ none, forever |
@@ -79,27 +79,29 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 
 ## Audio pipeline (Voicebox / Greta + María)
 
-All speech you hear is pre-rendered locally with Voicebox profiles running on your GPU:
+All speech you hear is pre-rendered locally with Voicebox (Qwen3-TTS 1.7B) on your GPU, one voice per course:
 
-- **Greta** — designed native-German voice (Qwen voice-design engine) for all German clips (target language only — nothing is ever voiced in English).
-- **María** — designed native-Spanish voice (same Qwen voice-design engine as Greta) for all Spanish clips.
+- **Greta** for all German clips, **María** for all Spanish clips (target language only — nothing is ever voiced in English).
+- Each voice is **cloned from one fixed reference take** in `tools/voices/`. Do not render with a prompt-only "designed" profile: it invents a new speaker for every clip, and tapped word-bank tiles then sound like a different person each.
 
 ```
 deutschly/
-├── audio/               # MP3 clips (~2328 for both courses, target languages only)
-├── js/audio-map.js      # normalized-text -> audio file mapping (generated)
+├── audio/               # one MP3 per spoken text, named by content hash
+├── js/audio-map.js      # "lang:text" -> file name (generated)
 └── tools/
-    ├── extract_texts.js # pulls every spoken text out of js/data.js + js/data-es.js (node)
-    └── render_audio.py  # batch-renders via the local Voicebox server API (voice per language)
+    ├── voices/          # reference take + transcript per language
+    ├── extract_texts.js # every text the app can speak (node)
+    ├── render_audio.py  # renders missing clips and checks each with Whisper
+    ├── audio_audit.py   # re-checks the finished library with Whisper
+    └── _audiotest.js    # every session text has a clip, no clip is orphaned
 ```
 
-To re-render after changing course content:
+To render after changing course content:
 
 1. Start Voicebox once (or run its server manually):
-   `"%APPDATA%\sh.voicebox.app\backends\cuda\voicebox-server.exe" --host 127.0.0.1 --port 8788 --data-dir "%APPDATA%\sh.voicebox.app"`
-2. `node tools/extract_texts.js` (sanity check) then `python tools/render_audio.py`
-   — resumable; skips clips already rendered; updates `js/audio-map.js` automatically.
-3. Commit & push.
+   `"%APPDATA%\sh.voicebox.appackends\cudaoicebox-server.exe" --host 127.0.0.1 --port 8788 --data-dir "%APPDATA%\sh.voicebox.app"`
+2. `python tools/render_audio.py` — resumable; renders only texts without a clip. `--keys k.json --salt x` makes new takes of the listed keys.
+3. `node tools/_audiotest.js`, then `python tools/bump_cache.py`, commit & push.
 
 The in-app speed slider adjusts playback rate of the clips (Web Speech fallback included).
 
@@ -158,7 +160,7 @@ Edit `js/data.js` (German) or `js/data-es.js` (Spanish) — add a unit or lesson
 (`de` is the target-language field — in the Spanish course it holds the Spanish word; lesson ids must be globally unique, the Spanish course prefixes them with `es`.)
 
 Units need `id, level ('A1'/'A2'/'B1'/'B2'), title, subtitle, emoji, color, grammar, lessons`. Review lessons are `{ id, title, review: true }`. The optional `level` field only drives the Niveau banner on the home path.
-Everything else (navigation, SRS, exercises) is generated automatically. After adding content, run `node tools/vocab_audit.js` — every word in every sentence must be taught by that lesson (the runtime degrades such word banks to no-distractor mode, and the audit exit code tells you the backlog), then `node tools/extract_texts.js` and `python tools/render_audio.py` (Voicebox server on :8788) to render the new texts with the right voice per language; texts without a clip fall back to the device TTS.
+Everything else (navigation, SRS, exercises) is generated automatically. After adding content, run `node tools/vocab_audit.js` — every word in every sentence must be taught by that lesson (the runtime degrades such word banks to no-distractor mode, and the audit exit code tells you the backlog), then `python tools/render_audio.py` (Voicebox server on :8788) to render the new texts with the right voice per language; texts without a clip fall back to the device TTS.
 
 ## Project structure
 

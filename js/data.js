@@ -119,8 +119,8 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Wo wohnst du?', en: 'Where do you live?' },
-            { de: 'Ich komme aus der Türkei.', en: 'I come from Turkey.' },
-            { de: 'Ich komme aus Deutschland.', en: 'I come from Germany.' }
+            { de: 'Ich komme aus der Türkei.', en: 'I come from Turkey.', clozeAlts: { tuerkei: ['schweiz'] } },
+            { de: 'Ich komme aus Deutschland.', en: 'I come from Germany.', clozeAlts: { deutschland: ['oesterreich', 'syrien'] } }
           ]
         },
         {
@@ -134,10 +134,10 @@ window.COURSES.de = {
             { de: 'jung', en: 'young' }
           ],
           sentences: [
-            { de: 'Ich wohne in Deutschland.', en: 'I live in Germany.' },
-            { de: 'Ich spreche ein bisschen Deutsch.', en: 'I speak a little German.' },
+            { de: 'Ich wohne in Deutschland.', en: 'I live in Germany.', clozeAlts: { deutschland: ['oesterreich', 'syrien'] } },
+            { de: 'Ich spreche ein bisschen Deutsch.', en: 'I speak a little German.', clozeAlts: { deutsch: ['englisch'] } },
             { de: 'Ich bin 25 Jahre alt.', en: 'I am 25 years old.' },
-            { de: 'Sprichst du Englisch?', en: 'Do you speak English?' }
+            { de: 'Sprichst du Englisch?', en: 'Do you speak English?', clozeAlts: { englisch: ['deutsch'] } }
           ]
         },
         {
@@ -152,8 +152,8 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Was machst du von Beruf?', en: 'What do you do for a living?' },
-            { de: 'Ich bin Lehrer.', en: 'I am a teacher.' },
-            { de: 'Mein Bruder ist Student.', en: 'My brother is a student.' }
+            { de: 'Ich bin Lehrer.', en: 'I am a teacher.', clozeAlts: { lehrer: ['student'] } },
+            { de: 'Mein Bruder ist Student.', en: 'My brother is a student.', clozeAlts: { student: ['lehrer'], bruder: ['vater'] } }
           ]
         },
         { id: 'u2l5', title: 'Wiederholung', review: true }
@@ -177,7 +177,7 @@ window.COURSES.de = {
             { de: 'Milch', art: 'die', en: 'milk' }
           ],
           sentences: [
-            { de: 'Möchtest du Tee?', en: 'Would you like some tea?' }
+            { de: 'Möchtest du Tee?', en: 'Would you like some tea?', clozeAlts: { tee: ['kaffee', 'milch', 'wasser', 'saft'] } }
           ]
         },
         {
@@ -210,7 +210,7 @@ window.COURSES.de = {
             { de: 'Wein', art: 'der', en: 'wine' }
           ],
           sentences: [
-            { de: 'Die Speisekarte, bitte!', en: 'The menu, please!' },
+            { de: 'Die Speisekarte, bitte!', en: 'The menu, please!', clozeAlts: { speisekarte: ['rechnung'] } },
             { de: 'Wir zahlen, bitte.', en: 'We would like the bill, please.' }
           ]
         },
@@ -225,7 +225,7 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Das Wasser, bitte.', en: 'The water, please.', clozeAlts: { wasser: ['bier', 'brot', 'ei', 'muesli', 'obst', 'gemuese'] } },
-            { de: 'Ich kaufe Obst und Gemüse.', en: 'I buy fruit and vegetables.' }
+            { de: 'Ich kaufe Obst und Gemüse.', en: 'I buy fruit and vegetables.', clozeAlts: { obst: ['brot', 'kaese', 'fleisch'], gemuese: ['brot', 'kaese', 'fleisch'] } }
           ]
         },
         {
@@ -240,7 +240,7 @@ window.COURSES.de = {
           sentences: [
             { de: 'Der Apfel ist sehr gut.', en: 'The apple is very good.', clozeAlts: { apfel: ['kaese', 'tee', 'kaffee', 'wein', 'saft'] } },
             { de: 'Wir kaufen Käse und Brot.', en: 'We buy cheese and bread.', clozeAlts: { kaese: ['obst', 'gemuese', 'fleisch', 'apfel', 'banane'], brot: ['obst', 'gemuese', 'fleisch', 'apfel', 'banane'] } },
-            { de: 'Das Brot ist frisch.', en: 'The bread is fresh.' }
+            { de: 'Das Brot ist frisch.', en: 'The bread is fresh.', clozeAlts: { brot: ['fleisch', 'gemuese', 'obst', 'ei'] } }
           ]
         },
         { id: 'u3l6', title: 'Wiederholung', review: true }
@@ -264,9 +264,9 @@ window.COURSES.de = {
             { de: 'Eltern', art: 'die', en: 'parents' }
           ],
           sentences: [
-            { de: 'Meine Schwester heißt Mia.', en: 'My sister is called Mia.' },
-            { de: 'Ich habe einen Bruder.', en: 'I have a brother.' },
-            { de: 'Meine Eltern wohnen in der Türkei.', en: 'My parents live in Turkey.' }
+            { de: 'Meine Schwester heißt Mia.', en: 'My sister is called Mia.', clozeAlts: { schwester: ['mutter'] } },
+            { de: 'Ich habe einen Bruder.', en: 'I have a brother.', clozeAlts: { bruder: ['vater'] } },
+            { de: 'Meine Eltern wohnen in der Türkei.', en: 'My parents live in Turkey.', clozeAlts: { tuerkei: ['schweiz'] } }
           ]
         },
         {
@@ -281,7 +281,7 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Das ist mein Vater.', en: 'This is my father.' },
-            { de: 'Meine Wohnung ist klein.', en: 'My apartment is small.' }
+            { de: 'Meine Wohnung ist klein.', en: 'My apartment is small.', clozeAlts: { wohnung: ['kueche'] } }
           ]
         },
         {
@@ -295,9 +295,9 @@ window.COURSES.de = {
             { de: 'klein', en: 'small' }
           ],
           sentences: [
-            { de: 'Der Tisch ist neu.', en: 'The table is new.' },
-            { de: 'Die Wohnung ist schön.', en: 'The apartment is beautiful.' },
-            { de: 'Die Küche ist groß und neu.', en: 'The kitchen is big and new.' }
+            { de: 'Der Tisch ist neu.', en: 'The table is new.', clozeAlts: { neu: ['schoen', 'klein', 'gross'] } },
+            { de: 'Die Wohnung ist schön.', en: 'The apartment is beautiful.', clozeAlts: { schoen: ['neu', 'klein', 'gross'] } },
+            { de: 'Die Küche ist groß und neu.', en: 'The kitchen is big and new.', clozeAlts: { neu: ['schoen'] } }
           ]
         },
         {
@@ -310,9 +310,9 @@ window.COURSES.de = {
             { de: 'neu', en: 'new' }
           ],
           sentences: [
-            { de: 'Ich bin müde.', en: 'I am tired.' },
-            { de: 'Das Haus ist groß.', en: 'The house is big.' },
-            { de: 'Mein Bruder ist lustig.', en: 'My brother is funny.' }
+            { de: 'Ich bin müde.', en: 'I am tired.', clozeAlts: { muede: ['freundlich', 'lustig'] } },
+            { de: 'Das Haus ist groß.', en: 'The house is big.', clozeAlts: { gross: ['schoen', 'neu'] } },
+            { de: 'Mein Bruder ist lustig.', en: 'My brother is funny.', clozeAlts: { lustig: ['freundlich', 'muede'] } }
           ]
         },
         { id: 'u4l5', title: 'Wiederholung', review: true }
@@ -336,8 +336,8 @@ window.COURSES.de = {
             { de: 'fünf', en: 'five' }
           ],
           sentences: [
-            { de: 'Ich habe zwei Brüder.', en: 'I have two brothers.' },
-            { de: 'Das Kind ist drei Jahre alt.', en: 'The child is three years old.' }
+            { de: 'Ich habe zwei Brüder.', en: 'I have two brothers.', clozeAlts: { zwei: ['drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } },
+            { de: 'Das Kind ist drei Jahre alt.', en: 'The child is three years old.', clozeAlts: { drei: ['zwei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } }
           ]
         },
         {
@@ -352,7 +352,7 @@ window.COURSES.de = {
             { de: 'zweiundzwanzig', en: 'twenty-two' }
           ],
           sentences: [
-            { de: 'Er ist zweiundzwanzig.', en: 'He is twenty-two.' }
+            { de: 'Er ist zweiundzwanzig.', en: 'He is twenty-two.', clozeAlts: { zweiundzwanzig: ['zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf', 'dreizehn', 'zwanzig', 'dreissig', 'vierzig', 'fuenfzig'] } }
           ]
         },
         {
@@ -367,8 +367,8 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Wie spät ist es?', en: 'What time is it?' },
-            { de: 'Es ist halb drei.', en: 'It is half past two.' },
-            { de: 'Sie ist dreißig Jahre alt.', en: 'She is thirty years old.' }
+            { de: 'Es ist halb drei.', en: 'It is half past two.', clozeAlts: { drei: ['eins', 'zwei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } },
+            { de: 'Sie ist dreißig Jahre alt.', en: 'She is thirty years old.', clozeAlts: { dreissig: ['zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf', 'dreizehn', 'zwanzig', 'vierzig', 'fuenfzig'] } }
           ]
         },
         {
@@ -381,7 +381,7 @@ window.COURSES.de = {
             { de: 'Viertel', art: 'das', en: 'quarter' }
           ],
           sentences: [
-            { de: 'Es ist Viertel nach acht.', en: 'It is a quarter past eight.' }
+            { de: 'Es ist Viertel nach acht.', en: 'It is a quarter past eight.', clozeAlts: { acht: ['eins', 'zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'neun', 'zehn', 'elf', 'zwoelf'] } }
           ]
         },
         {
@@ -407,7 +407,7 @@ window.COURSES.de = {
             { de: 'Samstag', art: 'der', en: 'Saturday' }
           ],
           sentences: [
-            { de: 'Morgen arbeite ich.', en: 'Tomorrow I work.' },
+            { de: 'Morgen arbeite ich.', en: 'Tomorrow I am working.' },
             { de: 'Heute ist Montag.', en: 'Today is Monday.' }
           ]
         }
@@ -417,7 +417,7 @@ window.COURSES.de = {
       id: 'u6', level: 'A1', title: 'Unterwegs', subtitle: 'Getting Around', emoji: '🚇', color: '#ff4b4b',
       grammar: {
         title: 'Wegbeschreibung',
-        text: 'Directions: links (left), rechts (right), geradeaus (straight on). With "nehmen" (to take) the article changes: der Bus → den Bus nehme ich (accusative). Formal commands end in -en Sie: Gehen Sie! Kommen Sie!'
+        text: 'Directions: links (left), rechts (right), geradeaus (straight on). The direct object takes the accusative: der Bus → den Bus nehme ich. Formal commands end in -en Sie: Gehen Sie! Kommen Sie!'
       },
       lessons: [
         {
@@ -431,8 +431,8 @@ window.COURSES.de = {
             { de: 'links', en: 'left' }
           ],
           sentences: [
-            { de: 'Der Bahnhof ist links.', en: 'The train station is on the left.' },
-            { de: 'Der Park ist rechts.', en: 'The park is on the right.' }
+            { de: 'Der Bahnhof ist links.', en: 'The train station is on the left.', clozeAlts: { bahnhof: ['park'] } },
+            { de: 'Der Park ist rechts.', en: 'The park is on the right.', clozeAlts: { park: ['bahnhof'] } }
           ]
         },
         {
@@ -443,13 +443,13 @@ window.COURSES.de = {
             { de: 'fahren', en: 'to drive, to ride' },
             { de: 'gehen', en: 'to go, to walk' },
             { de: 'Bus', art: 'der', en: 'bus' },
-            { de: 'Bahn', art: 'die', en: 'train' }
+            { de: 'Bahn', art: 'die', en: 'railway' }
           ],
           sentences: [
             { de: 'Ich nehme den Bus.', en: 'I take the bus.' },
             { de: 'Wir fahren mit der Bahn.', en: 'We travel by train.' },
             { de: 'Ich gehe zu Fuß.', en: 'I go on foot.' },
-            { de: 'Gehen Sie geradeaus.', en: 'Go straight ahead.' }
+            { de: 'Gehen Sie geradeaus.', en: 'Go straight ahead.', clozeAlts: { geradeaus: ['links', 'rechts'] } }
           ]
         },
         {
@@ -462,7 +462,7 @@ window.COURSES.de = {
             { de: 'buchen', en: 'to book' }
           ],
           sentences: [
-            { de: 'Ich möchte ein Zimmer.', en: 'I would like a room.' },
+            { de: 'Ich möchte ein Zimmer.', en: 'I would like a room.', clozeAlts: { zimmer: ['hotel'] } },
             { de: 'Der Preis ist zu teuer.', en: 'The price is too expensive.' }
           ]
         },
@@ -502,9 +502,9 @@ window.COURSES.de = {
             { de: 'klingeln', en: 'to ring' }
           ],
           sentences: [
-            { de: 'Ich stehe um sechs Uhr auf.', en: 'I get up at six o\'clock.' },
+            { de: 'Ich stehe um sechs Uhr auf.', en: 'I get up at six o\'clock.', clozeAlts: { sechs: ['zwei', 'drei', 'vier', 'fuenf', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } },
             { de: 'Danach dusche ich und ziehe mich an.', en: 'After that I shower and get dressed.' },
-            { de: 'Mein Wecker klingelt um sieben Uhr.', en: 'My alarm clock rings at seven.' }
+            { de: 'Mein Wecker klingelt um sieben Uhr.', en: 'My alarm clock rings at seven.', clozeAlts: { sieben: ['zwei', 'drei', 'vier', 'fuenf', 'sechs', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } }
           ]
         },
         {
@@ -518,8 +518,8 @@ window.COURSES.de = {
             { de: 'Freunde', art: 'die', en: 'friends' }
           ],
           sentences: [
-            { de: 'Am Morgen bin ich oft müde.', en: 'In the morning I am often tired.' },
-            { de: 'Am Wochenende koche ich oft.', en: 'On the weekend I often cook.' }
+            { de: 'Am Morgen bin ich oft müde.', en: 'In the morning I am often tired.', clozeAlts: { oft: ['manchmal'] } },
+            { de: 'Am Wochenende koche ich oft.', en: 'On the weekend I often cook.', clozeAlts: { oft: ['manchmal'] } }
           ]
         },
         {
@@ -533,9 +533,9 @@ window.COURSES.de = {
             { de: 'dann', en: 'then' }
           ],
           sentences: [
-            { de: 'Wir gehen am Sonntag ins Kino.', en: 'We are going to the cinema on Sunday.' },
+            { de: 'Wir gehen am Sonntag ins Kino.', en: 'We are going to the cinema on Sunday.', clozeAlts: { kino: ['konzert'] } },
             { de: 'Mein Hobby ist Schwimmen.', en: 'My hobby is swimming.' },
-            { de: 'Zuerst arbeite ich, dann esse ich zu Mittag.', en: 'First I work, then I eat at noon.' },
+            { de: 'Zuerst arbeite ich, dann esse ich zu Mittag.', en: 'First I work, then I have lunch.', clozeAlts: { dann: ['danach'] } },
             { de: 'Ich treffe mich mit Freunden.', en: 'I meet up with friends.' }
           ]
         },
@@ -550,10 +550,10 @@ window.COURSES.de = {
             { de: 'gegen', en: 'around (time)' }
           ],
           sentences: [
-            { de: 'Am Abend lese ich ein Buch.', en: 'In the evening I read a book.' },
-            { de: 'Gegen zehn Uhr gehe ich schlafen.', en: 'Around ten o\'clock I go to sleep.' },
-            { de: 'Später bin ich müde.', en: 'Later I am tired.' },
-            { de: 'Am Wochenende schlafe ich lange.', en: 'On the weekend I sleep long.' }
+            { de: 'Am Abend lese ich ein Buch.', en: 'In the evening I read a book.', clozeAlts: { abend: ['mittag'] } },
+            { de: 'Gegen zehn Uhr gehe ich schlafen.', en: 'Around ten o\'clock I go to sleep.', clozeAlts: { zehn: ['zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'elf', 'zwoelf'] } },
+            { de: 'Später bin ich müde.', en: 'Later I am tired.', clozeAlts: { spaeter: ['danach'] } },
+            { de: 'Am Wochenende schlafe ich lange.', en: 'On the weekend I sleep in.' }
           ]
         },
         { id: 'u7l5', title: 'Wiederholung', review: true }
@@ -577,8 +577,8 @@ window.COURSES.de = {
             { de: 'noch', en: 'still, yet' }
           ],
           sentences: [
-            { de: 'Früher hatte ich einen Hund.', en: 'In the past I had a dog.' },
-            { de: 'Warst du schon einmal in der Türkei?', en: 'Have you ever been to Turkey?' },
+            { de: 'Früher hatte ich einen Hund.', en: 'In the past I had a dog.', clozeAlts: { frueher: ['damals'] } },
+            { de: 'Warst du schon einmal in der Türkei?', en: 'Have you ever been to Turkey?', clozeAlts: { tuerkei: ['schweiz'] } },
             { de: 'Ich habe gestern wenig geschlafen.', en: 'I slept little yesterday.' }
           ]
         },
@@ -611,7 +611,7 @@ window.COURSES.de = {
           sentences: [
             { de: 'Ich habe meine Oma angerufen.', en: 'I called my grandma.' },
             { de: 'Gestern habe ich einen Brief geschrieben.', en: 'Yesterday I wrote a letter.' },
-            { de: 'Letzten Sommer waren wir am Strand.', en: 'Last summer we were at the beach.' }
+            { de: 'Letzten Sommer waren wir am Strand.', en: 'Last summer we were at the beach.', clozeAlts: { strand: ['berg'] } }
           ]
         },
         {
@@ -628,7 +628,7 @@ window.COURSES.de = {
           sentences: [
             { de: 'Wir sind den ganzen Tag gewandert.', en: 'We hiked the whole day.' },
             { de: 'Ich habe viele Fotos gemacht.', en: 'I took many photos.' },
-            { de: 'Das war ein toller Tag!', en: 'That was a great day!' }
+            { de: 'Das war ein toller Tag!', en: 'That was a great day!', clozeAlts: { tag: ['abend'] } }
           ]
         },
         { id: 'u8l5', title: 'Wiederholung', review: true }
@@ -652,8 +652,8 @@ window.COURSES.de = {
             { de: 'Größe', art: 'die', en: 'size' }
           ],
           sentences: [
-            { de: 'Ich suche eine neue Hose.', en: 'I am looking for new trousers.' },
-            { de: 'Kann ich die Jacke anprobieren?', en: 'Can I try on the jacket?' },
+            { de: 'Ich suche eine neue Hose.', en: 'I am looking for new trousers.', clozeAlts: { hose: ['jacke', 'tasche'] } },
+            { de: 'Kann ich die Jacke anprobieren?', en: 'Can I try on the jacket?', clozeAlts: { jacke: ['hose'] } },
             { de: 'Die Größe passt mir gut.', en: 'The size fits me well.' }
           ]
         },
@@ -668,9 +668,9 @@ window.COURSES.de = {
             { de: 'Kreditkarte', art: 'die', en: 'credit card' }
           ],
           sentences: [
-            { de: 'Das Hemd ist zu teuer.', en: 'The shirt is too expensive.' },
+            { de: 'Das Hemd ist zu teuer.', en: 'The shirt is too expensive.', clozeAlts: { hemd: ['taxi', 'hotel'] } },
             { de: 'Ich möchte das T-Shirt umtauschen.', en: 'I would like to exchange the T-shirt.' },
-            { de: 'Kann ich mit Kreditkarte bezahlen?', en: 'Can I pay with credit card?' }
+            { de: 'Kann ich mit Kreditkarte bezahlen?', en: 'Can I pay by credit card?' }
           ]
         },
         {
@@ -712,7 +712,7 @@ window.COURSES.de = {
       id: 'u10', level: 'A2', title: 'Gesundheit', subtitle: 'Health & at the Doctor', emoji: '🩺', color: '#fa5252',
       grammar: {
         title: 'Modalverben',
-        text: 'Modal verbs (können, müssen, wollen, dürfen, sollen, mögen) + Infinitiv at the END: "Ich muss heute arbeiten." "Kannst du mir helfen?" Only the 1st/3rd person singular has a vowel change: ich kann, er muss.'
+        text: 'Modal verbs (können, müssen, wollen, dürfen, sollen, mögen) + Infinitiv at the END: "Ich muss heute arbeiten." "Kannst du mir helfen?" In the singular most modals change their stem vowel: ich kann, du kannst, er muss (but ich soll).'
       },
       lessons: [
         {
@@ -726,7 +726,7 @@ window.COURSES.de = {
             { de: 'Rezept', art: 'das', en: 'prescription' }
           ],
           sentences: [
-            { de: 'Mir tut der Kopf weh.', en: 'My head hurts.' },
+            { de: 'Mir tut der Kopf weh.', en: 'My head hurts.', clozeAlts: { kopf: ['hals'] } },
             { de: 'Ich habe Fieber und bin krank.', en: 'I have a fever and am ill.' },
             { de: 'Der Arzt schreibt mir ein Rezept.', en: 'The doctor writes me a prescription.' }
           ]
@@ -751,7 +751,7 @@ window.COURSES.de = {
         {
           id: 'u10l3', title: 'Können & Müssen',
           words: [
-            { de: 'sollen', en: 'to shall, to should' },
+            { de: 'sollen', en: 'to be supposed to, should' },
             { de: 'mögen', en: 'to like' },
             { de: 'helfen', en: 'to help' },
             { de: 'versuchen', en: 'to try' },
@@ -787,7 +787,7 @@ window.COURSES.de = {
       id: 'u11', level: 'A2', title: 'Reisen & Planung', subtitle: 'Travel & Planning', emoji: '🧳', color: '#4dabf7',
       grammar: {
         title: 'nach, in, an + Kasus',
-        text: 'Direction (where to?) takes the accusative: "Ich fliege nach Wien", "Ich gehe in die Stadt", "Wir fahren an den See." Position (where?) takes the dative: "in der Stadt", "am Bahnhof", "im Park".'
+        text: 'Direction (where to?) with in, an, auf takes the accusative: "Ich gehe in die Stadt", "Wir fahren an den See." Position (where?) takes the dative: "in der Stadt", "am Bahnhof", "im Park". "nach" always takes the dative, and cities take no article: "Ich fliege nach Wien."'
       },
       lessons: [
         {
@@ -798,7 +798,7 @@ window.COURSES.de = {
             { de: 'umsteigen', en: 'to change (trains)' },
             { de: 'Verspätung', art: 'die', en: 'delay' },
             { de: 'Gleis', art: 'das', en: 'platform' },
-            { de: 'Fahrkarte', art: 'die', en: 'ticket' }
+            { de: 'Fahrkarte', art: 'die', en: 'travel ticket' }
           ],
           sentences: [
             { de: 'Der Zug fährt um acht Uhr ab.', en: 'The train departs at eight o\'clock.' },
@@ -833,8 +833,8 @@ window.COURSES.de = {
             { de: 'Ausflug', art: 'der', en: 'excursion' }
           ],
           sentences: [
-            { de: 'Ich habe zwei Koffer.', en: 'I have two suitcases.' },
-            { de: 'Wir übernachten in einem kleinen Hotel.', en: 'We are staying in a small hotel.' },
+            { de: 'Ich habe zwei Koffer.', en: 'I have two suitcases.', clozeAlts: { zwei: ['drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } },
+            { de: 'Wir übernachten in einem kleinen Hotel.', en: 'We are staying in a small hotel.', clozeAlts: { hotel: ['zimmer'] } },
             { de: 'Im Sommer machen wir einen Ausflug ans Meer.', en: 'In summer we are taking a trip to the sea.' }
           ]
         },
@@ -849,9 +849,9 @@ window.COURSES.de = {
             { de: 'weit', en: 'far' }
           ],
           sentences: [
-            { de: 'Wir besichtigen die alte Stadt.', en: 'We are sightseeing the old town.' },
-            { de: 'Der Ausflug dauert zwei Stunden.', en: 'The excursion lasts two hours.' },
-            { de: 'Das Hotel ist nah vom Bahnhof.', en: 'The hotel is near the station.' }
+            { de: 'Wir besichtigen die alte Stadt.', en: 'We are visiting the old town.' },
+            { de: 'Der Ausflug dauert zwei Stunden.', en: 'The excursion lasts two hours.', clozeAlts: { zwei: ['drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } },
+            { de: 'Das Hotel ist nah am Bahnhof.', en: 'The hotel is near the station.', clozeAlts: { bahnhof: ['flughafen', 'park'] } }
           ]
         },
         { id: 'u11l5', title: 'Wiederholung', review: true }
@@ -876,8 +876,8 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Heute regnet es in Hamburg.', en: 'It is raining in Hamburg today.' },
-            { de: 'Morgen ist es sonnig.', en: 'Tomorrow it will be sunny.' },
-            { de: 'Im Winter schneit es oft.', en: 'In winter it often snows.' }
+            { de: 'Morgen ist es sonnig.', en: 'Tomorrow it will be sunny.', clozeAlts: { sonnig: ['kalt', 'warm'] } },
+            { de: 'Im Winter schneit es oft.', en: 'In winter it often snows.', clozeAlts: { oft: ['manchmal'] } }
           ]
         },
         {
@@ -906,10 +906,10 @@ window.COURSES.de = {
             { de: 'Traum', art: 'der', en: 'dream' }
           ],
           sentences: [
-            { de: 'Ich komme natürlich gern mit.', en: 'Of course I like to come along.' },
-            { de: 'Ich finde Mathe schwierig.', en: 'I find math difficult.' },
+            { de: 'Ich komme natürlich gern mit.', en: 'Of course I\'d be glad to come along.' },
+            { de: 'Ich finde Mathe schwierig.', en: 'I find math difficult.', clozeAlts: { schwierig: ['interessant', 'langweilig'] } },
             { de: 'Im nächsten Jahr lerne ich mehr.', en: 'Next year I will learn more.' },
-            { de: 'Ich finde das sehr interessant.', en: 'I find that very interesting.' }
+            { de: 'Ich finde das sehr interessant.', en: 'I find that very interesting.', clozeAlts: { interessant: ['langweilig', 'schwierig'] } }
           ]
         },
         {
@@ -925,7 +925,7 @@ window.COURSES.de = {
           sentences: [
             { de: 'Ich plane eine große Reise.', en: 'I am planning a big trip.' },
             { de: 'Wir werden das schon schaffen!', en: 'We will manage it!' },
-            { de: 'Mein Traum ist ein Haus am Meer.', en: 'My dream is a house by the sea.' }
+            { de: 'Mein Traum ist ein Haus am Meer.', en: 'My dream is a house by the sea.', clozeAlts: { haus: ['hotel'] } }
           ]
         },
         { id: 'u12l5', title: 'Wiederholung', review: true }
@@ -950,8 +950,8 @@ window.COURSES.de = {
             { de: 'Entwickler', art: 'der', en: 'developer' }
           ],
           sentences: [
-            { de: 'Ich schreibe eine Bewerbung als Entwickler.', en: 'I am writing an application as a developer.' },
-            { de: 'Der Lebenslauf ist nur eine Seite lang.', en: 'The CV is only one page long.' },
+            { de: 'Ich schreibe eine Bewerbung als Entwickler.', en: 'I am writing an application as a developer.', clozeAlts: { entwickler: ['chef'] } },
+            { de: 'Der Lebenslauf ist nur eine Seite lang.', en: 'The CV is only one page long.', clozeAlts: { lebenslauf: ['vertrag'] } },
             { de: 'Das Vorstellungsgespräch war gestern.', en: 'The job interview was yesterday.' }
           ]
         },
@@ -966,8 +966,8 @@ window.COURSES.de = {
             { de: 'Frist', art: 'die', en: 'deadline' }
           ],
           sentences: [
-            { de: 'Ich habe drei Jahre Erfahrung.', en: 'I have three years of experience.' },
-            { de: 'Wir haben eine Besprechung um zehn Uhr.', en: 'We have a meeting at ten.' },
+            { de: 'Ich habe drei Jahre Erfahrung.', en: 'I have three years of experience.', clozeAlts: { drei: ['zwei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } },
+            { de: 'Wir haben eine Besprechung um zehn Uhr.', en: 'We have a meeting at ten.', clozeAlts: { zehn: ['zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'elf', 'zwoelf'] } },
             { de: 'Die Aufgabe ist nicht zu schwer.', en: 'The task is not too difficult.' }
           ]
         },
@@ -982,9 +982,9 @@ window.COURSES.de = {
             { de: 'Vertrag', art: 'der', en: 'contract' }
           ],
           sentences: [
-            { de: 'Ich arbeite mit einem Kollegen zusammen.', en: 'I collaborate with a colleague.' },
+            { de: 'Ich arbeite mit einem Kollegen zusammen.', en: 'I collaborate with a colleague.', clozeAlts: { kollegen: ['chef', 'mitarbeiter'] } },
             { de: 'Wir müssen die Frist erreichen.', en: 'We have to meet the deadline.' },
-            { de: 'Der Chef verhandelt mit dem neuen Mitarbeiter.', en: 'The boss is negotiating with the new employee.' }
+            { de: 'Der Chef verhandelt mit dem neuen Mitarbeiter.', en: 'The boss is negotiating with the new employee.', clozeAlts: { chef: ['kollege'] } }
           ]
         },
         {
@@ -1041,8 +1041,8 @@ window.COURSES.de = {
             { de: 'Umgebung', art: 'die', en: 'surroundings' }
           ],
           sentences: [
-            { de: 'Die Wohnung hat einen großen Balkon.', en: 'The apartment has a large balcony.' },
-            { de: 'Wir besichtigen drei Wohnungen am Samstag.', en: 'We are viewing three apartments on Saturday.' }
+            { de: 'Die Wohnung hat einen großen Balkon.', en: 'The apartment has a large balcony.', clozeAlts: { balkon: ['keller'] } },
+            { de: 'Wir besichtigen drei Wohnungen am Samstag.', en: 'We are viewing three apartments on Saturday.', clozeAlts: { drei: ['zwei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } }
           ]
         },
         {
@@ -1056,10 +1056,10 @@ window.COURSES.de = {
             { de: 'Schrank', art: 'der', en: 'cupboard, wardrobe' }
           ],
           sentences: [
-            { de: 'Der Makler zeigt uns die Stadtmitte.', en: 'The agent shows us the city centre.' },
-            { de: 'Die Umgebung ist sehr grün.', en: 'The surroundings are very green.' },
+            { de: 'Der Makler zeigt uns die Stadtmitte.', en: 'The agent shows us the city centre.', clozeAlts: { stadtmitte: ['umgebung', 'gegend'] } },
+            { de: 'Die Umgebung ist sehr grün.', en: 'The surroundings are very green.', clozeAlts: { umgebung: ['gegend', 'nachbarschaft'] } },
             { de: 'Das Regal steht an der Wand.', en: 'The shelf stands against the wall.' },
-            { de: 'Die Gegend ist sehr ruhig.', en: 'The area is very quiet.' }
+            { de: 'Die Gegend ist sehr ruhig.', en: 'The area is very quiet.', clozeAlts: { gegend: ['umgebung'] } }
           ]
         },
         {
@@ -1074,7 +1074,7 @@ window.COURSES.de = {
             { de: 'hängen', en: 'to hang' }
           ],
           sentences: [
-            { de: 'Der Sessel steht neben dem Tisch.', en: 'The armchair is next to the table.' },
+            { de: 'Der Sessel steht neben dem Tisch.', en: 'The armchair is next to the table.', clozeAlts: { tisch: ['schrank'] } },
             { de: 'Die Lampe hängt über dem Sofa.', en: 'The lamp hangs above the sofa.' },
             { de: 'Ich räume mein Zimmer jeden Samstag auf.', en: 'I tidy my room every Saturday.' }
           ]
@@ -1101,8 +1101,8 @@ window.COURSES.de = {
             { de: 'Plastik', art: 'das', en: 'plastic' }
           ],
           sentences: [
-            { de: 'Die Luft in der Stadt ist oft verschmutzt.', en: 'The air in the city is often polluted.' },
-            { de: 'Wir müssen die Natur schützen.', en: 'We have to protect nature.' },
+            { de: 'Die Luft in der Stadt ist oft verschmutzt.', en: 'The air in the city is often polluted.', clozeAlts: { luft: ['umwelt'] } },
+            { de: 'Wir müssen die Natur schützen.', en: 'We have to protect nature.', clozeAlts: { natur: ['umwelt'] } },
             { de: 'Ich recycle Plastik und Glas.', en: 'I recycle plastic and glass.' }
           ]
         },
@@ -1133,8 +1133,8 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Wir nutzen immer mehr Sonnenenergie.', en: 'We use more and more solar energy.' },
-            { de: 'Strom aus der Sonne ist sauber.', en: 'Electricity from the sun is clean.' },
-            { de: 'Ich fahre öfter mit dem Fahrrad.', en: 'I ride my bike more often.' },
+            { de: 'Strom aus der Sonne ist sauber.', en: 'Electricity from the sun is clean.', clozeAlts: { strom: ['energie'] } },
+            { de: 'Ich fahre öfter mit dem Fahrrad.', en: 'I ride my bike more often.', clozeAlts: { fahrrad: ['auto', 'bus'] } },
             { de: 'Die Temperatur steigt jeden Sommer.', en: 'The temperature rises every summer.' }
           ]
         },
@@ -1193,9 +1193,9 @@ window.COURSES.de = {
             { de: 'chatten', en: 'to chat' }
           ],
           sentences: [
-            { de: 'Die Sendung fängt um acht Uhr an.', en: 'The programme starts at eight.' },
+            { de: 'Die Sendung fängt um acht Uhr an.', en: 'The programme starts at eight.', clozeAlts: { acht: ['zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'neun', 'zehn', 'elf', 'zwoelf'] } },
             { de: 'Ich lese die Nachrichten immer online.', en: 'I always read the news online.' },
-            { de: 'Sie chattet gern mit ihren Freunden.', en: 'She likes chatting with her friends.' }
+            { de: 'Sie chattet gern mit ihren Freunden.', en: 'She likes chatting with her friends.', clozeAlts: { freunden: ['eltern'] } }
           ]
         },
         {
@@ -1210,8 +1210,8 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Ich folge vielen Accounts.', en: 'I follow many accounts.' },
-            { de: 'Er teilt das Video mit uns.', en: 'He shares the video with us.' },
-            { de: 'Wir diskutieren oft über die Nachrichten.', en: 'We often discuss the news.' }
+            { de: 'Er teilt das Video mit uns.', en: 'He shares the video with us.', clozeAlts: { uns: ['dir', 'mir'] } },
+            { de: 'Wir diskutieren oft über die Nachrichten.', en: 'We often discuss the news.', clozeAlts: { nachrichten: ['politik'] } }
           ]
         },
         {
@@ -1226,7 +1226,7 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Ich stimme deiner Meinung zu.', en: 'I agree with your opinion.' },
-            { de: 'Die Quelle ist zuverlässig.', en: 'The source is reliable.' },
+            { de: 'Die Quelle ist zuverlässig.', en: 'The source is reliable.', clozeAlts: { quelle: ['zeitung'] } },
             { de: 'Ich bezweifle den Beweis.', en: 'I doubt the proof.' }
           ]
         },
@@ -1237,7 +1237,7 @@ window.COURSES.de = {
       id: 'u17', level: 'B1', title: 'Bildung & Lernen', subtitle: 'Education & Learning', emoji: '🎓', color: '#7048e8',
       grammar: {
         title: 'Indirekte Fragen',
-        text: 'Indirect questions: the verb goes to the END. With a question word: "Kannst du sagen, wann die Prüfung beginnt?" (not "wann beginnt die Prüfung?"). Yes/No indirect questions use ob: "Ich weiß nicht, ob ich bestehe." (I don\'t know whether I pass.)'
+        text: 'Indirect questions: the verb goes to the END. With a question word: "Kannst du sagen, wann die Prüfung beginnt?" (not "wann beginnt die Prüfung?"). Yes/No indirect questions use ob: "Ich weiß nicht, ob ich bestehe." (I don\'t know whether I\'ll pass.)'
       },
       lessons: [
         {
@@ -1293,7 +1293,7 @@ window.COURSES.de = {
         {
           id: 'u17l4', title: 'Lernen & Ziele',
           words: [
-            { de: 'selbstständig', en: 'independent (of work and learning)' },
+            { de: 'selbstständig', en: 'independent, on one\'s own' },
             { de: 'sich entwickeln', en: 'to develop' },
             { de: 'Ziel', art: 'das', en: 'goal' },
             { de: 'verfolgen', en: 'to pursue, to follow (a goal)' },
@@ -1302,7 +1302,7 @@ window.COURSES.de = {
           ],
           sentences: [
             { de: 'Ich lerne gerne selbstständig.', en: 'I like to learn independently.' },
-            { de: 'Ich arbeite zusätzlich neben dem Studium.', en: 'I work additionally alongside my studies.' },
+            { de: 'Ich arbeite zusätzlich neben dem Studium.', en: 'I also work alongside my studies.' },
             { de: 'Die Bildung gibt dir viele Chancen im Leben.', en: 'Education gives you many chances in life.' }
           ]
         },
@@ -1328,8 +1328,8 @@ window.COURSES.de = {
             { de: 'empfehlen', en: 'to recommend' }
           ],
           sentences: [
-            { de: 'Hättest du Lust, mit mir ins Kino zu gehen?', en: 'Would you like to go to the cinema with me?' },
-            { de: 'Welchen Film könntest du empfehlen?', en: 'Which movie could you recommend?' },
+            { de: 'Hättest du Lust, mit mir ins Kino zu gehen?', en: 'Would you like to go to the cinema with me?', clozeAlts: { kino: ['konzert'] } },
+            { de: 'Welchen Film könntest du empfehlen?', en: 'Which movie could you recommend?', clozeAlts: { film: ['streifen'] } },
             { de: 'Sie würde gern die Hauptrolle spielen.', en: 'She would love to play the leading role.' }
           ]
         },
@@ -1344,9 +1344,9 @@ window.COURSES.de = {
             { de: 'Künstler', art: 'der', en: 'artist' }
           ],
           sentences: [
-            { de: 'Könnten Sie uns bitte zwei Tickets für die Vorstellung geben?', en: 'Could you please give us two tickets for the screening?' },
-            { de: 'Wir könnten am Samstag ins Konzert gehen.', en: 'We could go to the concert on Saturday.' },
-            { de: 'Könnten wir die Ausstellung morgen besuchen?', en: 'Could we visit the exhibition tomorrow?' }
+            { de: 'Könnten Sie uns bitte zwei Tickets für die Vorstellung geben?', en: 'Could you please give us two tickets for the screening?', clozeAlts: { vorstellung: ['ausstellung', 'premiere'], zwei: ['drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf'] } },
+            { de: 'Wir könnten am Samstag ins Konzert gehen.', en: 'We could go to the concert on Saturday.', clozeAlts: { konzert: ['kino'] } },
+            { de: 'Könnten wir die Ausstellung morgen besuchen?', en: 'Could we visit the exhibition tomorrow?', clozeAlts: { ausstellung: ['vorstellung', 'premiere'] } }
           ]
         },
         {
@@ -1360,7 +1360,7 @@ window.COURSES.de = {
             { de: 'kulturell', en: 'cultural' }
           ],
           sentences: [
-            { de: 'Möchtest du eine Karte für die Premiere?', en: 'Would you like a ticket for the premiere?' },
+            { de: 'Möchtest du eine Karte für die Premiere?', en: 'Would you like a ticket for the premiere?', clozeAlts: { premiere: ['vorstellung', 'ausstellung'] } },
             { de: 'Wie würden Sie das Stück beschreiben?', en: 'How would you describe the play?' }
           ]
         },
@@ -1378,7 +1378,7 @@ window.COURSES.de = {
           sentences: [
             { de: 'Dieser Roman ist in ganz Europa berühmt.', en: 'This novel is famous all over Europe.' },
             { de: 'Ich würde gern mehr über andere Kulturen erfahren.', en: 'I would like to learn more about other cultures.' },
-            { de: 'Und wenn der Film langweilig wäre?', en: 'And what if the film were boring?' },
+            { de: 'Und wenn der Film langweilig wäre?', en: 'And what if the film were boring?', clozeAlts: { film: ['streifen'] } },
             { de: 'Kultur kann traditionell und modern zugleich sein.', en: 'Culture can be traditional and modern at the same time.' }
           ]
         },
@@ -1404,9 +1404,9 @@ window.COURSES.de = {
             { de: 'Technik', art: 'die', en: 'technology' }
           ],
           sentences: [
-            { de: 'In zehn Jahren werden Geräte noch kleiner sein.', en: 'In ten years, devices will be even smaller.' },
+            { de: 'In zehn Jahren werden Geräte noch kleiner sein.', en: 'In ten years, devices will be even smaller.', clozeAlts: { zehn: ['zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'elf', 'zwoelf', 'dreizehn', 'zwanzig', 'dreissig'] } },
             { de: 'Wirst du bald ein neues Gerät kaufen?', en: 'Will you buy a new device soon?' },
-            { de: 'Neue Technik wird das Netzwerk sicherer machen.', en: 'New technology will make the network safer.' }
+            { de: 'Neue Technik wird das Netzwerk sicherer machen.', en: 'New technology will make the network safer.', clozeAlts: { netzwerk: ['geraet'] } }
           ]
         },
         {
@@ -1421,9 +1421,9 @@ window.COURSES.de = {
             { de: 'funktionieren', en: 'to work; to function' }
           ],
           sentences: [
-            { de: 'Ohne den Chip würde nichts funktionieren.', en: 'Without the chip, nothing would work.' },
-            { de: 'Morgen werden wir die Datei hochladen.', en: 'Tomorrow we will upload the file.' },
-            { de: 'Bald werden viele Geräte automatisch arbeiten.', en: 'Soon many devices will work automatically.' }
+            { de: 'Ohne den Chip würde nichts funktionieren.', en: 'Without the chip, nothing would work.', clozeAlts: { chip: ['sensor'] } },
+            { de: 'Morgen werden wir die Datei hochladen.', en: 'Tomorrow we will upload the file.', clozeAlts: { datei: ['software'] } },
+            { de: 'Bald werden viele Geräte automatisch arbeiten.', en: 'Soon many devices will work automatically.', clozeAlts: { geraete: ['roboter'] } }
           ]
         },
         {
@@ -1496,8 +1496,8 @@ window.COURSES.de = {
             { de: 'mitmachen', en: 'to participate, to join in' }
           ],
           sentences: [
-            { de: 'Eine echte Freundschaft braucht Vertrauen.', en: 'A real friendship needs trust.' },
-            { de: 'Ich interessiere mich sehr für Geschichte und Politik.', en: 'I\'m very interested in history and politics.' }
+            { de: 'Eine echte Freundschaft braucht Vertrauen.', en: 'A real friendship needs trust.', clozeAlts: { vertrauen: ['respekt'] } },
+            { de: 'Ich interessiere mich sehr für Geschichte und Politik.', en: 'I\'m very interested in history and politics.', clozeAlts: { politik: ['kultur'] } }
           ]
         },
         {
@@ -1512,8 +1512,8 @@ window.COURSES.de = {
             { de: 'Projekt', art: 'das', en: 'project' }
           ],
           sentences: [
-            { de: 'Willst du bei uns im Verein mitmachen?', en: 'Do you want to join our club?' },
-            { de: 'Kannst du mich bei der Veranstaltung unterstützen?', en: 'Can you support me at the event?' },
+            { de: 'Willst du bei uns im Verein mitmachen?', en: 'Do you want to join our club?', clozeAlts: { verein: ['projekt'] } },
+            { de: 'Kannst du mich bei der Veranstaltung unterstützen?', en: 'Can you support me at the event?', clozeAlts: { veranstaltung: ['vorstellung', 'ausstellung'] } },
             { de: 'Ärgere dich nicht über kleine Dinge!', en: 'Don\'t get annoyed about small things!' },
             { de: 'Er engagiert sich für soziale Projekte in der Stadt.', en: 'He is committed to social projects in the city.' }
           ]
@@ -1529,9 +1529,9 @@ window.COURSES.de = {
             { de: 'Laune', art: 'die', en: 'mood' }
           ],
           sentences: [
-            { de: 'In jeder Freundschaft gibt es Konflikte.', en: 'In every friendship there are conflicts.' },
-            { de: 'Nach dem Streit haben sie sich schnell versöhnt.', en: 'After the argument they quickly made up.' },
-            { de: 'Kannst du mir das verzeihen?', en: 'Can you forgive me that?' }
+            { de: 'In jeder Freundschaft gibt es Konflikte.', en: 'In every friendship there are conflicts.', clozeAlts: { konflikte: ['streit'] } },
+            { de: 'Nach dem Streit haben sie sich schnell versöhnt.', en: 'After the argument they quickly made up.', clozeAlts: { streit: ['konflikt'] } },
+            { de: 'Kannst du mir das verzeihen?', en: 'Can you forgive me for that?' }
           ]
         },
         { id: 'u20l5', title: 'Wiederholung', review: true }

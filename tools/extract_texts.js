@@ -4,23 +4,25 @@ global.window = {};
 require(__dirname + '/../js/data.js');
 require(__dirname + '/../js/data-es.js');
 
-// Keep in sync with normDe in js/core.js!
-function normDe(s) {
-  return String(s).toLowerCase()
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
-    .replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u')
-    .replace(/[.,!?;:„“”'´`–—¿¡]/g, '')
+// Keep in sync with audioKey in js/core.js!
+function audioKey(text, lang) {
+  return lang + ':' + String(text).toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/[.,!?;:„“”"'´`–—¿¡]/g, '')
     .replace(/\s+/g, ' ').trim();
 }
 
 const texts = [];
 const seen = new Set();
-// keyText: what the app looks up (normalized); renderText: what gets voiced
-// (defaults to keyText — used to voice digit tokens as spoken words).
-function add(keyText, lang, renderText) {
-  const k = normDe(keyText);
-  if (k && !seen.has(k)) { seen.add(k); texts.push({ key: k, text: renderText != null ? renderText : keyText, lang: lang }); }
+// key: what the app looks up; text: what gets voiced (digits spelled out,
+// single words without the punctuation of the sentence they came from).
+function add(keyText, lang) {
+  const k = audioKey(keyText, lang);
+  if (k === lang + ':' || seen.has(k)) return;
+  seen.add(k);
+  let text = String(keyText).trim().replace(/\d+/g, d => (lang === 'es' ? esFull : deFull)(+d));
+  if (!/\s/.test(keyText.trim())) text = text.replace(/[.,!?;:„“”"–—¿¡]/g, '');
+  texts.push({ key: k, text, lang });
 }
 
 // number words — KEEP IN SYNC with the tables in js/exercises.js
@@ -40,7 +42,8 @@ function deFull(n) {
     const h = Math.floor(n / 100), r = n % 100;
     return (h === 1 ? 'einhundert' : DE_ONES[h] + 'hundert') + (r ? deNum(r) : '');
   }
-  return String(n);
+  const k = Math.floor(n / 1000), r = n % 1000;
+  return (k === 1 ? 'ein' : deFull(k)) + 'tausend' + (r ? deFull(r) : '');
 }
 const ES_ONES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince'];
 const ES_TENS = ['', '', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
@@ -57,7 +60,8 @@ function esFull(n) {
   if (n === 100) return 'cien';
   if (n < 200) { const r = n - 100; return 'ciento' + (r ? ' ' + esNum(r) : ''); }
   if (n < 1000) { const h = Math.floor(n / 100), r = n % 100; return ES_H[h] + (r ? ' ' + esNum(r) : ''); }
-  return String(n);
+  const k = Math.floor(n / 1000), r = n % 1000;
+  return (k === 1 ? 'mil' : esFull(k) + ' mil') + (r ? ' ' + esFull(r) : '');
 }
 
 for (const lang in window.COURSES) {
@@ -66,6 +70,7 @@ for (const lang in window.COURSES) {
     for (const l of u.lessons) {
       for (const w of (l.words || [])) {
         add((w.art ? w.art + ' ' : '') + w.de, lang); // spoken word incl. article
+        add(w.de, lang); // word-bank distractor tiles speak the bare noun
         // NOTE: English `en` texts are NEVER rendered — audio is strictly
         // target-language (user decision 2026-12). Prompts/hints are read on
         // screen; nothing is voiced in English.
@@ -74,15 +79,7 @@ for (const lang in window.COURSES) {
         add(s.de, lang);
         // every single word of every sentence too: word-bank tiles speak
         // their word on tap, so each tile needs a clip (zero-delay playback).
-        // Digit tokens keep their literal key but RENDER as spoken words
-        // ("25" -> "fünfundzwanzig") — keep in sync with exercises.js tables.
-        for (const tok of String(s.de).split(/\s+/)) {
-          if (/^\d+$/.test(tok)) {
-            const n = parseInt(tok, 10);
-            if (n <= 999) add(tok, lang, lang === 'es' ? esFull(n) : deFull(n));
-            else add(tok, lang);
-          } else add(tok, lang);
-        }
+        for (const tok of String(s.de).split(/\s+/)) add(tok, lang);
       }
     }
   }

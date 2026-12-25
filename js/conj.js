@@ -72,6 +72,7 @@
     übernehmen: ['übernehme', 'übernimmst', 'übernimmt', 'übernehmen', 'übernehmt', 'übernehmen'],
     durchfallen: { du: 'fällst', er: 'fällt' }, // separable prefix added generically
     fallen: { du: 'fällst', er: 'fällt' },      // strong: ich falle, du fällst, er fällt
+    empfangen: { du: 'empfängst', er: 'empfängt' },
     laden: { du: 'lädst', er: 'lädt' },         // strong (hochladen → "lädst hoch" via prefix split)
     lassen: ['lasse', 'lässt', 'lässt', 'lassen', 'lasst', 'lassen'],
     tun: ['tu', 'tust', 'tut', 'tun', 'tut', 'tun'],
@@ -100,6 +101,10 @@
     dar: ['doy', 'das', 'da', 'damos', 'dais', 'dan'],
     saber: ['sé', 'sabes', 'sabe', 'sabemos', 'sabéis', 'saben'],
     conocer: ['conozco', 'conoces', 'conoce', 'conocemos', 'conocéis', 'conocen'],
+    parecer: ['parezco', 'pareces', 'parece', 'parecemos', 'parecéis', 'parecen'],
+    proteger: ['protejo', 'proteges', 'protege', 'protegemos', 'protegéis', 'protegen'],
+    fotografiar: ['fotografío', 'fotografías', 'fotografía', 'fotografiamos', 'fotografiáis', 'fotografían'],
+    aprobar: ['apruebo', 'apruebas', 'aprueba', 'aprobamos', 'aprobáis', 'aprueban'],
     oír: ['oigo', 'oyes', 'oye', 'oímos', 'oís', 'oyen'],
     seguir: ['sigo', 'sigues', 'sigue', 'seguimos', 'seguís', 'siguen'],
     jugar: ['juego', 'juegas', 'juega', 'jugamos', 'jugáis', 'juegan'],

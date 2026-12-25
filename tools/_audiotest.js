@@ -1,0 +1,38 @@
+// Clip coverage: every text a session can speak has its own clip file, and no
+// clip is left without a text. Node-run: `node tools/_audiotest.js`.
+'use strict';
+const fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
+global.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+global.document = {
+  addEventListener() {}, removeEventListener() {},
+  documentElement: { setAttribute() {} }, body: { appendChild() {} },
+  querySelector: () => null, querySelectorAll: () => []
+};
+global.window = global;
+global.window.addEventListener = () => {};
+for (const f of ['i18n', 'data', 'data-es', 'audio-map', 'core', 'preload', 'conj', 'stories', 'exercises']) require('../js/' + f + '.js');
+
+const problems = new Set();
+const texts = JSON.parse(execFileSync('node', [path.join(__dirname, 'extract_texts.js')], { maxBuffer: 1e8 }));
+const files = new Set(fs.readdirSync(path.join(__dirname, '../audio')));
+for (const t of texts) if (!files.has(AUDIO_MAP[t.key] + '.mp3')) problems.add('no clip: ' + t.key);
+const used = new Set(Object.values(AUDIO_MAP).map(n => n + '.mp3'));
+for (const f of files) if (!used.has(f)) problems.add('orphan file: ' + f);
+
+let spoken = 0;
+for (const lang of ['de', 'es']) {
+  applyCourse(lang);
+  for (let run = 0; run < 5; run++) { // sessions are randomized
+    for (const entry of LESSON_ORDER) {
+      const s = buildLessonSession(entry);
+      for (const txt of s ? PRELOAD.textsForSession(s) : []) {
+        spoken++;
+        if (!TTS.fileUrl(txt)) problems.add('session text without clip: ' + utils.audioKey(txt, lang));
+      }
+    }
+  }
+}
+[...problems].slice(0, 40).forEach(p => console.log('FAIL ' + p));
+console.log(`${texts.length} texts, ${files.size} files, ${spoken} session texts, ${problems.size} problems`);
+process.exit(problems.size ? 1 : 0);

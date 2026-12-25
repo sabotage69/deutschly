@@ -52,6 +52,15 @@
       .replace(/[.,!?;:„“”'´`–—¿¡]/g, '')
       .replace(/\s+/g, ' ').trim();
   }
+  // Clip key in js/audio-map.js. Unlike normDe it keeps accents and is scoped
+  // by course: "está" and "esta" sound different, and so does "5" in German
+  // and Spanish. Mirrored in tools/extract_texts.js.
+  function audioKey(text, lang) {
+    return lang + ':' + String(text).toLowerCase()
+      .replace(/[‘’]/g, "'")
+      .replace(/[.,!?;:„“”"'´`–—¿¡]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
   function normEq(a, b) { return normDe(a) === normDe(b); }
 
   // Diacritic-FOLDING normalization: umlauts/accents collapse to their base
@@ -525,9 +534,9 @@
     },
     fileUrl(text) {
       try {
-        if (window.AUDIO_MAP) return window.AUDIO_MAP[utils.normDe(text)] || null;
-      } catch (e) { /* ignore */ }
-      return null;
+        const name = window.AUDIO_MAP[utils.audioKey(text, window.DATA.lang)];
+        return name ? 'audio/' + name + '.mp3' : null;
+      } catch (e) { return null; }
     },
     // Play a clip straight from its URL (legacy path / fallback when the
     // preloaded element isn't available or its play() was rejected).
@@ -620,7 +629,7 @@
   };
 
   window.$ = $; window.$all = $all;
-  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, normEq, stripAccents, fmtMin, osaDist, typoInfo, wordNear, semanticNear };
+  window.utils = { shuffle, dateKey, todayKey, yesterdayKey, weekKeys, isoWeek, hashStr, normDe, audioKey, normEq, stripAccents, fmtMin, osaDist, typoInfo, wordNear, semanticNear };
   window.ST = ST;
   window.TTS = TTS;
 })();

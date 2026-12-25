@@ -37,7 +37,7 @@ window.COURSES.es = {
         {
           id: 'esu1l2', title: '¡Hola! II',
           words: [
-            { de: 'bien', en: 'good' },
+            { de: 'bien', en: 'well, fine' },
             { de: 'hasta pronto', en: 'see you soon' },
             { de: 'cómo', en: 'how' },
             { de: 'tú', en: 'you' },
@@ -46,9 +46,9 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: '¿Cómo estás?', en: 'How are you?' },
-            { de: 'Estoy bien, gracias.', en: 'I am fine, thanks.' },
+            { de: 'Estoy bien, gracias.', clozeAlts: { bien: ['mal'] }, en: 'I am fine, thanks.' },
             { de: '¿Y tú?', en: 'And you?' },
-            { de: 'Sí, eso está bien.', en: 'Yes, that is fine.' },
+            { de: 'Sí, eso está bien.', clozeAlts: { bien: ['mal'] }, en: 'Yes, that is fine.' },
             { de: 'Gracias, ¡hasta pronto!', en: 'Thanks, see you soon!' }
           ]
         },
@@ -79,7 +79,7 @@ window.COURSES.es = {
           sentences: [
             { de: '¡No pasa nada!', en: 'No problem!' },
             { de: '¡Buenos días!', en: 'Good morning!' },
-            { de: 'Perdón, ¿cómo está usted?', en: 'Excuse me, how are you?' }
+            { de: 'Perdón, ¿cómo está usted?', clozeAlts: { Perdón: ['hola'] }, en: 'Excuse me, how are you?' }
           ]
         },
         { id: 'esu1l5', title: 'Repaso', review: true }
@@ -89,7 +89,7 @@ window.COURSES.es = {
       id: 'esu2', level: 'A1', title: 'Presentarse', subtitle: 'Introductions', emoji: '🙋', color: '#ce82ff',
       grammar: {
         title: 'llamarse & países',
-        text: '"Llamarse" (to be called): me llamo, te llamas, se llama. Countries usually take no article with "de": vengo de España, soy de México, viajo a Chile.'
+        text: '"Llamarse" (to be called): me llamo, te llamas, se llama. Countries usually take no article: vengo de España, soy de México, viajo a Chile.'
       },
       lessons: [
         {
@@ -104,7 +104,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Me llamo Lena.', en: 'My name is Lena.' },
-            { de: 'Vengo de España.', en: 'I come from Spain.' },
+            { de: 'Vengo de España.', clozeAlts: { España: ['México', 'Argentina', 'Chile', 'Alemania'] }, en: 'I come from Spain.' },
             { de: '¿De dónde eres tú?', en: 'Where are you from?' }
           ]
         },
@@ -120,7 +120,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: '¿Dónde vives?', en: 'Where do you live?' },
-            { de: 'Vengo de México.', en: 'I come from Mexico.' }
+            { de: 'Vengo de México.', clozeAlts: { México: ['España', 'Argentina', 'Chile', 'Alemania'] }, en: 'I come from Mexico.' }
           ]
         },
         {
@@ -134,9 +134,9 @@ window.COURSES.es = {
             { de: 'joven', en: 'young' }
           ],
           sentences: [
-            { de: 'Vivo en Alemania.', en: 'I live in Germany.' },
-            { de: 'Hablo un poco de español.', en: 'I speak a little Spanish.' },
-            { de: '¿Hablas inglés?', en: 'Do you speak English?' }
+            { de: 'Vivo en Alemania.', clozeAlts: { Alemania: ['España', 'México', 'Argentina', 'Chile'] }, en: 'I live in Germany.' },
+            { de: 'Hablo un poco de español.', clozeAlts: { español: ['inglés'] }, en: 'I speak a little Spanish.' },
+            { de: '¿Hablas inglés?', clozeAlts: { inglés: ['español'] }, en: 'Do you speak English?' }
           ]
         },
         {
@@ -151,7 +151,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: '¿Cuál es tu profesión?', en: 'What is your profession?' },
-            { de: 'Soy profesor.', en: 'I am a teacher.' }
+            { de: 'Soy profesor.', clozeAlts: { profesor: ['estudiante'] }, en: 'I am a teacher.' }
           ]
         },
         { id: 'esu2l5', title: 'Repaso', review: true }
@@ -175,7 +175,7 @@ window.COURSES.es = {
             { de: 'fresco', en: 'fresh' }
           ],
           sentences: [
-            { de: 'El pan está fresco.', en: 'The bread is fresh.' }
+            { de: 'El pan está fresco.', clozeAlts: { pan: ['huevo', 'queso', 'plátano', 'jugo'] }, en: 'The bread is fresh.' }
           ]
         },
         {
@@ -190,9 +190,9 @@ window.COURSES.es = {
           sentences: [
             // clozeAlts — see the note in the German course (unit 3): words that
             // ALSO complete the sentence are accepted in the missing-word exercise.
-            { de: 'Me gusta comer pan.', en: 'I like eating bread.', clozeAlts: { pan: ['queso', 'carne', 'manzana', 'platano', 'fruta', 'verduras'] } },
-            { de: 'Quisiera una pizza, por favor.', en: 'I would like a pizza, please.', clozeAlts: { pizza: ['manzana'] } },
-            { de: 'Bebo café con leche.', en: 'I drink coffee with milk.' }
+            { de: 'Me gusta comer pan.', en: 'I like eating bread.', clozeAlts: { pan: ['queso', 'carne', 'manzana', 'plátano', 'fruta', 'verduras', 'huevo', 'mantequilla'] } },
+            { de: 'Quisiera una pizza, por favor.', en: 'I would like a pizza, please.', clozeAlts: { pizza: ['manzana', 'cerveza', 'fruta'] } },
+            { de: 'Bebo café con leche.', clozeAlts: { café: ['té'] }, en: 'I drink coffee with milk.' }
           ]
         },
         {
@@ -205,7 +205,7 @@ window.COURSES.es = {
             { de: 'vino', art: 'el', en: 'wine' }
           ],
           sentences: [
-            { de: '¡El menú, por favor!', en: 'The menu, please!' }
+            { de: '¡El menú, por favor!', clozeAlts: { menú: ['agua', 'vino', 'jugo', 'pan', 'café', 'té'] }, en: 'The menu, please!' }
           ]
         },
         {
@@ -218,8 +218,8 @@ window.COURSES.es = {
             { de: 'fruta', art: 'la', en: 'fruit' }
           ],
           sentences: [
-            { de: 'El agua, por favor.', en: 'The water, please.', clozeAlts: { agua: ['pan', 'cafe', 'te', 'jugo', 'vino'] } },
-            { de: 'La cuenta, por favor.', en: 'The bill, please.' }
+            { de: 'El agua, por favor.', en: 'The water, please.', clozeAlts: { agua: ['pan', 'café', 'té', 'jugo', 'vino', 'menú'] } },
+            { de: 'La cuenta, por favor.', clozeAlts: { cuenta: ['cerveza', 'carne'] }, en: 'The bill, please.' }
           ]
         },
         {
@@ -232,10 +232,10 @@ window.COURSES.es = {
             { de: 'queso', art: 'el', en: 'cheese' }
           ],
           sentences: [
-            { de: 'La manzana está muy buena.', en: 'The apple is very good.' },
-            { de: 'Compramos queso y pan.', en: 'We buy cheese and bread.', clozeAlts: { queso: ['fruta', 'carne', 'manzana', 'verduras'], pan: ['fruta', 'carne', 'manzana', 'verduras'] } },
+            { de: 'La manzana está muy buena.', clozeAlts: { manzana: ['fruta', 'carne', 'cerveza', 'leche', 'mantequilla'] }, en: 'The apple is very good.' },
+            { de: 'Compramos queso y pan.', en: 'We buy cheese and bread.', clozeAlts: { queso: ['fruta', 'carne', 'manzana', 'verduras', 'leche', 'huevo', 'plátano', 'mantequilla', 'agua', 'vino', 'cerveza'], pan: ['fruta', 'carne', 'manzana', 'verduras', 'leche', 'huevo', 'plátano', 'mantequilla', 'agua', 'vino', 'cerveza'] } },
             { de: '¿Quieres té?', en: 'Would you like some tea?' },
-            { de: 'Compro fruta y verduras.', en: 'I buy fruit and vegetables.' }
+            { de: 'Compro fruta y verduras.', clozeAlts: { fruta: ['pan', 'queso', 'carne', 'manzana', 'plátano', 'huevo', 'leche'], verduras: ['pan', 'queso', 'carne', 'huevo', 'leche'] }, en: 'I buy fruit and vegetables.' }
           ]
         },
         { id: 'esu3l6', title: 'Repaso', review: true }
@@ -259,10 +259,10 @@ window.COURSES.es = {
             { de: 'padres', art: 'los', en: 'parents' }
           ],
           sentences: [
-            { de: 'Mi hermana se llama Mia.', en: 'My sister is called Mia.' },
-            { de: 'Tengo un hermano.', en: 'I have a brother.' },
+            { de: 'Mi hermana se llama Mia.', clozeAlts: { hermana: ['hermano', 'madre', 'padre'] }, en: 'My sister is called Mia.' },
+            { de: 'Tengo un hermano.', clozeAlts: { hermano: ['padre', 'niño', 'apartamento', 'cuarto', 'dormitorio', 'baño'] }, en: 'I have a brother.' },
             { de: 'Mis padres viven en México.', en: 'My parents live in Mexico.' },
-            { de: 'Mi hermano es estudiante.', en: 'My brother is a student.' }
+            { de: 'Mi hermano es estudiante.', clozeAlts: { hermano: ['hermana', 'padre'], estudiante: ['amable', 'divertido'] }, en: 'My brother is a student.' }
           ]
         },
         {
@@ -276,7 +276,7 @@ window.COURSES.es = {
             { de: 'cuarto', art: 'el', en: 'room' }
           ],
           sentences: [
-            { de: 'Este es mi padre.', en: 'This is my father.' }
+            { de: 'Este es mi padre.', clozeAlts: { padre: ['hermano'] }, en: 'This is my father.' }
           ]
         },
         {
@@ -286,13 +286,13 @@ window.COURSES.es = {
             { de: 'baño', art: 'el', en: 'bathroom' },
             { de: 'dormitorio', art: 'el', en: 'bedroom' },
             { de: 'mesa', art: 'la', en: 'table' },
-            { de: 'grande', en: 'big, tall' },
+            { de: 'grande', en: 'big, large' },
             { de: 'pequeño', en: 'small' }
           ],
           sentences: [
-            { de: 'La mesa es nueva.', en: 'The table is new.' },
-            { de: 'La cocina es grande y nueva.', en: 'The kitchen is big and new.' },
-            { de: 'Mi apartamento es pequeño.', en: 'My apartment is small.' }
+            { de: 'La mesa es nueva.', clozeAlts: { mesa: ['casa', 'cocina'], nueva: ['grande'] }, en: 'The table is new.' },
+            { de: 'La cocina es grande y nueva.', clozeAlts: { cocina: ['casa', 'mesa'] }, en: 'The kitchen is big and new.' },
+            { de: 'Mi apartamento es pequeño.', clozeAlts: { apartamento: ['cuarto', 'baño', 'dormitorio'], pequeño: ['grande'] }, en: 'My apartment is small.' }
           ]
         },
         {
@@ -306,9 +306,9 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Estoy cansado.', en: 'I am tired.' },
-            { de: 'La casa es grande.', en: 'The house is big.' },
-            { de: 'El apartamento es bonito.', en: 'The apartment is beautiful.' },
-            { de: 'Mi hermano es divertido.', en: 'My brother is funny.' }
+            { de: 'La casa es grande.', clozeAlts: { casa: ['mesa', 'cocina'] }, en: 'The house is big.' },
+            { de: 'El apartamento es bonito.', clozeAlts: { apartamento: ['cuarto', 'baño', 'dormitorio'], bonito: ['grande', 'pequeño', 'nuevo'] }, en: 'The apartment is beautiful.' },
+            { de: 'Mi hermano es divertido.', clozeAlts: { hermano: ['padre'], divertido: ['amable'] }, en: 'My brother is funny.' }
           ]
         },
         { id: 'esu4l5', title: 'Repaso', review: true }
@@ -333,7 +333,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Tengo dos hermanos.', en: 'I have two brothers.' },
-            { de: 'El niño tiene tres años.', en: 'The child is three years old.' }
+            { de: 'El niño tiene tres años.', clozeAlts: { tres: ['dos', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'veinticinco', 'veintidós'] }, en: 'The child is three years old.' }
           ]
         },
         {
@@ -348,7 +348,7 @@ window.COURSES.es = {
             { de: 'veintidós', en: 'twenty-two' }
           ],
           sentences: [
-            { de: 'Él tiene veintidós.', en: 'He is twenty-two.' }
+            { de: 'Él tiene veintidós años.', clozeAlts: { veintidós: ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'veinticinco'] }, en: 'He is twenty-two.' }
           ]
         },
         {
@@ -363,10 +363,10 @@ window.COURSES.es = {
             { de: 'veinticinco', en: 'twenty-five' }
           ],
           sentences: [
-            { de: '¿Qué hora es?', en: 'What time is it?' },
+            { de: '¿Qué hora es?', clozeAlts: { hora: ['día'] }, en: 'What time is it?' },
             { de: 'Es la una y media.', en: 'It is half past one.' },
-            { de: 'Ella tiene treinta años.', en: 'She is thirty years old.' },
-            { de: 'Tengo veinticinco años.', en: 'I am 25 years old.' }
+            { de: 'Ella tiene treinta años.', clozeAlts: { treinta: ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'veinte', 'cuarenta', 'cincuenta', 'veinticinco', 'veintidós'] }, en: 'She is thirty years old.' },
+            { de: 'Tengo veinticinco años.', clozeAlts: { veinticinco: ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'veintidós'] }, en: 'I am 25 years old.' }
           ]
         },
         {
@@ -379,8 +379,8 @@ window.COURSES.es = {
             { de: 'y media', en: 'thirty past' }
           ],
           sentences: [
-            { de: 'Son las ocho y cuarto.', en: 'It is a quarter past eight.' },
-            { de: 'Hoy es lunes.', en: 'Today is Monday.' }
+            { de: 'Son las ocho y cuarto.', clozeAlts: { ocho: ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'nueve', 'diez', 'once', 'doce'] }, en: 'It is a quarter past eight.' },
+            { de: 'Hoy es lunes.', clozeAlts: { lunes: ['sábado'] }, en: 'Today is Monday.' }
           ]
         },
         {
@@ -393,7 +393,7 @@ window.COURSES.es = {
             { de: 'ayer', en: 'yesterday' }
           ],
           sentences: [
-            { de: 'Ayer estaba cansado.', en: 'Yesterday I was tired.' },
+            { de: 'Ayer estaba cansado.', clozeAlts: { Ayer: ['hoy'] }, en: 'Yesterday I was tired.' },
             { de: 'El fin de semana duermo mucho.', en: 'On the weekend I sleep a lot.' }
           ]
         },
@@ -407,7 +407,7 @@ window.COURSES.es = {
             { de: 'sábado', art: 'el', en: 'Saturday' }
           ],
           sentences: [
-            { de: 'Mañana trabajo.', en: 'Tomorrow I work.' }
+            { de: 'Mañana trabajo.', clozeAlts: { Mañana: ['hoy'] }, en: 'Tomorrow I work.' }
           ]
         }
       ]
@@ -430,7 +430,7 @@ window.COURSES.es = {
             { de: 'a la izquierda', en: 'left' }
           ],
           sentences: [
-            { de: 'La estación de tren está a la izquierda.', en: 'The train station is on the left.' },
+            { de: 'La estación de tren está a la izquierda.', clozeAlts: { estación: ['parada'] }, en: 'The train station is on the left.' },
             { de: 'Vaya todo recto, por favor.', en: 'Go straight ahead, please.' }
           ]
         },
@@ -445,9 +445,9 @@ window.COURSES.es = {
             { de: 'viajar', en: 'to travel' }
           ],
           sentences: [
-            { de: 'Viajamos en tren.', en: 'We travel by train.' },
+            { de: 'Viajamos en tren.', clozeAlts: { tren: ['autobús', 'avión', 'taxi'] }, en: 'We travel by train.' },
             { de: 'Voy a pie.', en: 'I go on foot.' },
-            { de: 'El parque está a la derecha.', en: 'The park is on the right.' }
+            { de: 'El parque está a la derecha.', clozeAlts: { parque: ['museo', 'hotel', 'autobús', 'taxi'] }, en: 'The park is on the right.' }
           ]
         },
         {
@@ -462,8 +462,8 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Quisiera una habitación.', en: 'I would like a room.' },
-            { de: 'El precio es demasiado caro.', en: 'The price is too expensive.' },
-            { de: 'Tomo el autobús.', en: 'I take the bus.' }
+            { de: 'El precio es demasiado caro.', clozeAlts: { precio: ['viaje', 'hotel', 'taxi', 'avión', 'autobús'] }, en: 'The price is too expensive.' },
+            { de: 'Tomo el autobús.', clozeAlts: { autobús: ['taxi', 'avión'] }, en: 'I take the bus.' }
           ]
         },
         {
@@ -477,7 +477,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: '¿Dónde está mi llave?', en: 'Where is my key?' },
-            { de: 'Reservamos un hotel.', en: 'We book a hotel.' }
+            { de: 'Reservamos un hotel.', clozeAlts: { hotel: ['taxi', 'avión', 'viaje'] }, en: 'We book a hotel.' }
           ]
         },
         { id: 'esu6l5', title: 'Repaso', review: true }
@@ -502,7 +502,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Me levanto a las seis.', en: 'I get up at six o’clock.' },
-            { de: 'Después me ducho y me visto.', en: 'After that I shower and get dressed.' },
+            { de: 'Después me ducho y me visto.', clozeAlts: { Después: ['luego', 'primero'] }, en: 'After that I shower and get dressed.' },
             { de: 'Mi despertador suena a las siete.', en: 'My alarm clock rings at seven.' }
           ]
         },
@@ -532,9 +532,9 @@ window.COURSES.es = {
             { de: 'después', en: 'then' }
           ],
           sentences: [
-            { de: 'Vamos al cine el domingo.', en: 'We are going to the cinema on Sunday.' },
-            { de: 'Mi hobby es nadar.', en: 'My hobby is swimming.' },
-            { de: 'Me encuentro con mis amigos.', en: 'I meet up with friends.' }
+            { de: 'Vamos al cine el domingo.', clozeAlts: { cine: ['concierto'] }, en: 'We are going to the cinema on Sunday.' },
+            { de: 'Mi hobby es nadar.', clozeAlts: { nadar: ['cocinar', 'dormir'] }, en: 'My hobby is swimming.' },
+            { de: 'Me encuentro con mis amigos.', en: 'I meet up with my friends.' }
           ]
         },
         {
@@ -551,8 +551,8 @@ window.COURSES.es = {
           sentences: [
             { de: 'Por la noche leo un libro.', en: 'In the evening I read a book.' },
             { de: 'Alrededor de las diez me voy a dormir.', en: 'Around ten o’clock I go to sleep.' },
-            { de: 'Más tarde estoy cansado.', en: 'Later I am tired.' },
-            { de: 'Primero trabajo, luego como al mediodía.', en: 'First I work, then I eat at noon.' }
+            { de: 'Más tarde estoy cansado.', clozeAlts: { tarde: ['temprano'] }, en: 'Later I am tired.' },
+            { de: 'Primero trabajo, luego como al mediodía.', clozeAlts: { Primero: ['después'], luego: ['después'] }, en: 'First I work, then I eat at noon.' }
           ]
         },
         { id: 'esu7l5', title: 'Repaso', review: true }
@@ -562,7 +562,7 @@ window.COURSES.es = {
       id: 'esu8', level: 'A2', title: 'El pasado', subtitle: 'Talking About the Past', emoji: '🕰️', color: '#845ef7',
       grammar: {
         title: 'el pretérito',
-        text: 'To talk about the past use the preterite. Regular endings —ar: hablé, hablaste, habló, hablamos, hablaron; -er/-ir: comí, comiste, comió; viví, viviste, vivió. Key irregulars: fui (I went/was), estuve (I was), tuve (I had), hice (I did/made).'
+        text: 'To talk about the past use the preterite. Regular endings -ar: hablé, hablaste, habló, hablamos, hablaron; -er/-ir: comí, comiste, comió; viví, viviste, vivió. Key irregulars: fui (I went/was), estuve (I was), tuve (I had), hice (I did/made).'
       },
       lessons: [
         {
@@ -576,9 +576,9 @@ window.COURSES.es = {
             { de: 'casi', en: 'almost' }
           ],
           sentences: [
-            { de: 'Antes tenía un perro.', en: 'In the past I had a dog.' },
+            { de: 'Antes tenía un perro.', clozeAlts: { Antes: ['siempre', 'nunca'] }, en: 'In the past I had a dog.' },
             { de: '¿Alguna vez estuviste en México?', en: 'Have you ever been to Mexico?' },
-            { de: 'Ayer dormí poco.', en: 'I slept little yesterday.' }
+            { de: 'Ayer dormí poco.', clozeAlts: { Ayer: ['antes'] }, en: 'I slept little yesterday.' }
           ]
         },
         {
@@ -592,7 +592,7 @@ window.COURSES.es = {
             { de: 'salir', en: 'to go out' }
           ],
           sentences: [
-            { de: '¡Nunca hice eso!', en: 'I have never done that!' },
+            { de: '¡Nunca hice eso!', clozeAlts: { Nunca: ['siempre'] }, en: 'I have never done that!' },
             { de: 'El sábado visité a mi tía.', en: 'On Saturday I visited my aunt.' },
             { de: 'Fuimos de paseo al parque.', en: 'We went for a walk in the park.' }
           ]
@@ -609,14 +609,14 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Ayer escribí una carta.', en: 'Yesterday I wrote a letter.' },
-            { de: 'El verano pasado estuvimos en la playa.', en: 'Last summer we were at the beach.' }
+            { de: 'El verano pasado estuvimos en la playa.', clozeAlts: { playa: ['montaña'] }, en: 'Last summer we were at the beach.' }
           ]
         },
         {
           id: 'esu8l4', title: 'De vacaciones',
           words: [
             { de: 'montaña', art: 'la', en: 'mountain' },
-            { de: 'caminar', en: 'to hike' },
+            { de: 'caminar', en: 'to walk, to hike' },
             { de: 'fotografiar', en: 'to take photos' },
             { de: 'pasear', en: 'to stroll' },
             { de: 'genial', en: 'great' },
@@ -651,7 +651,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Busco unos pantalones nuevos.', en: 'I am looking for new trousers.' },
-            { de: 'La talla me queda bien.', en: 'The size fits me well.' }
+            { de: 'La talla me queda bien.', clozeAlts: { talla: ['camisa', 'chaqueta', 'ropa'], bien: ['mal'] }, en: 'The size fits me well.' }
           ]
         },
         {
@@ -665,10 +665,10 @@ window.COURSES.es = {
             { de: 'tarjeta de crédito', art: 'la', en: 'credit card' }
           ],
           sentences: [
-            { de: 'La camisa es demasiado cara.', en: 'The shirt is too expensive.' },
-            { de: 'Quiero cambiar esta camiseta.', en: 'I would like to exchange the T-shirt.' },
-            { de: '¿Puedo pagar con tarjeta?', en: 'Can I pay with credit card?' },
-            { de: '¿Puedo probarme la chaqueta?', en: 'Can I try on the jacket?' }
+            { de: 'La camisa es demasiado cara.', clozeAlts: { camisa: ['chaqueta', 'bolsa', 'ropa'] }, en: 'The shirt is too expensive.' },
+            { de: 'Quiero cambiar esta camiseta.', clozeAlts: { cambiar: ['pagar', 'traer'] }, en: 'I want to exchange this T-shirt.' },
+            { de: '¿Puedo pagar con tarjeta?', en: 'Can I pay by card?' },
+            { de: '¿Puedo probarme la chaqueta?', clozeAlts: { chaqueta: ['camisa'] }, en: 'Can I try on the jacket?' }
           ]
         },
         {
@@ -683,7 +683,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Los zapatos están rotos.', en: 'The shoes are broken.' },
-            { de: '¿Hay algún descuento?', en: 'Is there a discount?' },
+            { de: '¿Hay algún descuento?', clozeAlts: { descuento: ['recibo'] }, en: 'Is there a discount?' },
             { de: 'Hoy tengo una cita a las tres.', en: 'I have an appointment at three today.' }
           ]
         },
@@ -698,8 +698,8 @@ window.COURSES.es = {
             { de: 'desgraciadamente', en: 'unfortunately' }
           ],
           sentences: [
-            { de: '¿Puedo cancelar la cita?', en: 'Can I cancel the appointment?' },
-            { de: 'A menudo olvido mis llaves.', en: 'I often forget my key.' },
+            { de: '¿Puedo cancelar la cita?', clozeAlts: { cancelar: ['cambiar'] }, en: 'Can I cancel the appointment?' },
+            { de: 'A menudo olvido mis llaves.', en: 'I often forget my keys.' },
             { de: 'Desgraciadamente no tengo tiempo.', en: 'Unfortunately I have no time.' }
           ]
         },
@@ -710,7 +710,7 @@ window.COURSES.es = {
       id: 'esu10', level: 'A2', title: 'Salud y médico', subtitle: 'Health & at the Doctor', emoji: '🩺', color: '#fa5252',
       grammar: {
         title: 'verbos modales',
-        text: 'Modal verbs + infinitive: puedo, quiero, debo — or "tengo que" + infinitive: "hoy tengo que trabajar". Many change their stem: poder → puedo, querer → quiero, dormir → duermo (e→ie, u→ue).'
+        text: 'Modal verbs + infinitive: puedo, quiero, debo — or "tengo que" + infinitive: "hoy tengo que trabajar". Many change their stem: poder → puedo (o→ue), querer → quiero (e→ie), dormir → duermo (o→ue).'
       },
       lessons: [
         {
@@ -724,7 +724,7 @@ window.COURSES.es = {
             { de: 'receta', art: 'la', en: 'prescription' }
           ],
           sentences: [
-            { de: 'Me duele la cabeza.', en: 'My head hurts.' },
+            { de: 'Me duele la cabeza.', clozeAlts: { cabeza: ['garganta'] }, en: 'My head hurts.' },
             { de: 'Tengo fiebre y estoy enfermo.', en: 'I have a fever and am ill.' },
             { de: 'El médico me escribe una receta.', en: 'The doctor writes me a prescription.' }
           ]
@@ -741,7 +741,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'La farmacia está al lado.', en: 'The pharmacy is next door.' },
-            { de: 'Hoy tengo que trabajar mucho.', en: 'I have to work a long time today.' }
+            { de: 'Hoy tengo que trabajar mucho.', clozeAlts: { trabajar: ['correr', 'bailar'] }, en: 'I have to work a lot today.' }
           ]
         },
         {
@@ -773,7 +773,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Me gusta jugar al fútbol.', en: 'I like playing football.' },
-            { de: 'Después del entrenamiento hacemos una pausa.', en: 'After the training we take a break.' },
+            { de: 'Después del entrenamiento hacemos una pausa.', clozeAlts: { entrenamiento: ['deporte'] }, en: 'After the training we take a break.' },
             { de: '¡Cuidado! Puedes herirte.', en: 'Careful! You can hurt yourself.' }
           ]
         },
@@ -798,9 +798,9 @@ window.COURSES.es = {
             { de: 'billete', art: 'el', en: 'ticket' }
           ],
           sentences: [
-            { de: 'El tren parte a las ocho.', en: 'The train departs at eight o’clock.' },
+            { de: 'El tren parte a las ocho.', clozeAlts: { tren: ['vuelo'] }, en: 'The train departs at eight o’clock.' },
             { de: 'Transbordamos en Madrid.', en: 'We change trains in Madrid.' },
-            { de: 'Perdón, ¿dónde está el andén 5?', en: 'Excuse me, where is platform 5?' }
+            { de: 'Perdón, ¿dónde está el andén 5?', clozeAlts: { andén: ['asiento'] }, en: 'Excuse me, where is platform 5?' }
           ]
         },
         {
@@ -814,8 +814,8 @@ window.COURSES.es = {
             { de: 'equipaje', art: 'el', en: 'luggage' }
           ],
           sentences: [
-            { de: 'El billete a Barcelona, por favor.', en: 'The ticket to Barcelona, please.' },
-            { de: 'Tengo que estar en el aeropuerto temprano.', en: 'I have to be at the airport early.' },
+            { de: 'El billete a Barcelona, por favor.', clozeAlts: { billete: ['vuelo'] }, en: 'The ticket to Barcelona, please.' },
+            { de: 'Tengo que estar en el aeropuerto temprano.', clozeAlts: { aeropuerto: ['andén'] }, en: 'I have to be at the airport early.' },
             { de: 'El equipaje está muy pesado.', en: 'The luggage is very heavy.' }
           ]
         },
@@ -847,7 +847,7 @@ window.COURSES.es = {
           sentences: [
             { de: 'Recorremos la ciudad vieja.', en: 'We are sightseeing the old town.' },
             { de: 'La excursión dura dos horas.', en: 'The excursion lasts two hours.' },
-            { de: 'El hotel está cerca de la estación.', en: 'The hotel is near the station.' }
+            { de: 'El hotel está cerca de la estación.', clozeAlts: { hotel: ['aeropuerto'], cerca: ['lejos'] }, en: 'The hotel is near the station.' }
           ]
         },
         { id: 'esu11l5', title: 'Repaso', review: true }
@@ -869,7 +869,7 @@ window.COURSES.es = {
             { de: 'soleado', en: 'sunny' },
             { de: 'nublado', en: 'cloudy' },
             { de: 'frío', en: 'cold' },
-            { de: 'invierno', en: 'winter' }
+            { de: 'invierno', art: 'el', en: 'winter' }
           ],
           sentences: [
             { de: 'Hoy llueve en Madrid.', en: 'It is raining in Madrid today.' },
@@ -901,12 +901,12 @@ window.COURSES.es = {
             { de: 'difícil', en: 'difficult' },
             { de: 'planear', en: 'to plan' },
             { de: 'sueño', art: 'el', en: 'dream' },
-            { de: 'matemática', en: 'math; mathematics' }
+            { de: 'matemática', art: 'la', en: 'math; mathematics' }
           ],
           sentences: [
             { de: 'Por supuesto que me gusta ir contigo.', en: 'Of course I like to come along.' },
-            { de: 'Creo que las matemáticas son difíciles.', en: 'I find math difficult.' },
-            { de: 'Me parece muy interesante.', en: 'I find that very interesting.' }
+            { de: 'Creo que las matemáticas son difíciles.', en: 'I think math is difficult.' },
+            { de: 'Me parece muy interesante.', clozeAlts: { interesante: ['aburrido', 'difícil'] }, en: 'I find that very interesting.' }
           ]
         },
         {
@@ -923,7 +923,7 @@ window.COURSES.es = {
           sentences: [
             { de: 'Estoy planeando un viaje grande.', en: 'I am planning a big trip.' },
             { de: '¡Lo lograremos, juntos!', en: 'We will manage it, together!' },
-            { de: 'Mi sueño es una casa junto al mar.', en: 'My dream is a house by the sea.' },
+            { de: 'Mi sueño es una casa junto al mar.', clozeAlts: { sueño: ['futuro'] }, en: 'My dream is a house by the sea.' },
             { de: 'El próximo año aprendo más.', en: 'Next year I will learn more.' }
           ]
         },
@@ -934,7 +934,7 @@ window.COURSES.es = {
       id: 'esu13', level: 'B1', title: 'Trabajo y oficina', subtitle: 'Work & Office', emoji: '💼', color: '#20c997',
       grammar: {
         title: 'oraciones de relativo',
-        text: 'Relative clauses with "que": el compañero que trabaja aquí (the colleague who works here), la oferta que rechacé (the offer that I refused). "Que" joins the two parts and the verb of the relative clause goes at the end.'
+        text: 'Relative clauses with "que": el compañero que trabaja aquí (the colleague who works here), la oferta que rechacé (the offer that I refused). "Que" joins the two parts; the verb of the relative clause keeps its normal place.'
       },
       lessons: [
         {
@@ -948,9 +948,9 @@ window.COURSES.es = {
             { de: 'sueldo', art: 'el', en: 'salary' }
           ],
           sentences: [
-            { de: 'Escribo mi currículum hoy.', en: 'I am writing my CV today.' },
-            { de: 'La entrevista fue ayer.', en: 'The interview was yesterday.' },
-            { de: 'El jefe habla con los compañeros.', en: 'The boss talks with the colleagues.' }
+            { de: 'Escribo mi currículum hoy.', clozeAlts: { currículum: ['contrato'] }, en: 'I am writing my CV today.' },
+            { de: 'La entrevista fue ayer.', clozeAlts: { entrevista: ['reunión'] }, en: 'The interview was yesterday.' },
+            { de: 'El jefe habla con los compañeros.', clozeAlts: { jefe: ['empleado'] }, en: 'The boss talks with the colleagues.' }
           ]
         },
         {
@@ -965,7 +965,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Tengo tres años de experiencia.', en: 'I have three years of experience.' },
-            { de: 'Tenemos una reunión a las diez.', en: 'We have a meeting at ten.' },
+            { de: 'Tenemos una reunión a las diez.', clozeAlts: { reunión: ['entrevista'] }, en: 'We have a meeting at ten.' },
             { de: 'La tarea no es muy difícil.', en: 'The task is not very difficult.' }
           ]
         },
@@ -981,8 +981,8 @@ window.COURSES.es = {
             { de: 'cumplir', en: 'to fulfill; to meet (a deadline)' }
           ],
           sentences: [
-            { de: 'Colaboro con un compañero.', en: 'I collaborate with a colleague.' },
-            { de: 'Debemos cumplir el plazo.', en: 'We have to meet the deadline.' }
+            { de: 'Colaboro con un compañero.', clozeAlts: { compañero: ['jefe', 'empleado'] }, en: 'I collaborate with a colleague.' },
+            { de: 'Debemos cumplir el plazo.', clozeAlts: { plazo: ['contrato'] }, en: 'We have to meet the deadline.' }
           ]
         },
         {
@@ -996,10 +996,10 @@ window.COURSES.es = {
             { de: 'empleado', art: 'el', en: 'employee' }
           ],
           sentences: [
-            { de: 'Ella quiere un ascenso.', en: 'She wants a promotion.' },
+            { de: 'Ella quiere un ascenso.', clozeAlts: { ascenso: ['contrato', 'sueldo'] }, en: 'She wants a promotion.' },
             { de: 'Él firmó el contrato ayer.', en: 'He signed the contract yesterday.' },
-            { de: 'Rechazé la oferta.', en: 'I refused the offer.' },
-            { de: 'El jefe negocia con el nuevo empleado.', en: 'The boss is negotiating with the new employee.' }
+            { de: 'Rechacé la oferta.', clozeAlts: { oferta: ['reunión', 'entrevista'] }, en: 'I refused the offer.' },
+            { de: 'El jefe negocia con el nuevo empleado.', clozeAlts: { empleado: ['compañero'] }, en: 'The boss is negotiating with the new employee.' }
           ]
         },
         { id: 'esu13l5', title: 'Repaso', review: true }
@@ -1009,7 +1009,7 @@ window.COURSES.es = {
       id: 'esu14', level: 'B1', title: 'Vivienda y mudanza', subtitle: 'Housing & Moving', emoji: '🏠', color: '#f76707',
       grammar: {
         title: 'por o para',
-        text: '"Por" for cause or exchange: "Gracias por la ayuda", "Pago por tarjeta". "Para" for purpose or destination: "Estudio para aprender", "Es para ti". But: "por la mañana" (in the morning) vs. "para mañana" (by tomorrow).'
+        text: '"Por" for cause or exchange: "Gracias por la ayuda", "Pagué diez dólares por la camisa". "Para" for purpose or destination: "Estudio para aprender", "Es para ti". But: "por la mañana" (in the morning) vs. "para mañana" (by tomorrow).'
       },
       lessons: [
         {
@@ -1023,7 +1023,7 @@ window.COURSES.es = {
             { de: 'sótano', art: 'el', en: 'basement' }
           ],
           sentences: [
-            { de: 'El alquiler es demasiado caro.', en: 'The rent is too expensive.' },
+            { de: 'El alquiler es demasiado caro.', clozeAlts: { alquiler: ['barrio', 'centro', 'balcón'] }, en: 'The rent is too expensive.' },
             { de: 'El propietario vive en el primer piso.', en: 'The owner lives on the first floor.' },
             { de: 'Nos mudamos el mes que viene.', en: 'We are moving next month.' }
           ]
@@ -1039,7 +1039,7 @@ window.COURSES.es = {
             { de: 'agencia', art: 'la', en: 'agency' }
           ],
           sentences: [
-            { de: 'El apartamento tiene un balcón.', en: 'The apartment has a balcony.' },
+            { de: 'El apartamento tiene un balcón.', clozeAlts: { balcón: ['sótano', 'armario'] }, en: 'The apartment has a balcony.' },
             { de: 'Hoy tenemos una visita del apartamento.', en: 'Today we have an apartment viewing.' }
           ]
         },
@@ -1055,9 +1055,9 @@ window.COURSES.es = {
             { de: 'enseñar', en: 'to show; to teach' }
           ],
           sentences: [
-            { de: 'La agencia nos enseña tres pisos.', en: 'The agency shows us three apartments.' },
-            { de: 'Me encanta el barrio.', en: 'I love the neighbourhood.' },
-            { de: 'El estante está contra la pared.', en: 'The shelf is against the wall.' },
+            { de: 'La agencia nos enseña tres apartamentos.', en: 'The agency shows us three apartments.' },
+            { de: 'Me encanta el barrio.', clozeAlts: { barrio: ['centro', 'balcón', 'sillón'] }, en: 'I love the neighbourhood.' },
+            { de: 'El estante está contra la pared.', clozeAlts: { estante: ['sillón', 'armario', 'mueble'] }, en: 'The shelf is against the wall.' },
             { de: 'La zona es muy tranquila.', en: 'The area is very quiet.' }
           ]
         },
@@ -1072,8 +1072,8 @@ window.COURSES.es = {
             { de: 'acogedor', en: 'cosy' }
           ],
           sentences: [
-            { de: 'El sillón está junto a la mesa.', en: 'The armchair is next to the table.' },
-            { de: 'La lámpara está encima del sofá.', en: 'The lamp is above the sofa.' },
+            { de: 'El sillón está junto a la mesa.', clozeAlts: { sillón: ['estante', 'armario'] }, en: 'The armchair is next to the table.' },
+            { de: 'La lámpara está encima del sofá.', clozeAlts: { lámpara: ['alfombra'] }, en: 'The lamp is above the sofa.' },
             { de: 'Ordeno mi cuarto cada sábado.', en: 'I tidy my room every Saturday.' }
           ]
         },
@@ -1090,7 +1090,7 @@ window.COURSES.es = {
         {
           id: 'esu15l1', title: 'La naturaleza',
           words: [
-            { de: 'medio ambiente', en: 'environment' },
+            { de: 'medio ambiente', art: 'el', en: 'environment' },
             { de: 'bosque', art: 'el', en: 'forest' },
             { de: 'mar', art: 'el', en: 'sea' },
             { de: 'aire', art: 'el', en: 'air' },
@@ -1099,7 +1099,7 @@ window.COURSES.es = {
             { de: 'plástico', art: 'el', en: 'plastic' }
           ],
           sentences: [
-            { de: 'El aire de la ciudad está contaminado.', en: 'The air of the city is polluted.' },
+            { de: 'El aire de la ciudad está contaminado.', clozeAlts: { contaminado: ['limpio'] }, en: 'The air of the city is polluted.' },
             { de: 'Reciclo el plástico y el vidrio.', en: 'I recycle plastic and glass.' }
           ]
         },
@@ -1133,9 +1133,9 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Cada vez hay más paneles solares.', en: 'There are more and more solar panels.' },
-            { de: 'La electricidad del sol es limpia.', en: 'Electricity from the sun is clean.' },
-            { de: 'Voy en bicicleta más a menudo.', en: 'I go by bike more often.' },
-            { de: 'El mar ya no está tan limpio.', en: 'The sea is not as clean as before.' }
+            { de: 'La electricidad del sol es limpia.', clozeAlts: { electricidad: ['energía'] }, en: 'Electricity from the sun is clean.' },
+            { de: 'Voy en bicicleta más a menudo.', clozeAlts: { bicicleta: ['coche'] }, en: 'I go by bike more often.' },
+            { de: 'El mar ya no está tan limpio.', clozeAlts: { mar: ['aire'] }, en: 'The sea is not as clean as before.' }
           ]
         },
         {
@@ -1150,7 +1150,7 @@ window.COURSES.es = {
             { de: 'producir', en: 'to produce' }
           ],
           sentences: [
-            { de: 'Queremos producir menos basura.', en: 'We want to produce less trash.' },
+            { de: 'Queremos producir menos basura.', clozeAlts: { producir: ['reciclar'], basura: ['energía', 'electricidad'] }, en: 'We want to produce less trash.' },
             { de: 'Cada decisión es importante.', en: 'Every decision is important.' },
             { de: 'El transporte público es mejor que el coche.', en: 'Public transport is better than the car.' }
           ]
@@ -1178,7 +1178,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'En las noticias hablan de política.', en: 'In the news they talk about politics.' },
-            { de: 'El periódico llega cada mañana.', en: 'The newspaper arrives every morning.' },
+            { de: 'El periódico llega cada mañana.', clozeAlts: { periódico: ['programa', 'mensaje'] }, en: 'The newspaper arrives every morning.' },
             { de: 'Ese es un tema muy actual.', en: 'That is a very current topic.' }
           ]
         },
@@ -1188,7 +1188,7 @@ window.COURSES.es = {
             { de: 'medio', art: 'el', en: 'medium' },
             { de: 'programa', art: 'el', en: 'programme, show' },
             { de: 'internet', art: 'el', en: 'internet' },
-            { de: 'página web', en: 'website' },
+            { de: 'página web', art: 'la', en: 'website' },
             { de: 'mensaje', art: 'el', en: 'message' },
             { de: 'chatear', en: 'to chat' }
           ],
@@ -1210,7 +1210,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Sigo a muchos usuarios.', en: 'I follow many users.' },
-            { de: 'Él comparte el vídeo con nosotros.', en: 'He shares the video with us.' },
+            { de: 'Él comparte el video con nosotros.', en: 'He shares the video with us.' },
             { de: 'Discutimos mucho sobre las noticias.', en: 'We discuss the news a lot.' }
           ]
         },
@@ -1226,7 +1226,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Estoy de acuerdo contigo.', en: 'I agree with you.' },
-            { de: 'La fuente no es fiable.', en: 'The source is not reliable.' },
+            { de: 'La fuente no es fiable.', clozeAlts: { fuente: ['prueba'] }, en: 'The source is not reliable.' },
             { de: '¿Por qué afirmas eso?', en: 'Why do you claim that?' }
           ]
         },
@@ -1253,7 +1253,7 @@ window.COURSES.es = {
           sentences: [
             { de: 'Espero que apruebes el examen.', en: 'I hope you pass the exam.' },
             { de: 'Ojalá no suspendas matemáticas.', en: 'I hope you don\'t fail math.' },
-            { de: 'Es necesario que pidas la beca a tiempo.', en: 'It\'s necessary that you ask for the scholarship on time.' }
+            { de: 'Es necesario que pidas la beca a tiempo.', clozeAlts: { necesario: ['posible'] }, en: 'It\'s necessary that you ask for the scholarship on time.' }
           ]
         },
         {
@@ -1268,8 +1268,8 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'El profesor quiere que repasemos la asignatura.', en: 'The teacher wants us to review the subject.' },
-            { de: 'Es posible que el examen sea mañana.', en: 'It\'s possible the exam is tomorrow.' },
-            { de: 'Dudo que el resultado sea bueno.', en: 'I doubt the result will be good.' }
+            { de: 'Es posible que el examen sea mañana.', clozeAlts: { posible: ['necesario'], examen: ['resultado', 'repaso'] }, en: 'It\'s possible the exam is tomorrow.' },
+            { de: 'Dudo que el resultado sea bueno.', clozeAlts: { resultado: ['examen', 'repaso'] }, en: 'I doubt the result will be good.' }
           ]
         },
         {
@@ -1282,7 +1282,7 @@ window.COURSES.es = {
             { de: 'progresar', en: 'to progress, to make headway' }
           ],
           sentences: [
-            { de: 'Tengo que repasar un poco cada día.', en: 'I have to review a little every day.' }
+            { de: 'Tengo que repasar un poco cada día.', clozeAlts: { repasar: ['progresar'] }, en: 'I have to review a little every day.' }
           ]
         },
         {
@@ -1296,7 +1296,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Creo que eres capaz de lograrlo.', en: 'I believe you are capable of achieving it.' },
-            { de: 'Hay que concentrarse para mejorar el resultado.', en: 'One has to concentrate to improve the result.' }
+            { de: 'Hay que concentrarse para mejorar el resultado.', clozeAlts: { concentrarse: ['repasar'] }, en: 'One has to concentrate to improve the result.' }
           ]
         },
         {
@@ -1309,9 +1309,9 @@ window.COURSES.es = {
             { de: 'objetivo', art: 'el', en: 'goal' }
           ],
           sentences: [
-            { de: 'Crecer y aprender lleva tiempo.', en: 'Growing and learning takes time.' },
-            { de: 'La decisión de estudiar Medicina no es fácil.', en: 'The decision to study medicine isn\'t easy.' },
-            { de: 'Quiero que logres tu objetivo.', en: 'I want you to achieve your goal.' }
+            { de: 'Crecer y aprender lleva tiempo.', clozeAlts: { Crecer: ['decidir', 'progresar', 'repasar'] }, en: 'Growing and learning takes time.' },
+            { de: 'La decisión de estudiar medicina no es fácil.', en: 'The decision to study medicine isn\'t easy.' },
+            { de: 'Quiero que logres tu objetivo.', clozeAlts: { objetivo: ['oportunidad'] }, en: 'I want you to achieve your goal.' }
           ]
         },
         { id: 'esu17l6', title: 'Repaso', review: true }
@@ -1321,7 +1321,7 @@ window.COURSES.es = {
       id: 'esu18', level: 'B1', title: 'Cine y cultura', subtitle: 'Movies & Culture', emoji: '🎬', color: '#0ca678',
       grammar: {
         title: 'el condicional simple',
-        text: 'The conditional ("would"): infinitive + -ía endings (-aría, -ería, -iría). Irregular stems like the future: podría, tendría, haría, debería, gustaría. Politeness: "¿Podrías darme dos entradas?" Wish: "Me gustaría actuar en una película."'
+        text: 'The conditional ("would"): infinitive + -ía endings (-aría, -ería, -iría). Irregular stems like the future: podría, tendría, haría, vendría. Politeness: "¿Podría darme dos entradas?" Wish: "Me gustaría actuar en una película."'
       },
       lessons: [
         {
@@ -1337,8 +1337,8 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: '¿Te gustaría ir al cine conmigo?', en: 'Would you like to go to the cinema with me?' },
-            { de: '¿Qué película me recomendarías?', en: 'Which movie would you recommend to me?' },
-            { de: 'Me gustaría actuar en una película.', en: 'I would like to act in a movie.' }
+            { de: '¿Qué película me recomendarías?', clozeAlts: { película: ['obra', 'ópera', 'exposición'] }, en: 'Which movie would you recommend to me?' },
+            { de: 'Me gustaría actuar en una película.', clozeAlts: { película: ['obra', 'ópera'] }, en: 'I would like to act in a movie.' }
           ]
         },
         {
@@ -1352,7 +1352,7 @@ window.COURSES.es = {
             { de: 'artista', art: 'el', en: 'artist' }
           ],
           sentences: [
-            { de: '¿Podrías darme dos entradas para la función?', en: 'Could you give me two tickets for the show?' },
+            { de: '¿Podría darme dos entradas para la función?', clozeAlts: { función: ['obra', 'exposición', 'ópera', 'película'] }, en: 'Could you give me two tickets for the show?' },
             { de: 'Podríamos ir al concierto el sábado.', en: 'We could go to the concert on Saturday.' }
           ]
         },
@@ -1368,7 +1368,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: '¿Te gustaría una entrada para el estreno?', en: 'Would you like a ticket for the premiere?' },
-            { de: '¿Cómo describirías la obra?', en: 'How would you describe the play?' },
+            { de: '¿Cómo describirías la obra?', clozeAlts: { obra: ['película', 'exposición', 'ópera'] }, en: 'How would you describe the play?' },
             { de: '¿Podríamos visitar la exposición mañana?', en: 'Could we visit the exhibition tomorrow?' }
           ]
         },
@@ -1383,10 +1383,10 @@ window.COURSES.es = {
             { de: 'género', art: 'el', en: 'genre' }
           ],
           sentences: [
-            { de: 'Esta novela es famosa en toda Europa.', en: 'This novel is famous throughout Europe.' },
+            { de: 'Esta novela es famosa en toda Europa.', clozeAlts: { novela: ['película', 'obra', 'ópera'], famosa: ['tradicional', 'fascinante'] }, en: 'This novel is famous throughout Europe.' },
             { de: 'Me gustaría aprender más sobre otras culturas.', en: 'I would like to learn more about other cultures.' },
-            { de: '¿Y si la película fuera aburrida?', en: 'And what if the movie were boring?' },
-            { de: 'La cultura puede ser tradicional y moderna a la vez.', en: 'Culture can be traditional and modern at the same time.' }
+            { de: '¿Y si la película fuera aburrida?', clozeAlts: { película: ['obra', 'exposición', 'función', 'ópera'], aburrida: ['fascinante'] }, en: 'And what if the movie were boring?' },
+            { de: 'La cultura puede ser tradicional y moderna a la vez.', clozeAlts: { cultura: ['obra', 'exposición', 'ópera', 'película'], tradicional: ['fascinante'] }, en: 'Culture can be traditional and modern at the same time.' }
           ]
         },
         { id: 'esu18l5', title: 'Repaso', review: true }
@@ -1413,7 +1413,7 @@ window.COURSES.es = {
           sentences: [
             { de: 'Los dispositivos serán cada vez más pequeños.', en: 'Devices will be smaller and smaller.' },
             { de: 'En 2030 habrá conexiones mucho más rápidas.', en: 'In 2030 there will be much faster connections.' },
-            { de: 'Nadie podrá entrar sin la contraseña.', en: 'No one will be able to enter without the password.' }
+            { de: 'Nadie podrá entrar sin la contraseña.', clozeAlts: { contraseña: ['conexión', 'red'] }, en: 'No one will be able to enter without the password.' }
           ]
         },
         {
@@ -1421,13 +1421,13 @@ window.COURSES.es = {
           words: [
             { de: 'antivirus', art: 'el', en: 'antivirus software' },
             { de: 'contraseña', art: 'la', en: 'password' },
-            { de: 'cargar', en: 'to load, to upload' },
+            { de: 'cargar', en: 'to charge, to upload' },
             { de: 'copiar', en: 'to copy' },
             { de: 'archivo', art: 'el', en: 'file' },
             { de: 'actualizar', en: 'to update' }
           ],
           sentences: [
-            { de: 'La invención del chip lo cambiará todo.', en: 'The invention of the chip will change everything.' },
+            { de: 'La invención del chip lo cambiará todo.', clozeAlts: { chip: ['robot', 'sensor'] }, en: 'The invention of the chip will change everything.' },
             { de: 'Los archivos se guardarán en la nube.', en: 'The files will be saved in the cloud.' },
             { de: '¿Actualizarás el software hoy?', en: 'Will you update the software today?' }
           ]
@@ -1445,7 +1445,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: 'Los sensores medirán la temperatura automáticamente.', en: 'The sensors will measure the temperature automatically.' },
-            { de: 'Descargaré los archivos antes de apagar el dispositivo.', en: 'I\'ll download the files before turning off the device.' },
+            { de: 'Descargaré los archivos antes de apagar el dispositivo.', clozeAlts: { apagar: ['cargar', 'actualizar'], dispositivo: ['robot', 'sensor'] }, en: 'I\'ll download the files before turning off the device.' },
             { de: 'Los robots harán muchos trabajos del hogar.', en: 'Robots will do many household jobs.' }
           ]
         },
@@ -1461,7 +1461,7 @@ window.COURSES.es = {
           ],
           sentences: [
             { de: '¿Podremos predecir el futuro?', en: 'Will we be able to predict the future?' },
-            { de: 'Cada invención tendrá también sus consecuencias.', en: 'Every invention will also have its consequences.' },
+            { de: 'Cada invención tendrá también sus consecuencias.', clozeAlts: { invención: ['predicción', 'reto', 'posibilidad'] }, en: 'Every invention will also have its consequences.' },
             { de: 'La inteligencia artificial traerá muchos retos.', en: 'AI will bring many challenges.' }
           ]
         },
@@ -1483,12 +1483,12 @@ window.COURSES.es = {
             { de: 'leal', en: 'loyal' },
             { de: 'alegrarse', en: 'to be glad' },
             { de: 'extrañar', en: 'to miss (someone)' },
-            { de: 'quedar', en: 'to meet up, to arrange to meet' }
+            { de: 'quedar con', en: 'to meet up, to arrange to meet' }
           ],
           sentences: [
             { de: 'Mañana voy a quedar con mis amigos.', en: 'Tomorrow I\'m going to meet up with my friends.' },
             { de: '¿Qué estás haciendo este fin de semana?', en: 'What are you doing this weekend?' },
-            { de: 'Acabo de recibir un mensaje de mi mejor amigo.', en: 'I just received a message from my best friend.' }
+            { de: 'Acabo de recibir un mensaje de mi mejor amigo.', clozeAlts: { recibir: ['escuchar'] }, en: 'I just received a message from my best friend.' }
           ]
         },
         {
@@ -1519,10 +1519,10 @@ window.COURSES.es = {
             { de: 'escuchar', en: 'to listen (to)' }
           ],
           sentences: [
-            { de: 'Vamos a participar en el grupo de teatro.', en: 'We\'re going to participate in the theater group.' },
+            { de: 'Vamos a participar en el grupo de teatro.', clozeAlts: { grupo: ['club'] }, en: 'We\'re going to participate in the theater group.' },
             { de: 'Escuchar música es mi pasatiempo favorito.', en: 'Listening to music is my favorite hobby.' },
             { de: 'El domingo voy a pasear por el campo.', en: 'On Sunday I\'m going to walk in the countryside.' },
-            { de: 'El club está organizando una actividad entretenida.', en: 'The club is organizing an entertaining activity.' }
+            { de: 'El club está organizando una actividad entretenida.', clozeAlts: { club: ['grupo'], actividad: ['caminata'], entretenida: ['agradable'] }, en: 'The club is organizing an entertaining activity.' }
           ]
         },
         {
@@ -1537,9 +1537,9 @@ window.COURSES.es = {
             { de: 'momento', art: 'el', en: 'moment' }
           ],
           sentences: [
-            { de: 'Trato de relajarme todos los días.', en: 'I try to relax every day.' },
+            { de: 'Trato de relajarme todos los días.', clozeAlts: { relajarme: ['escuchar', 'aprovechar'] }, en: 'I try to relax every day.' },
             { de: 'Tengo que descansar del trabajo.', en: 'I have to rest from work.' },
-            { de: '¡Aprovecha cada momento!', en: 'Make the most of every moment!' }
+            { de: '¡Aprovecha cada momento!', clozeAlts: { momento: ['descanso', 'caminata'] }, en: 'Make the most of every moment!' }
           ]
         },
         { id: 'esu20l5', title: 'Repaso', review: true }

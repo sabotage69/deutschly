@@ -105,7 +105,8 @@ body {
 .btn-small { width: auto; padding: 10px 18px; font-size: 14px; }
 
 /* ---------- learning path ---------- */
-.unit { margin: 22px 0 8px; }
+/* off-screen units skip layout and paint; size estimates match real heights so centering holds */
+.unit { margin: 22px 0 8px; content-visibility: auto; contain-intrinsic-size: auto 650px; }
 .unit-head {
   display: flex; align-items: center; justify-content: space-between;
   background: var(--uc);
@@ -707,7 +708,7 @@ body {
 /* ---------- Collapsible completed units (2026-12) ---------- */
 /* Finished units render as one compact card (header only) so the learning
    path scrolls fast; tapping the header expands the lesson list again. */
-.unit.collapsed { margin: 14px 0 6px; }
+.unit.collapsed { margin: 14px 0 6px; contain-intrinsic-size: auto 90px; }
 .unit.collapsed .nodes { display: none; }
 .unit[data-collapsible] .unit-head { cursor: pointer; }
 .unit-chev { font-size: 13px; font-weight: 800; opacity: .95; margin-left: 2px; }

@@ -12,11 +12,11 @@ Usage:
 Exit code 1 if any clip fails. Requires the Voicebox server on :8788.
 Two-stage workflow: fast default-model pass, then --model large on flagged keys.
 """
-import hashlib, json, os, re, sys, uuid, urllib.request
+import json, os, re, sys, uuid, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from difflib import SequenceMatcher
 
-BASE = 'http://127.0.0.1:8788'
+BASE = os.environ.get('VOICEBOX_URL', 'http://127.0.0.1:8788')
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
 SIM_THRESHOLD = 0.72     # below this a transcript is considered mismatched
@@ -90,13 +90,9 @@ def fold_nums(s, lang):
         return fn(n) if n <= 999 else m.group(0)
     return re.sub(r'\b\d+\b', rep, str(s))
 
-def best_sim(text, key, transcript, lang):
-    """Max similarity over {text, key} x {raw, digit-folded}, both directions."""
-    out = 0.0
-    for exp in (text, key):
-        for v in (exp, fold_nums(exp, lang)):
-            out = max(out, similarity(v, transcript), similarity(v, fold_nums(transcript, lang)))
-    return out
+def best_sim(text, transcript, lang):
+    """Similarity to the transcript as heard or with its digits spelled out."""
+    return max(similarity(text, transcript), similarity(text, fold_nums(transcript, lang)))
 
 def transcribe(path, language=None, model=None):
     boundary = uuid.uuid4().hex
@@ -119,7 +115,7 @@ def transcribe(path, language=None, model=None):
 
 def audit_one(t, consensus=1, model=None):
     key, text, lang = t['key'], t['text'], t.get('lang', 'de')
-    fname = hashlib.sha1(key.encode('utf-8')).hexdigest()[:16] + '.mp3'
+    fname = AUDIO_MAP.get(key, 'missing') + '.mp3'
     path = os.path.join(PROJ, 'audio', fname)
     rec = {'key': key, 'text': text, 'lang': lang, 'file': 'audio/' + fname}
     if not os.path.exists(path):
@@ -136,7 +132,7 @@ def audit_one(t, consensus=1, model=None):
         rec['transcript'] = transcripts[0]
         rec['transcripts'] = transcripts
         rec['duration'] = duration
-        rec['sim'] = round(max(best_sim(text, key, tr, lang) for tr in transcripts), 3)
+        rec['sim'] = round(max(best_sim(text, tr, lang) for tr in transcripts), 3)
         rec['dur_tol'] = round(dur_tolerance(text), 2)
         ok = rec['sim'] >= SIM_THRESHOLD and (duration or 0) <= dur_tolerance(text)
         rec['status'] = 'ok' if ok else ('mismatch' if rec['sim'] < SIM_THRESHOLD else 'too_long')
@@ -144,10 +140,16 @@ def audit_one(t, consensus=1, model=None):
         rec.update(status='error', error=str(e)[:150])
     return rec
 
+def load_map():
+    with open(os.path.join(PROJ, 'js', 'audio-map.js'), encoding='utf-8') as f:
+        return json.loads(f.read().split('=', 1)[1].rstrip().rstrip(';'))
+
+AUDIO_MAP = load_map()
+
 def load_texts():
     import subprocess
     r = subprocess.run(['node', os.path.join(HERE, 'extract_texts.js')],
-                       capture_output=True, text=True, timeout=120, cwd=PROJ)
+                       capture_output=True, text=True, encoding='utf-8', timeout=120, cwd=PROJ)
     if r.returncode != 0:
         raise SystemExit('extract_texts.js failed: ' + r.stderr[:300])
     return json.loads(r.stdout)

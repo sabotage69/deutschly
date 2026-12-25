@@ -13,7 +13,8 @@
   const PRELOAD = {
     cache: new Map(),   // normKey -> { el: HTMLAudioElement, url: objectURL, ts }
     failed: new Set(),  // keys whose fetch failed once (TTS falls back to URL/Web Speech)
-    queue: [],          // pending jobs in play order: { key, text }
+    queue: [],          // pending jobs in play order: { key, url }
+    loading: new Set(), // keys being fetched right now
     active: 0,
 
     // Every text a session can speak, in the order it will be needed:
@@ -22,7 +23,7 @@
       const out = [], seen = new Set();
       const add = t => {
         if (!t) return;
-        const k = utils.normDe(t);
+        const k = utils.audioKey(t, window.DATA.lang);
         if (!k || seen.has(k)) return;
         seen.add(k);
         out.push(t);
@@ -47,20 +48,20 @@
     // haven't cached or failed yet). Returns how many were queued.
     preloadSession(session) {
       if (!window.AUDIO_MAP) return 0;
-      const texts = this.textsForSession(session).filter(t => window.AUDIO_MAP[utils.normDe(t)]);
+      const texts = this.textsForSession(session).filter(t => TTS.fileUrl(t));
       const todo = texts.filter(t => {
-        const k = utils.normDe(t);
+        const k = utils.audioKey(t, window.DATA.lang);
         return !this.cache.has(k) && !this.failed.has(k);
       });
       if (!todo.length) return 0;
-      for (const t of todo) this.queue.push({ key: utils.normDe(t), text: t });
+      for (const t of todo) this.queue.push({ key: utils.audioKey(t, window.DATA.lang), url: TTS.fileUrl(t) });
       this._pump();
       return todo.length;
     },
 
     // Cached player element for a text, or null (caller falls back).
     get(text) {
-      const hit = this.cache.get(utils.normDe(text));
+      const hit = this.cache.get(utils.audioKey(text, window.DATA.lang));
       if (!hit) return null;
       hit.ts = Date.now(); // LRU touch
       return hit.el;
@@ -69,6 +70,8 @@
     _pump() {
       while (this.active < CONCURRENCY && this.queue.length) {
         const job = this.queue.shift();
+        if (this.cache.has(job.key) || this.loading.has(job.key)) continue; // queued twice
+        this.loading.add(job.key);
         this.active++;
         this._load(job);
       }
@@ -76,7 +79,7 @@
 
     async _load(job) {
       try {
-        const res = await fetch(window.AUDIO_MAP[job.key]);
+        const res = await fetch(job.url);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
@@ -90,6 +93,7 @@
         this.failed.add(job.key); // graceful: TTS uses the direct-URL / Web Speech path
       } finally {
         this.active--;
+        this.loading.delete(job.key);
         this._pump();
       }
     },

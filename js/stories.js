@@ -14,12 +14,12 @@ window.STORIES = {
       title: 'Guten Morgen, Herr Lang!',
       titleEn: 'Good morning, Mr. Lang!',
       sentences: [
-        { t: 'Guten Morgen, Herr Lang! Wie geht es dir?', en: 'Good morning, Mr. Lang! How are you?' },
-        { t: 'Mir geht es sehr gut, danke! Und dir?', en: 'I\u2019m very well, thank you! And you?' },
+        { t: 'Guten Morgen, Herr Lang! Wie geht es Ihnen?', en: 'Good morning, Mr. Lang! How are you?' },
+        { t: 'Mir geht es sehr gut, danke! Und Ihnen?', en: 'I\u2019m very well, thank you! And you?' },
         { t: 'Auch gut. Entschuldigung, ich muss jetzt gehen.', en: 'Good too. Excuse me, I have to go now.' },
         { t: 'Kein Problem! Bis bald!', en: 'No problem! See you soon!' },
-        { t: 'Tschüss, bis morgen!', en: 'Bye, see you tomorrow!' },
-        { t: 'Dir auch einen schönen Tag!', en: 'You too, have a nice day!' }
+        { t: 'Auf Wiedersehen, bis morgen!', en: 'Goodbye, see you tomorrow!' },
+        { t: 'Ihnen auch einen schönen Tag!', en: 'You too, have a nice day!' }
       ]
     },
     u2: {
@@ -53,7 +53,7 @@ window.STORIES = {
         { t: 'Das ist meine Familie: mein Vater, meine Mutter und ich.', en: 'This is my family: my father, my mother and me.' },
         { t: 'Ich habe einen Bruder und eine Schwester.', en: 'I have one brother and one sister.' },
         { t: 'Mein Bruder ist groß, meine Schwester ist lustig.', en: 'My brother is tall, my sister is funny.' },
-        { t: 'Mein Zimmer ist klein aber schön.', en: 'My room is small but beautiful.' },
+        { t: 'Mein Zimmer ist klein, aber schön.', en: 'My room is small but beautiful.' },
         { t: 'Am Abend sind alle müde — die Eltern auch.', en: 'In the evening everyone is tired — the parents too.' },
         { t: 'Wir sind eine große und freundliche Familie!', en: 'We are a big and friendly family!' }
       ]
@@ -113,9 +113,9 @@ window.STORIES = {
         { t: 'Ich suche eine neue Hose und ein Hemd.', en: 'I\u2019m looking for new trousers and a shirt.' },
         { t: 'Kann ich die Hose anprobieren?', en: 'Can I try on the trousers?' },
         { t: 'Leider passt sie nicht — sie ist zu klein.', en: 'Unfortunately it doesn\u2019t fit — it\u2019s too small.' },
-        { t: 'Haben Sie die Jacke auch in einer anderen Größe?', en: 'Do you have the jacket also in another size?' },
-        { t: 'Super! Ich nehme die Jacke und bezahle mit der Kreditkarte.', en: 'Great! I\u2019ll take the jacket and pay with the credit card.' },
-        { t: 'Danke, hier ist die Quittung — noch einen schönen Tag!', en: 'Thanks, here\u2019s the receipt — have a nice day after!' }
+        { t: 'Haben Sie die Hose auch in einer anderen Größe?', en: 'Do you have the trousers also in another size?' },
+        { t: 'Super! Ich nehme die Hose und bezahle mit der Kreditkarte.', en: 'Great! I\u2019ll take the trousers and pay with the credit card.' },
+        { t: 'Danke, hier ist die Quittung — noch einen schönen Tag!', en: 'Thanks, here\u2019s the receipt — have a nice rest of the day!' }
       ]
     },
     u10: {
@@ -183,7 +183,7 @@ window.STORIES = {
       titleEn: 'Green everyday life',
       sentences: [
         { t: 'Ich fahre mit dem Fahrrad — das ist besser als das Auto.', en: 'I ride the bike — that\u2019s better than the car.' },
-        { t: 'Zu Fuß in den Park ist am schönsten!', en: 'On foot to the park is the nicest!' },
+        { t: 'Zu Fuß in den Park zu gehen ist am schönsten!', en: 'Walking to the park is the nicest!' },
         { t: 'Wir sparen Strom und verwenden mehr Sonnenenergie.', en: 'We save electricity and use more solar energy.' },
         { t: 'Plastik verschmutzt das Meer — wir recyceln und schützen den Wald.', en: 'Plastic pollutes the sea — we recycle and protect the forest.' },
         { t: 'Die Temperatur steigt — der Klimawandel ist ein großes Problem.', en: 'The temperature rises — climate change is a big problem.' },
@@ -234,7 +234,7 @@ window.STORIES = {
         { t: 'Der Chip wird kleiner und intelligenter.', en: 'The chip will become smaller and more intelligent.' },
         { t: 'Die Technik wird die Sicherheit verbessern.', en: 'Technology will improve security.' },
         { t: 'Der Roboter wird die Software aktualisieren.', en: 'The robot will update the software.' },
-        { t: 'Ich werde die Datei hochladen und das Passwort ändern — funktioniert dann alles?', en: 'I will upload the file and change the password — will everything work then?' },
+        { t: 'Ich werde die Datei hochladen und das Passwort ändern — wird dann alles funktionieren?', en: 'I will upload the file and change the password — will everything work then?' },
         { t: 'Die Herausforderung ist groß, aber die Möglichkeit auch!', en: 'The challenge is big, but so is the possibility!' }
       ]
     },
@@ -258,11 +258,11 @@ window.STORIES = {
       titleEn: 'Good morning!',
       sentences: [
         { t: '¡Buenos días, señor Lang! ¿Cómo está usted?', en: 'Good morning, Mr. Lang! How are you?' },
-        { t: 'Muy bien, gracias. ¿Y tú?', en: 'Very well, thank you. And you?' },
+        { t: 'Muy bien, gracias. ¿Y usted?', en: 'Very well, thank you. And you?' },
         { t: 'También estoy bien. Perdón, tengo que irme ahora.', en: 'I\u2019m fine too. Sorry, I have to go now.' },
         { t: 'No pasa nada. ¡Hasta pronto!', en: 'No problem. See you soon!' },
         { t: '¡Adiós! Gracias y hasta mañana.', en: 'Bye! Thanks and see you tomorrow.' },
-        { t: '¡Que tengas un buen día!', en: 'Have a nice day!' }
+        { t: '¡Que tenga un buen día!', en: 'Have a nice day!' }
       ]
     },
     esu2: {
@@ -358,7 +358,7 @@ window.STORIES = {
         { t: 'No me queda — es muy pequeña.', en: 'It doesn\u2019t fit — it\u2019s very small.' },
         { t: '¿La tienen también en otra talla?', en: 'Do you have it also in another size?' },
         { t: '¡Perfecto! Pago con tarjeta de crédito.', en: 'Perfect! I\u2019ll pay with credit card.' },
-        { t: 'Gracias, aquí está el recibo — ¡que tengas buen día!', en: 'Thanks, here\u2019s the receipt — have a nice day!' }
+        { t: 'Gracias, aquí está el recibo — ¡que tenga buen día!', en: 'Thanks, here\u2019s the receipt — have a nice day!' }
       ]
     },
     esu10: {
@@ -370,7 +370,7 @@ window.STORIES = {
         { t: '¿Puedo correr mañana o debo quedarme?', en: 'Can I run tomorrow or must I stay?' },
         { t: 'No puedo hacer deporte hoy.', en: 'I can\u2019t do sport today.' },
         { t: 'Pero quiero estar en forma pronto.', en: 'But I want to be fit soon.' },
-        { t: 'El deporte es importante — ¡hoy hago la pausa!', en: 'Sport is important — today I\u2019ll take the break!' }
+        { t: 'El deporte es importante — ¡hoy hago una pausa!', en: 'Sport is important — today I\u2019ll take a break!' }
       ]
     },
     esu11: {
@@ -382,7 +382,7 @@ window.STORIES = {
         { t: 'En el aeropuerto registro el equipaje y alquilo un coche.', en: 'At the airport I check in the luggage and rent a car.' },
         { t: 'En las vacaciones nos alojamos cerca de la montaña.', en: 'On vacation we stay near the mountain.' },
         { t: 'Con el guía recorremos la ciudad.', en: 'With the guide we tour the city.' },
-        { t: 'La excursión es lejos y bonita — ¡queremos volver!', en: 'The excursion is far and pretty — we want to come back!' }
+        { t: 'La excursión queda lejos y es bonita — ¡queremos volver!', en: 'The excursion is far away and pretty — we want to come back!' }
       ]
     },
     esu12: {
@@ -390,7 +390,7 @@ window.STORIES = {
       titleEn: 'Weather and dreams',
       sentences: [
         { t: 'Hoy llueve y el clima está frío.', en: 'Today it\u2019s raining and the weather is cold.' },
-        { t: 'Creo que mañana estará soleado y caluroso.', en: 'I think tomorrow it will be sunny and warm.' },
+        { t: 'Creo que mañana estará soleado y cálido.', en: 'I think tomorrow it will be sunny and warm.' },
         { t: 'En realidad, esta semana el clima es aburrido.', en: 'Actually, this week the weather is boring.' },
         { t: 'Como quiero aprender español, estudio cada día.', en: 'Because I want to learn Spanish, I study every day.' },
         { t: 'Pienso que lo lograremos juntos.', en: 'I think we\u2019ll manage it together.' },
@@ -426,7 +426,7 @@ window.STORIES = {
       titleEn: 'Green life',
       sentences: [
         { t: 'Voy al trabajo en bicicleta — eso es mejor que el coche.', en: 'I go to work by bicycle — that\u2019s better than the car.' },
-        { t: 'Ir a pie al parque es lo más bonito!', en: 'Going on foot to the park is the nicest!' },
+        { t: '¡Ir a pie al parque es lo más bonito!', en: 'Going on foot to the park is the nicest!' },
         { t: 'En casa ahorramos energía y usamos el panel solar.', en: 'At home we save energy and use the solar panel.' },
         { t: 'El plástico contamina el mar — reciclamos y protegemos el bosque.', en: 'Plastic pollutes the sea — we recycle and protect the forest.' },
         { t: 'La temperatura sube — el cambio climático es un gran problema.', en: 'The temperature rises — climate change is a big problem.' },
@@ -440,8 +440,8 @@ window.STORIES = {
         { t: 'Las noticias actuales se informan todos los días.', en: 'Current news is reported every day.' },
         { t: 'De la política se habla en la radio.', en: 'Politics is talked about on the radio.' },
         { t: 'En internet se discuten las opiniones.', en: 'On the internet opinions are discussed.' },
-        { t: 'No sigo a ningún usuario que afirma cosas sin prueba.', en: 'I don\u2019t follow any user who claims things without proof.' },
-        { t: 'La fuente no es fiable — ¡eso dudo!', en: 'The source is not reliable — I doubt that!' },
+        { t: 'No sigo a ningún usuario que afirme cosas sin prueba.', en: 'I don\u2019t follow any user who claims things without proof.' },
+        { t: 'La fuente no es fiable — ¡eso lo dudo!', en: 'The source is not reliable — I doubt that!' },
         { t: 'Una buena opinión necesita una prueba.', en: 'A good opinion needs proof.' }
       ]
     },
