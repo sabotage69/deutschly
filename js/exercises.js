@@ -669,32 +669,29 @@
 
   // ---------- Same-sentence spreading (user request 2026-12) ----------
   // One sentence can show up in several exercise forms (word bank, translate,
-  // repeat, cloze, listening MC). Sentence-derived items carry a `sentKey`;
-  // this pass swaps them apart so the SAME sentence never appears twice in a
-  // row within one session — different sentences back-to-back are fine.
+  // repeat, cloze, listening MC), all carrying the same `sentKey`. Rebuild the
+  // list so other exercises come between them. Sentence items only ever move
+  // LATER, so a sentence never jumps ahead of the cards that teach its words.
   function spreadSameSentence(items) {
-    const key = it => it.sentKey || null;
-    let i = 0;
-    while (i + 1 < items.length) {
-      const k = key(items[i]);
-      if (!k || key(items[i + 1]) !== k) { i++; continue; }
-      // Move items[i+1] (key k) to the nearest later slot where its new
-      // neighbours differ, without creating a same-key neighbour pair at the
-      // swap target or at position i+1.
-      for (let q = i + 2; q < items.length; q++) {
-        const prevK = key(items[q - 1]);
-        const nextK = q + 1 < items.length ? key(items[q + 1]) : null;
-        if (prevK === k || nextK === k) continue;
-        const bKey = key(items[q]);           // item that lands at i+1
-        const rightK = i + 2 < items.length ? key(items[i + 2]) : null;
-        if (bKey === k || bKey === rightK) continue;
-        const tmp = items[i + 1];
-        items[i + 1] = items[q];
-        items[q] = tmp;
-        break;
+    let out;
+    // Widest spacing that works for the whole list: 3 exercises between, 2, or 1.
+    for (let gap = 3, stuck = true; gap > 0 && stuck; gap--) {
+      const rest = items.slice();
+      out = [];
+      stuck = false;
+      while (rest.length) {
+        const prev = out[out.length - 1];
+        const at = rest.findIndex(it => {
+          if (it.kind === 'flash' && prev && prev.kind === 'speak') return false; // see flashBeforeSpeak
+          if (!it.sentKey) return true;
+          if (prev && prev.kind === 'card') return false; // a new word is drilled right away
+          return !out.slice(-gap).some(x => x.sentKey === it.sentKey);
+        });
+        if (at < 0) stuck = true;
+        out.push(rest.splice(Math.max(at, 0), 1)[0]);
       }
-      i++;
     }
+    items.splice(0, items.length, ...out);
     return items;
   }
 
@@ -805,7 +802,7 @@
     const m = itemMatch(words.length >= 4 ? words : pool);
     if (m) seq.splice(Math.min(seq.length, Math.max(2, Math.floor(seq.length * 0.45))), 0, m);
 
-    // last: no two adjacent items may exercise the SAME sentence in a row
+    // last: keep exercises on the SAME sentence apart
     spreadSameSentence(seq);
 
     return {

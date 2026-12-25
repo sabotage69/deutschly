@@ -93,7 +93,8 @@ deutschly/
     ├── extract_texts.js # every text the app can speak (node)
     ├── render_audio.py  # renders missing clips and checks each with Whisper
     ├── audio_audit.py   # re-checks the finished library with Whisper
-    └── _audiotest.js    # every session text has a clip, no clip is orphaned
+    ├── _audiotest.js    # every session text has a clip, no clip is orphaned
+    └── _ordertest.js    # same-sentence exercises stay apart, cards come before drills
 ```
 
 To render after changing course content:
