@@ -22,6 +22,7 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Progress that remembers where you are | ✅ the learning path always opens **centered on your next unfinished lesson** (right after the last completed one); finishing a **repetition/review lesson marks every lesson of that unit as solved** — including repetition lessons you completed before this rule existed (backfilled automatically on startup) |
 | Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
 | Native audio, no foreign accent | ✅ every word, sentence & answer clip is a pre-rendered MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
+| Can't listen / can't speak now | ✅ a button on every listening and speaking exercise skips it without a mistake and leaves out that type for 15 minutes; starting listening practice brings listening back right away |
 | Characters | ✅ six people aged 18 to 60 speak the sentences, each with their own voice, face and personality (Profile → Your characters). Story dialogues are spoken by two of them |
 | Profile & stats | ✅ streak, XP, words learned (per language), accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
@@ -105,7 +106,8 @@ deutschly/
     ├── render_audio.py  # renders missing or recast clips and checks each with Whisper
     ├── audio_audit.py   # re-checks the finished library with Whisper
     ├── _audiotest.js    # every session text has a clip by the right character
-    └── _ordertest.js    # same-sentence exercises stay apart, cards come before drills
+    ├── _ordertest.js    # same-sentence exercises stay apart, cards come before drills
+    └── _pausetest.js    # can't listen / can't speak drops the right exercises
 ```
 
 **New or changed sentences:**

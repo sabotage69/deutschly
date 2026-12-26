@@ -918,6 +918,21 @@
     return { mode: 'practice', kind, label, items, words };
   }
 
+  // ---------- "Can't listen / can't speak now" ----------
+  // Leaves out the exercises that need ears or a voice for a while, in this
+  // session and in new ones. Everything else can be done in silence.
+  const PAUSE_MS = 15 * 60 * 1000;
+  function needOf(item) {
+    if (item.kind === 'speak') return 'speak';
+    return /^(listen|hearType|listenTrans|listenSent)$/.test(item.kind) ? 'listen' : null;
+  }
+  const isPaused = need => ((ST.state.paused || {})[need] || 0) > Date.now();
+  function dropPaused(items) {
+    const left = items.filter(it => !isPaused(needOf(it)));
+    // the dropped ones may have kept exercises on the same sentence apart
+    return left.length < items.length ? flashBeforeSpeak(spreadSameSentence(left)) : items;
+  }
+
   // ---------- runtime ----------
   const EX = {
     current: null, // active session runtime
@@ -931,9 +946,24 @@
       };
       this.current = rt;
       this.container = $('#play');
-      flashBeforeSpeak(session.items);
+      // Choosing listening practice means listening is possible again.
+      if (session.kind === 'listen' && isPaused('listen')) { delete ST.state.paused.listen; ST.save(); }
+      session.items = flashBeforeSpeak(dropPaused(session.items));
       mountKbdKeeper(this.container);
       this.render();
+    },
+
+    // The learner can't listen or speak right now: no mistake, just move on.
+    pause(need) {
+      const rt = this.current, items = rt.session.items;
+      ST.state.paused = Object.assign({}, ST.state.paused, { [need]: Date.now() + PAUSE_MS });
+      ST.save();
+      this.stopSpeaking();
+      SCR.toast(t(need === 'listen' ? 'pausedListen' : 'pausedSpeak'));
+      rt.session.items = items.slice(0, rt.idx).concat(dropPaused(items.slice(rt.idx)));
+      if (rt.idx < rt.session.items.length) this.render();
+      else if (rt.answered) this.finish();
+      else { this.abort(); SCR.show('learn'); } // nothing done, nothing to celebrate
     },
 
     abort() { releaseMic(); disarmKbdGuard(); const rt = this.current; if (rt) { if (rt.autoNext) clearTimeout(rt.autoNext); if (rt.flashCleanup) rt.flashCleanup(); } this.current = null; this.stopSpeaking(); },
@@ -1001,6 +1031,17 @@
       else if (item.kind === 'cloze') this.renderCloze(body, item, next);
       else if (item.kind === 'listenSent') this.renderListen(body, item, next); // same choice UI, sentence options
       else if (item.kind === 'flash') this.renderFlash(body, item, next);
+
+      const need = needOf(item);
+      if (need) {
+        const cant = document.createElement('button');
+        cant.className = 'btn btn-ghost';
+        cant.id = 'cant';
+        cant.style.marginTop = '18px';
+        cant.textContent = t(need === 'listen' ? 'btnCantListen' : 'btnCantSpeak');
+        cant.onclick = () => { if (!body.dataset.locked) self.pause(need); }; // locked: already answered
+        body.appendChild(cant);
+      }
 
       // Autoplay: intro cards + autoSpeak items play the TARGET-LANGUAGE
       // stimulus, and gender drills play the bare noun (never reveals the
@@ -1458,7 +1499,7 @@
       };
 
       const gradeSpoken = txt => {
-        if (finished) return;
+        if (finished || !body.isConnected) return; // skipped while the mic was live
         const nlang = (window.DATA && DATA.lang) || 'de';
         const target = String(item.answer);
         const targetX = expandDigits(target, nlang); // digits <-> words both ways
