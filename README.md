@@ -21,7 +21,8 @@ Everything runs on your device; progress is stored locally (with optional sync v
 | Autoplay audio | ✅ intro cards and listening/dictation/sentence-repeat exercises start their clip automatically — **audio is strictly target-language, never English**; 🔊 replays on demand and 🐢 plays it back **slower** (exercises whose clip would spoil the answer stay silent until you answer); every word-bank tile speaks its word the instant you tap it (all tiles are preloaded as blobs) |
 | Progress that remembers where you are | ✅ the learning path always opens **centered on your next unfinished lesson** (right after the last completed one); finishing a **repetition/review lesson marks every lesson of that unit as solved** — including repetition lessons you completed before this rule existed (backfilled automatically on startup) |
 | Cute sound effects | ✅ synthesized "ding-di!" (right), soft "oya~" (wrong), playful boing (almost), an ultra-soft "tik" on every tap/selection/word placement, and a **lesson-completion fanfare** — Web Audio, no files, respects the 🔊 setting |
-| Native audio, no foreign accent | ✅ German: pre-rendered with the native-German Voicebox voice **"Greta"**. Spanish: pre-rendered with **"María"** (native Spanish, same pipeline as Greta) — every word, sentence & answer clip is an MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
+| Native audio, no foreign accent | ✅ every word, sentence & answer clip is a pre-rendered MP3 bundled in `audio/`, so it works offline in any browser/Telegram. Device Web Speech API is only a fallback for texts not in `js/audio-map.js`. |
+| Characters | ✅ six people aged 18 to 60 speak the sentences, each with their own voice, face and personality (Profile → Your characters). Story dialogues are spoken by two of them |
 | Profile & stats | ✅ streak, XP, words learned (per language), accuracy, league rank |
 | Dark mode | ✅ follows Telegram theme / system |
 | **Ads** | ❌ none, forever |
@@ -77,32 +78,45 @@ Set `REMINDER_HOUR` (e.g. `19`) in config.json for an optional daily streak nudg
 - haptic feedback on answers (if enabled)
 - progress backup via Telegram Cloud Storage (last-write-wins, so progress follows you across devices)
 
-## Audio pipeline (Voicebox / Greta + María)
+## Audio pipeline (Voicebox)
 
-All speech you hear is pre-rendered locally with Voicebox (Qwen3-TTS 1.7B) on your GPU, one voice per course:
+All speech is pre-rendered locally with Voicebox (Qwen3-TTS 1.7B) on your GPU, target language only. Sentences are divided between six characters:
 
-- **Greta** for all German clips, **María** for all Spanish clips (target language only — nothing is ever voiced in English).
-- Each voice is **cloned from one fixed reference take** in `tools/voices/`. Do not render with a prompt-only "designed" profile: it invents a new speaker for every clip, and tapped word-bank tiles then sound like a different person each.
+| id | 🇩🇪 | 🇪🇸 | Age | Personality |
+|---|---|---|---|---|
+| `lena` | Lena | Lena | 18 | curious, wants to see the world |
+| `ali` | Ali | Mateo | 21 | student, football, relaxed |
+| `mira` | Mira | Lucía | 28 | calm, kind; also reads all single words |
+| `jonas` | Jonas | Diego | 35 | developer, planner, coffee |
+| `sabine` | Sabine | Carmen | 48 | news anchor, elegant |
+| `lang` | Herr Lang | Señor Lang | 60 | former teacher, storyteller |
 
 ```
 deutschly/
-├── audio/               # one MP3 per spoken text, named by content hash
+├── audio/               # <who>-<hash>.mp3 for lines, <hash>.mp3 for single words
 ├── js/audio-map.js      # "lang:text" -> file name (generated)
+├── js/cast.js           # names, faces, bios, intro lines
 └── tools/
-    ├── voices/          # reference take + transcript per language
-    ├── extract_texts.js # every text the app can speak (node)
-    ├── render_audio.py  # renders missing clips and checks each with Whisper
+    ├── casting.json     # which character says which sentence
+    ├── voices/          # <lang>-<who>.wav + transcript: the fixed voice of each character
+    │   └── cast.json    # prompts the voices were designed with
+    ├── design_voices.py # invents candidate voices from cast.json
+    ├── extract_texts.js # every text the app can speak, and who says it (node)
+    ├── render_audio.py  # renders missing or recast clips and checks each with Whisper
     ├── audio_audit.py   # re-checks the finished library with Whisper
-    ├── _audiotest.js    # every session text has a clip, no clip is orphaned
+    ├── _audiotest.js    # every session text has a clip by the right character
     └── _ordertest.js    # same-sentence exercises stay apart, cards come before drills
 ```
 
-To render after changing course content:
+**New or changed sentences:**
 
 1. Start Voicebox once (or run its server manually):
-   `"%APPDATA%\sh.voicebox.appackends\cudaoicebox-server.exe" --host 127.0.0.1 --port 8788 --data-dir "%APPDATA%\sh.voicebox.app"`
-2. `python tools/render_audio.py` — resumable; renders only texts without a clip. `--keys k.json --salt x` makes new takes of the listed keys.
-3. `node tools/_audiotest.js`, then `python tools/bump_cache.py`, commit & push.
+   `"%APPDATA%\sh.voicebox.appackends\cudaoicebox-server-cuda.exe" --host 127.0.0.1 --port 8788 --data-dir "%APPDATA%\sh.voicebox.app"`. If renders fail with "CUDA error", restart it.
+2. Give each new sentence a speaker in `tools/casting.json` (match gender and age: "Estoy cansado" needs a man). To recast a line, change its id there. `node tools/_audiotest.js` lists sentences you forgot.
+3. `python tools/render_audio.py` is resumable and renders only what is missing or recast. `--keys k.json --salt x` makes new takes of the listed keys.
+4. `node tools/_audiotest.js`, then `python tools/bump_cache.py`, commit & push.
+
+**New or different voice:** edit its prompt in `tools/voices/cast.json`, run `python tools/design_voices.py out_dir <id>`, listen, and copy the best take to `tools/voices/<lang>-<id>.wav` with its text in the `.txt` next to it. Delete the Voicebox profile `Deutschly <lang> <id>` and that character's clips in `audio/`, then render. Never render lines with a prompt-only "designed" profile: it invents a new speaker for every clip.
 
 The in-app speed slider adjusts playback rate of the clips (Web Speech fallback included).
 
@@ -174,6 +188,7 @@ deutschly/
 │   ├── data-es.js      # Spanish course content (mirrors the German units)
 │   ├── i18n.js         # UI strings — task instructions + explanations in English (en layer), chrome/content in de/es — t(key, params)
 │   ├── core.js         # state, storage, streaks, XP, SRS, TTS (language-aware)
+│   ├── cast.js         # the six characters: names, faces, who is speaking
 │   ├── preload.js      # lazy audio preloader: lesson clips ready before you tap 🔊
 │   ├── exercises.js    # session builder + 13 exercise types (incl. cloze, flashcards & sentence-listening MC) + grading
 │   ├── screens.js      # path (+ language switch), train, league, profile, settings, results

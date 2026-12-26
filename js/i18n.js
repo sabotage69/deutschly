@@ -103,6 +103,7 @@
       repairSub: 'You earned it — bring it back with one tap.',
       repairBtn: '🔧 Repair streak', repairNo: 'No thanks',
       toastRepaired: 'Streak repaired — 🔥 {n} days!',
+      castTitle: 'Your characters',
       badgesTitle: 'Achievements',
       badgeUnlocked: 'Badge unlocked: {name}!',
       storyTitle: 'Unit story', storyPlay: 'Play story', storyStop: 'Stop',

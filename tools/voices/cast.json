@@ -1,0 +1,62 @@
+{
+  "lena": {
+    "de": {
+      "design": "An 18-year-old native German young woman speaking flawless standard Hochdeutsch. Bright, light, youthful voice, upbeat and curious, with a smile in it. Crisp articulation of a young TV presenter, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "Hey, schön, dass du da bist! Ich habe gerade mein Abi gemacht und will jetzt die ganze Welt sehen. Kommst du mit? Das wird richtig toll!"
+    },
+    "es": {
+      "design": "An 18-year-old native Spanish-speaking young woman with a neutral Latin American accent. Bright, light, youthful voice, upbeat and curious, with a smile in it. Crisp articulation of a young TV presenter, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "¡Hola, qué bueno que estás aquí! Acabo de terminar la escuela y ahora quiero ver todo el mundo. ¿Vienes conmigo? ¡Va a ser genial!"
+    }
+  },
+  "ali": {
+    "de": {
+      "design": "A 21-year-old native German young man speaking flawless standard Hochdeutsch. Fresh, clear, youthful light baritone, relaxed, sporty and good-humoured. Crisp articulation of a young TV host, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "Hallo, na, wie geht's? Nach der Uni spiele ich heute noch Fußball mit meinen Freunden. Hast du Lust, mitzumachen? Wir brauchen noch einen guten Spieler."
+    },
+    "es": {
+      "design": "A 21-year-old native Spanish-speaking young man with a neutral Latin American accent. Fresh, clear, youthful light baritone, relaxed, sporty and good-humoured. Crisp articulation of a young TV host, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "¡Hola! ¿Qué tal? Hoy, después de la universidad, juego al fútbol con mis amigos. ¿Tienes ganas de venir? Todavía nos falta un buen jugador."
+    }
+  },
+  "mira": {
+    "de": {
+      "design": "A warm, friendly native German woman in her early thirties speaking standard Hochdeutsch with a clear, neutral German accent. Moderate teaching pace, natural and expressive pronunciation of German sounds: ü, ö, ä, ß, ch. Like a professional German language teacher recording course material.",
+      "text": "Guten Morgen! Schön, dass du da bist. Heute üben wir zusammen neue Wörter. Hör bitte gut zu und sprich dann jeden Satz langsam und deutlich nach."
+    },
+    "es": {
+      "design": "A warm, friendly native Spanish woman in her early thirties speaking clear, standard Spanish with a neutral Latin American accent. Moderate teaching pace, natural and expressive pronunciation of Spanish sounds: rr, ñ, trilled r, distinct vowels, rising question intonation. Like a professional Spanish teacher recording course material for language learners.",
+      "text": "¡Buenos días! Qué bueno que estás aquí. Hoy vamos a practicar juntos palabras nuevas. Escucha con atención y después repite cada frase despacio y con claridad."
+    }
+  },
+  "jonas": {
+    "de": {
+      "design": "A 35-year-old native German man speaking flawless standard Hochdeutsch. Warm, full, confident baritone, calm and dependable with a dry sense of humour. Precise articulation of a prime-time TV presenter, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "Guten Tag und herzlich willkommen. Zuerst trinke ich einen Kaffee, dann schaue ich in den Kalender. Keine Sorge, wir haben genug Zeit und einen guten Plan."
+    },
+    "es": {
+      "design": "A 35-year-old native Spanish-speaking man with a neutral Latin American accent. Warm, full, confident baritone, calm and dependable with a dry sense of humour. Precise articulation of a prime-time TV presenter, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "Buenas tardes y bienvenidos. Primero tomo un café y luego miro la agenda. No se preocupen, tenemos tiempo suficiente y un buen plan."
+    }
+  },
+  "sabine": {
+    "de": {
+      "design": "A 48-year-old native German woman speaking flawless standard Hochdeutsch. Mature, rich, lower-pitched alto voice, self-assured, elegant and quick-witted. Precise articulation of an experienced TV news anchor, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "Guten Abend, meine Damen und Herren. Ich habe in meinem Leben schon viel gesehen, und eines weiß ich ganz sicher: Mit einer klaren Frage beginnt jede gute Antwort."
+    },
+    "es": {
+      "design": "A mature woman around fifty years old, native Spanish speaker with a neutral Latin American accent. Low, deep, slightly husky contralto voice with the weight of long experience, clearly middle-aged and not young, self-assured, elegant and quick-witted. Precise articulation of an experienced TV news anchor, clean dry studio recording, close microphone, natural moderate pace.",
+      "text": "Buenas noches, señoras y señores. He visto mucho en mi vida y de una cosa estoy segura: toda buena respuesta comienza con una pregunta clara."
+    }
+  },
+  "lang": {
+    "de": {
+      "design": "A 60-year-old native German man speaking flawless standard Hochdeutsch. Deep, warm, slightly weathered bass-baritone, kind, patient and quietly amused, like a grandfather. Precise articulation of a veteran TV documentary narrator, clean dry studio recording, close microphone, unhurried pace.",
+      "text": "Guten Morgen! Setzen Sie sich doch. Früher war ich Lehrer, und heute erzähle ich gern Geschichten. Wissen Sie, die schönsten Dinge im Leben brauchen ein wenig Zeit."
+    },
+    "es": {
+      "design": "A 60-year-old native Spanish-speaking man with a neutral Latin American accent. Deep, warm, slightly weathered bass-baritone, kind, patient and quietly amused, like a grandfather. Precise articulation of a veteran TV documentary narrator, clean dry studio recording, close microphone, unhurried pace.",
+      "text": "¡Buenos días! Siéntese, por favor. Antes era profesor y hoy me gusta contar historias. Sabe usted, las cosas más bonitas de la vida necesitan un poco de tiempo."
+    }
+  }
+}

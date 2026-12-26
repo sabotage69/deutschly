@@ -1,14 +1,17 @@
 """Render every Deutschly clip that js/audio-map.js does not have yet.
 
-Each language has ONE cloned Voicebox voice, locked to tools/voices/<lang>.wav.
-Never render with a prompt-only "designed" profile: it invents a new speaker for
-every clip, so tapped word-bank tiles sounded like a different person each.
+Six characters speak the sentences (tools/casting.json: who says what). Single
+words are read by the narrator, who is Mira. Each voice is cloned from one fixed
+take, tools/voices/<lang>-<who>.wav. Never render with a prompt-only "designed"
+profile: it invents a new speaker for every clip, so tapped word-bank tiles
+sounded like a different person each.
 
 Per text: generate -> transcribe with Whisper -> retry with a new seed until the
-transcript matches -> trim silence, level to -18 LUFS -> audio/<hash>.mp3. The
-name hashes the content, so unchanged clips stay cached on devices.
+transcript matches -> trim silence, level to -18 LUFS -> audio/<who>-<hash>.mp3
+(words: <hash>.mp3). The name hashes the content, so unchanged clips stay cached
+on devices; the app reads the speaker from it (js/cast.js).
 
-  python tools/render_audio.py                 # missing texts only (resumable)
+  python tools/render_audio.py                 # missing or recast texts only (resumable)
   python tools/render_audio.py --keys k.json   # re-render these keys
   python tools/render_audio.py --report r.json # write QA result per clip
 """
@@ -27,7 +30,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from audio_audit import BASE, PROJ, best_sim, dur_tolerance, load_map, load_texts, transcribe
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VOICES = {'de': 'Greta (Deutschly locked)', 'es': 'María (Deutschly locked)'}
+NARRATOR = 'mira'
 AUDIO_DIR = os.path.join(PROJ, 'audio')
 MAP_JS = os.path.join(PROJ, 'js', 'audio-map.js')
 FFMPEG = (r'C:\Users\hassa\AppData\Local\Microsoft\WinGet\Packages'
@@ -47,17 +50,21 @@ def api(method, path, body=None, headers=None, timeout=120):
         return r.read()
 
 
-def voice_id(lang):
+def voice_id(lang, who):
     """Profile id of the locked voice; created from tools/voices/ on first use."""
+    name = 'Deutschly %s %s' % (lang, who)
     for p in json.loads(api('GET', '/profiles')):
-        if p['name'] == VOICES[lang]:
+        if p['name'] == name:
             return p['id']
-    ref = os.path.join(HERE, 'voices', lang)
-    with open(ref + '.wav', 'rb') as f:
-        wav = f.read()
+    ref = os.path.join(HERE, 'voices', '%s-%s' % (lang, who))
+    with tempfile.TemporaryDirectory() as tmp:
+        # without silence at the end of the reference, short lines come out empty
+        ffmpeg('-i', ref + '.wav', '-af', 'apad=pad_dur=0.6', os.path.join(tmp, 'ref.wav'))
+        with open(os.path.join(tmp, 'ref.wav'), 'rb') as f:
+            wav = f.read()
     with open(ref + '.txt', encoding='utf-8') as f:
         text = f.read().strip()
-    pid = json.loads(api('POST', '/profiles', {'name': VOICES[lang], 'language': lang,
+    pid = json.loads(api('POST', '/profiles', {'name': name, 'language': lang,
                                                'voice_type': 'cloned', 'default_engine': 'qwen'}))['id']
     b = uuid.uuid4().hex
     body = (('--%s\r\nContent-Disposition: form-data; name="reference_text"\r\n\r\n%s\r\n'
@@ -67,9 +74,9 @@ def voice_id(lang):
     return pid
 
 
-def generate(pid, text, lang, seed, out):
+def generate(pid, text, lang, seed, out, engine='qwen'):
     gid = json.loads(api('POST', '/generate', {'profile_id': pid, 'text': text, 'language': lang, 'seed': seed,
-                                               'engine': 'qwen', 'model_size': '1.7B'}))['id']
+                                               'engine': engine, 'model_size': '1.7B'}))['id']
     try:
         deadline = time.time() + 300
         while time.time() < deadline:
@@ -124,7 +131,8 @@ def render(t, pid, tmp):
             print('  retry %r: %s' % (t['text'][:40], str(e)[:120]), flush=True)
             continue
         sim = best_sim(t['text'], heard, t['lang'])
-        if not 0.2 <= dur <= dur_tolerance(t['text']):
+        # nobody says 30 characters a second: that take is cut off or silent
+        if not max(0.2, len(t['text']) / 30) <= dur <= dur_tolerance(t['text']):
             sim -= 1
         if best is None or sim > best['sim']:
             best = {'key': t['key'], 'text': t['text'], 'sim': round(sim, 3), 'heard': heard, 'dur': dur,
@@ -132,6 +140,11 @@ def render(t, pid, tmp):
         if sim >= 0.999:
             break
     return best
+
+
+def is_done(t, name):
+    """Clip exists and is spoken by the character the text is cast to."""
+    return name.rpartition('-')[0] == t.get('who', '') and os.path.exists(os.path.join(AUDIO_DIR, name + '.mp3'))
 
 
 def write_map(mapping):
@@ -158,12 +171,13 @@ def main():
             redo = set(json.load(f))
         todo = [t for t in texts if t['key'] in redo]
     else:
-        todo = [t for t in texts if not os.path.exists(os.path.join(AUDIO_DIR, mapping.get(t['key'], '') + '.mp3'))]
+        todo = [t for t in texts if not is_done(t, mapping.get(t['key'], ''))]
     print('%d of %d texts to render' % (len(todo), len(texts)), flush=True)
-    pids = {lang: voice_id(lang) for lang in {t['lang'] for t in todo}}
+    voice = lambda t: (t['lang'], t.get('who', NARRATOR))
+    pids = {v: voice_id(*v) for v in {voice(t) for t in todo}}
     report, failed, t0 = [], [], time.time()
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(a.workers) as ex:
-        futs = {ex.submit(render, t, pids[t['lang']], tmp): t for t in todo}
+        futs = {ex.submit(render, t, pids[voice(t)], tmp): t for t in todo}
         for n, fut in enumerate(as_completed(futs), 1):
             best = fut.result()
             if best is None or best['sim'] < 0:
@@ -171,7 +185,8 @@ def main():
             if best is not None and best['sim'] >= 0:
                 with open(best.pop('mp3'), 'rb') as f:
                     data = f.read()
-                name = hashlib.sha1(data).hexdigest()[:12]
+                who = futs[fut].get('who')
+                name = (who + '-' if who else '') + hashlib.sha1(data).hexdigest()[:12]
                 with open(os.path.join(AUDIO_DIR, name + '.mp3'), 'wb') as f:
                     f.write(data)
                 mapping[best['key']] = name

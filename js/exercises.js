@@ -1138,6 +1138,7 @@
     // ----- renderers -----
     promptHtml(item, withSpeak) {
       let h = '<div class="q">' + esc(item.prompt) + '</div>';
+      if (withSpeak && item.speak) h += CAST.badge(item.speak);
       if (item.sub) h += '<div class="q-sub">' + esc(item.sub) + '</div>';
       if (withSpeak && item.speak) {
         // 🔊 replays the stimulus, 🐢 plays it back slower (65% rate).
@@ -1392,6 +1393,7 @@
       if (repeat) {
         h += '<div class="q">' + esc(item.prompt) + '</div>' +
           '<div class="q-sub">' + esc(item.sub || '') + '</div>' +
+          CAST.badge(item.speak) +
           '<div class="speak-target">' + esc(item.answer) + '</div>' +
           '<div class="speak-row">' +
           '<button class="speak-btn" id="q-speak" aria-label="Play">🔊</button>' +

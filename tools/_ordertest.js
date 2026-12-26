@@ -9,7 +9,7 @@ global.document = {
 };
 global.window = global;
 global.window.addEventListener = () => {};
-for (const f of ['i18n', 'data', 'data-es', 'audio-map', 'core', 'preload', 'conj', 'stories', 'exercises']) require('../js/' + f + '.js');
+for (const f of ['i18n', 'data', 'data-es', 'audio-map', 'core', 'cast', 'preload', 'conj', 'stories', 'exercises']) require('../js/' + f + '.js');
 
 const gaps = {}; // distance to the previous exercise on the same sentence -> count
 let early = 0, sample = '';

@@ -12,17 +12,21 @@ function audioKey(text, lang) {
     .replace(/\s+/g, ' ').trim();
 }
 
+// audio key -> character who says it; everything else is read by the narrator
+const CASTING = require('./casting.json');
+require(__dirname + '/../js/cast.js');
+
 const texts = [];
 const seen = new Set();
 // key: what the app looks up; text: what gets voiced (digits spelled out,
 // single words without the punctuation of the sentence they came from).
-function add(keyText, lang) {
+function add(keyText, lang, who) {
   const k = audioKey(keyText, lang);
   if (k === lang + ':' || seen.has(k)) return;
   seen.add(k);
   let text = String(keyText).trim().replace(/\d+/g, d => (lang === 'es' ? esFull : deFull)(+d));
   if (!/\s/.test(keyText.trim())) text = text.replace(/[.,!?;:„“”"–—¿¡]/g, '');
-  texts.push({ key: k, text, lang });
+  texts.push({ key: k, text, lang, who: who || CASTING[k] });
 }
 
 // number words — KEEP IN SYNC with the tables in js/exercises.js
@@ -102,6 +106,10 @@ if (window.STORIES) {
       for (const s of window.STORIES[lang][uid].sentences) add(s.t, lang);
     }
   }
+}
+// each character introduces themselves on the profile screen
+for (const who in window.CAST.list) {
+  for (const lang of ['de', 'es']) add(window.CAST.list[who].intro[lang], lang, who);
 }
 // settings sound/rate test strings — one pair per course language
 add('Hallo!', 'de');

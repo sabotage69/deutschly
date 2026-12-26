@@ -344,7 +344,7 @@
         '</div>' +
         '<p class="story-hint">' + esc(t('storyHint')) + '</p>' +
         '<div class="story-body">' + story.sentences.map((s, i) =>
-          '<div class="story-sent" data-i="' + i + '"><span class="story-t">' + esc(s.t) + '</span>' +
+          '<div class="story-sent" data-i="' + i + '">' + CAST.badge(s.t) + '<span class="story-t">' + esc(s.t) + '</span>' +
           '<span class="story-en" hidden>' + esc(s.en) + '</span></div>').join('') + '</div>' +
         '<button class="btn btn-green" id="story-done" style="margin-top:18px">✓ ' +
         esc(read ? t('storyDoneAgain') : t('storyDone')) + '</button>';
@@ -563,6 +563,10 @@
         tile('🏆', '#' + lg.myRank, t('tileRank')) +
         tile('❄️', st.freezes || 0, t('tileFreezes')) +
         '</div>' +
+        '<div class="sec-head">🎙️ ' + esc(t('castTitle')) + '</div>' +
+        '<div class="cast">' + Object.keys(CAST.list).map(id =>
+          '<button class="cast-card" data-who="' + id + '">' + CAST.face(id) +
+          '<span><b>' + CAST.name(id) + ', ' + CAST.list[id].age + '</b><span class="badge-d">' + esc(CAST.list[id].bio) + '</span></span></button>').join('') + '</div>' +
         badgesHtml +
         '<button class="btn btn-white" id="go-settings" style="margin-top:18px">' + esc(t('btnSettings')) + '</button>' +
         '</div>';
@@ -578,6 +582,9 @@
         ST.save();
         this.toast(t('toastSaved'));
       };
+      $all('.cast-card').forEach(c => {
+        c.onclick = () => TTS.speak(CAST.list[c.dataset.who].intro[DATA.lang]);
+      });
       const gs = $('#go-settings');
       if (gs) gs.onclick = () => this.show('settings');
     },

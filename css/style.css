@@ -250,6 +250,22 @@ body {
 .speak-slow { background: var(--purple); box-shadow: 0 4px 0 #a95cd6; font-size: 24px; }
 .speak-slow:active { box-shadow: 0 1px 0 #a95cd6; }
 
+/* who is speaking */
+.face { display: block; border-radius: 50%; flex: none; }
+.speaker { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; color: var(--sub); font-size: 14px; font-weight: 800; }
+.speaker .face { width: 72px; height: 72px; }
+.story-sent .speaker { justify-content: flex-start; gap: 8px; margin: 0 0 6px; font-size: 13px; }
+.story-sent .speaker .face { width: 32px; height: 32px; }
+.cast { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cast-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 10px;
+  background: var(--card); color: var(--text); border: 2px solid var(--line); border-bottom-width: 4px;
+  border-radius: var(--radius); font: inherit; font-size: 14px; text-align: center; cursor: pointer;
+}
+.cast-card:active { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+.cast-card .face { width: 72px; height: 72px; }
+.cast-card .badge-d { display: block; margin-top: 2px; }
+
 .choices { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .choice {
   background: var(--card);
@@ -713,7 +729,7 @@ body {
 }
 .badge .badge-ic { font-size: 26px; line-height: 1.2; }
 .badge b { font-size: 13px; }
-.badge .badge-d { color: var(--sub); font-size: 11px; font-weight: 600; line-height: 1.35; }
+.badge .badge-d, .cast-card .badge-d { color: var(--sub); font-size: 11px; font-weight: 600; line-height: 1.35; }
 .badge.locked { opacity: .45; filter: grayscale(1); }
 
 /* ---------- Collapsible completed units (2026-12) ---------- */
