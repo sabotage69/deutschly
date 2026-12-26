@@ -2099,7 +2099,9 @@
               (Math.abs(cy - e.clientY) <= tol && cx < e.clientX);
             if (before) idx = i + 1; else break;
           }
-          bang.insertBefore(t, sibs[idx] || null);
+          // Re-inserting restarts the wiggle animation, so only on a new slot.
+          const nextTile = sibs[idx] || null;
+          if (t.nextSibling !== nextTile) bang.insertBefore(t, nextTile);
         });
         const up = () => {
           if (!startXY) return;

@@ -305,7 +305,18 @@ body {
   opacity: .9; cursor: grabbing; z-index: 60;
   box-shadow: 0 8px 20px var(--shadow);
   transform: scale(1.06);
+  animation: drag-wiggle .4s ease-in-out infinite;
 }
+@keyframes drag-wiggle {
+  0%, 50%, 100% { transform: scale(1.06) rotate(0); }
+  25% { transform: scale(1.06) rotate(-2deg); }
+  75% { transform: scale(1.06) rotate(2deg); }
+}
+/* Open a gap at the drop slot. Transform, not margin: margin could re-wrap the
+   row and make the slot flicker. animation: none lets it beat .tile-hint. */
+.tile.placed { transition: transform .15s; }
+.tile.placed.dragging + .tile { transform: translateX(6px); animation: none; }
+.tile.placed:has(+ .dragging) { transform: translateX(-6px); animation: none; }
 
 .bank-ans {
   min-height: 56px;
